@@ -61,8 +61,20 @@ token) : vérifier ce qu'il affirme.
 
 ## Installation
 
-Deux environnements Python : `.venv` (PyTorch) télécharge et convertit les
-poids, et `.venv-mlx` fait tourner le chat.
+```sh
+./opinel setup
+```
+
+La commande vérifie le Mac et Python, crée les deux environnements (`.venv`,
+qui télécharge et convertit les poids, et `.venv-mlx`, qui fait tourner le
+chat), télécharge les poids N°8 (environ 7 Go), les transcrit au format MLX
+dans `models/opinel-n8-mlx-n8`, puis lance `./opinel doctor --backend mlx`.
+On peut la relancer à tout moment : ce qui est déjà en place et valide est
+sauté. Si Python 3.12 n'est pas à `/opt/homebrew/bin/python3.12` ni dans le
+`PATH` : `./opinel setup --python CHEMIN` (ou la variable `OPINEL_PYTHON`).
+
+<details>
+<summary>Installation manuelle, étape par étape</summary>
 
 ```sh
 /opt/homebrew/bin/python3.12 -m venv .venv
@@ -74,6 +86,8 @@ poids, et `.venv-mlx` fait tourner le chat.
 ./opinel convert-mlx       # transcription au format MLX, dans models/opinel-n8-mlx-n8
 ./opinel doctor --backend mlx
 ```
+
+</details>
 
 Le modèle est épinglé à une révision précise et ses fichiers sont vérifiés.
 Les poids de Télégraphe sont téléchargés au premier lancement de

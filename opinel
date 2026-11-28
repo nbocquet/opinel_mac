@@ -1,6 +1,25 @@
 #!/bin/sh
 set -eu
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ "${1:-}" = "setup" ]; then
+    shift
+    python=${OPINEL_PYTHON:-}
+    previous=
+    for argument in "$@"; do
+        if [ "$previous" = "--python" ]; then python=$argument; fi
+        case "$argument" in --python=*) python=${argument#--python=} ;; esac
+        previous=$argument
+    done
+    if [ -z "$python" ]; then
+        python=/opt/homebrew/bin/python3.12
+        if [ ! -x "$python" ]; then python=python3.12; fi
+    fi
+    if ! command -v "$python" >/dev/null 2>&1; then
+        printf '%s\n' "Python 3.12 introuvable ($python). L'installer (brew install python@3.12) ou le désigner : ./opinel setup --python CHEMIN" >&2
+        exit 1
+    fi
+    exec "$python" "$project_dir/opinel_setup.py" "$@"
+fi
 backend=torch
 previous=
 for argument in "$@"; do
@@ -13,7 +32,7 @@ done
 environment=.venv
 if [ "$backend" = "mlx" ]; then environment=.venv-mlx; fi
 if [ ! -x "$project_dir/$environment/bin/python" ]; then
-    printf '%s\n' "Environnement absent. Consulter README.md pour l'installation." >&2
+    printf '%s\n' "Environnement absent. Lancer ./opinel setup (voir README.md)." >&2
     exit 1
 fi
 if [ "$#" -eq 0 ]; then

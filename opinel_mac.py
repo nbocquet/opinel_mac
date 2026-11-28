@@ -23,6 +23,16 @@ MLX_MAX_NEW_TOKENS = 16384
 MLX_PROMPT_TOKENS = 7168
 
 
+def local_source(root=ROOT):
+    """N8 weights already on disk (models/opinel-n8, else the pinned Hugging Face snapshot), or None."""
+    cache = os.environ.get("HF_HUB_CACHE") or Path(os.environ.get("HF_HOME") or root / ".cache" / "huggingface") / "hub"
+    for folder in (root / "models" / "opinel-n8",
+                   Path(cache) / f"models--{MODEL.replace('/', '--')}" / "snapshots" / REVISION):
+        if all((folder / name).is_file() for name in ("config.json", "tokenizer.json", "model.safetensors")):
+            return folder
+    return None
+
+
 def default_mlx_budget(reasoning_effort):
     return 8192 if reasoning_effort == "high" else 4096
 
@@ -504,7 +514,8 @@ def doctor():
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["doctor", "download", "generate", "chat", "serve", "convert-mlx"])
+    parser.add_argument("command", choices=["doctor", "download", "generate", "chat", "serve", "convert-mlx"],
+                        help="L'installation se fait par ./opinel setup")
     parser.add_argument("--backend", choices=["torch", "mlx"], default="torch")
     parser.add_argument("--context-length", type=int,
                         help="Fenêtre totale, entrée et génération : 8192 pour MLX, 2048 pour PyTorch")

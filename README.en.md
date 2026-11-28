@@ -61,8 +61,21 @@ it says.
 
 ## Installation
 
-Two Python environments: `.venv` (PyTorch) downloads and converts the weights,
-and `.venv-mlx` runs the chat.
+```sh
+./opinel setup
+```
+
+The command checks the Mac and Python, creates both environments (`.venv`,
+which downloads and converts the weights, and `.venv-mlx`, which runs the
+chat), downloads the N°8 weights (about 7 GB), transcribes them to MLX format
+in `models/opinel-n8-mlx-n8`, then runs `./opinel doctor --backend mlx`. It
+can be run again at any time: whatever is already in place and valid is
+skipped. If Python 3.12 is neither at `/opt/homebrew/bin/python3.12` nor on
+your `PATH`: `./opinel setup --python PATH` (or the `OPINEL_PYTHON`
+variable). The command's messages are in French.
+
+<details>
+<summary>Manual installation, step by step</summary>
 
 ```sh
 /opt/homebrew/bin/python3.12 -m venv .venv
@@ -74,6 +87,8 @@ and `.venv-mlx` runs the chat.
 ./opinel convert-mlx       # transcription to MLX format, in models/opinel-n8-mlx-n8
 ./opinel doctor --backend mlx
 ```
+
+</details>
 
 The model is pinned to a specific revision and its files are checked.
 Télégraphe's weights are downloaded the first time you use `--speculatif`.
