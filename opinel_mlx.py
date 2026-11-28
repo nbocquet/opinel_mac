@@ -68,7 +68,7 @@ def doctor_mlx():
 
 
 def prepare_mlx_turn(tokenizer, messages, reasoning_effort, trim_history=False,
-                     context_length=8192, max_new_tokens=1024, instructions=""):
+                     context_length=8192, max_new_tokens=1024, instructions="", tools=None):
     from instructions import with_instructions
 
     max_input_tokens = context_length - max_new_tokens
@@ -78,7 +78,7 @@ def prepare_mlx_turn(tokenizer, messages, reasoning_effort, trim_history=False,
     while True:
         prompt = tokenizer.apply_chat_template(
             with_instructions(retained, instructions), tokenize=False, add_generation_prompt=True,
-            reasoning_effort=reasoning_effort,
+            reasoning_effort=reasoning_effort, tools=tools or None,
         )
         tokens = tokenizer.encode(prompt, add_special_tokens=False)
         if len(tokens) <= max_input_tokens:
@@ -273,6 +273,7 @@ def speculative_responses(speculator, tokenizer, tokens, max_tokens, sampling, p
         prompt_cache.snapshot = None
         on_prefix = prompt_cache.keep_speculative(tokens)
     stats = stats if stats is not None else {}
+    stats["reused"] = reused
     eos = set(tokenizer.eos_token_ids)
     detokenizer = tokenizer.detokenizer
     detokenizer.reset()
@@ -307,8 +308,37 @@ def speculative_responses(speculator, tokenizer, tokens, max_tokens, sampling, p
     yield last
 
 
-def generate_turn_mlx(model, tokenizer, messages, args, stream=False, trim_history=False, prompt_cache=None):
+def turn_responses(model, tokenizer, tokens, args, prompt_cache=None, stats=None):
+    """Responses of one turn (text deltas and statistics), without any display.
+
+    Uses Télégraphe when args.speculator is set, else stream_generate with the
+    vLLM sampler. stats receives "reused" (prompt tokens taken from the cache)
+    as soon as the generator starts, and the speculative counters.
+    """
     from mlx_lm import stream_generate
+
+    stats = stats if stats is not None else {}
+    temperature, top_p, top_k = (getattr(args, "temperature", 0.0), getattr(args, "top_p", 1.0),
+                                 getattr(args, "top_k", 0))
+    speculator = getattr(args, "speculator", None)
+    if speculator is not None:
+        sampling = {"temperature": temperature, "top_p": top_p, "top_k": top_k}
+        return speculative_responses(speculator, tokenizer, tokens, args.max_new_tokens, sampling,
+                                     prompt_cache, stats)
+    extra, remaining = {}, tokens
+    stats["reused"] = 0
+    if prompt_cache is not None:
+        cache, remaining, stats["reused"] = prompt_cache.start(tokens)
+        # Snapshot as soon as the prefill is done: a failed turn still leaves its prompt reusable.
+        prompt_cache.snapshot = None
+        extra = {"prompt_cache": cache, "prompt_progress_callback": prompt_cache.progress(tokens, cache)}
+    return stream_generate(
+        model, tokenizer, prompt=remaining, max_tokens=args.max_new_tokens,
+        sampler=make_vllm_sampler(temperature, top_p, top_k), **extra,
+    )
+
+
+def generate_turn_mlx(model, tokenizer, messages, args, stream=False, trim_history=False, prompt_cache=None):
     from instructions import resolve
 
     tokens, retained = prepare_mlx_turn(
@@ -322,16 +352,13 @@ def generate_turn_mlx(model, tokenizer, messages, args, stream=False, trim_histo
     if stream:
         print("Olala prépare sa réponse…", file=sys.stderr, flush=True)
     started = time.perf_counter()
+    stats = {}
+    answer, last = collect_response(turn_responses(model, tokenizer, tokens, args, prompt_cache, stats), stream)
+    elapsed = time.perf_counter() - started
+    reused = stats.get("reused", 0)
+    reuse = f", dont {reused} repris du tour précédent" if reused else ""
     speculator = getattr(args, "speculator", None)
     if speculator is not None:
-        sampling = {"temperature": getattr(args, "temperature", 0.0), "top_p": getattr(args, "top_p", 1.0),
-                    "top_k": getattr(args, "top_k", 0)}
-        stats = {}
-        answer, last = collect_response(
-            speculative_responses(speculator, tokenizer, tokens, args.max_new_tokens, sampling, prompt_cache, stats),
-            stream)
-        elapsed = time.perf_counter() - started
-        reuse = f", dont {last.reused} repris du tour précédent" if last.reused else ""
         per_step = (f", {sum(stats['kept']) / len(stats['kept']):.2f} tokens par passe"
                     if stats.get("kept") else "")
         print(f"Génération MLX spéculative (Télégraphe, K = {speculator.steps}) : {last.generation_tokens} tokens "
@@ -343,25 +370,10 @@ def generate_turn_mlx(model, tokenizer, messages, args, stream=False, trim_histo
                           "decode_tokens_per_second": last.generation_tps, "context_tokens": len(tokens),
                           "tokens_per_step": sum(stats["kept"]) / len(stats["kept"]) if stats.get("kept") else None}
         return answer, retained
-    extra, reused, remaining = {}, 0, tokens
-    if prompt_cache is not None:
-        cache, remaining, reused = prompt_cache.start(tokens)
-        # Snapshot as soon as the prefill is done: a failed turn still leaves its prompt reusable.
-        prompt_cache.snapshot = None
-        extra = {"prompt_cache": cache, "prompt_progress_callback": prompt_cache.progress(tokens, cache)}
-    responses = stream_generate(
-        model, tokenizer, prompt=remaining, max_tokens=args.max_new_tokens,
-        sampler=make_vllm_sampler(getattr(args, "temperature", 0.0),
-                                  getattr(args, "top_p", 1.0), getattr(args, "top_k", 0)),
-        **extra,
-    )
-    answer, last = collect_response(responses, stream)
-    elapsed = time.perf_counter() - started
-    reuse = f", dont {reused} repris du tour précédent" if reused else ""
     print(f"Génération MLX : {last.generation_tokens} tokens en {elapsed:.1f} s "
           f"({last.generation_tokens / elapsed:.2f} tokens/s, préremplissage compris). "
           f"Préremplissage : {len(tokens)} tokens{reuse}, "
-          f"{len(remaining)} calculés à {last.prompt_tps:.0f} tokens/s. "
+          f"{len(tokens) - reused} calculés à {last.prompt_tps:.0f} tokens/s. "
           f"Décodage : {last.generation_tps:.2f} tokens/s. "
           f"Pic mémoire : {last.peak_memory:.1f} Go.", file=sys.stderr)
     args.last_turn = {"tokens": last.generation_tokens, "seconds": elapsed,

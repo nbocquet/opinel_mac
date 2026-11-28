@@ -79,35 +79,24 @@ class FinalChannelSink:
     """Filter decoded chunks, including protocol markers split across chunks."""
 
     def __init__(self, write):
+        from opinel_channels import ChannelParser
+
         self.write = write
-        self.pending = ""
-        self.started = False
+        self.parser = ChannelParser(stop_after="final")
         self.closed = False
+
+    @property
+    def pending(self):
+        return self.parser.pending
 
     def feed(self, text):
         if self.closed:
             return
-        self.pending += text
-        if not self.started:
-            position = self.pending.find(FINAL_MARKER)
-            if position < 0:
-                self.pending = self.pending[-(len(FINAL_MARKER) - 1):]
-                return
-            self.pending = self.pending[position + len(FINAL_MARKER):]
-            self.started = True
-        # Stop at any new protocol token, never streaming a later channel.
-        position = self.pending.find("<|")
-        if position >= 0:
-            self.write(self.pending[:position])
-            self.pending = ""
-            self.closed = True
-        else:
-            # A final '<' could be the beginning of a split control token.
-            hold = 1 if self.pending.endswith("<") else 0
-            ready = self.pending[:-1] if hold else self.pending
-            if ready:
-                self.write(ready)
-            self.pending = "<" if hold else ""
+        for kind, value in self.parser.feed(text):
+            if kind == "content":
+                self.write(value)
+        # Only the first final channel is shown, never a later one.
+        self.closed = "final" in self.parser.ended
 
 
 def make_final_streamer(tokenizer, prefix=""):
