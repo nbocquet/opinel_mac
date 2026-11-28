@@ -206,6 +206,11 @@ turn starts with the previous one, only the new part is prefilled
 (`--no-prompt-cache` turns it off). The log on `stderr` shows the prefilled
 tokens, including those reused.
 
+To check a running server, `scripts/check_serve.py` replays these examples
+(one answer, streaming, a refusal, a tool loop, the SDK when `openai` is
+installed, and authentication with `--api-key`):
+`.venv-mlx/bin/python scripts/check_serve.py [--api-key KEY]`.
+
 ## Benchmark your Mac
 
 ```sh

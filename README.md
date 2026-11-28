@@ -209,6 +209,11 @@ les requêtes : quand un tour reprend le début du précédent, seul le nouveau
 bout est prérempli (`--no-prompt-cache` le désactive). Le journal sur
 `stderr` donne les tokens préremplis, dont ceux repris.
 
+Pour vérifier un serveur lancé, `scripts/check_serve.py` rejoue ces exemples
+(réponse unique, streaming, un refus, une boucle d'outils, le SDK si `openai`
+est installé, et l'authentification avec `--api-key`) :
+`.venv-mlx/bin/python scripts/check_serve.py [--api-key CLÉ]`.
+
 ## Mesurer sa machine
 
 ```sh
