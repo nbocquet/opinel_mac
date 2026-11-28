@@ -389,8 +389,9 @@ def generate_turn_mlx(model, tokenizer, messages, args, stream=False, trim_histo
 class MlxTurn:
     """One generation for the OpenAI server: (kind, payload) events, see opinel_server."""
 
-    def __init__(self, responses, prompt_tokens, stats, started, speculative=False):
+    def __init__(self, responses, prompt_tokens, stats, started, speculative=False, tools_offered=False):
         self.prompt_tokens = prompt_tokens
+        self.tools_offered = tools_offered
         self.completion_tokens = 0
         self.finish_reason = None
         self._responses = responses
@@ -422,6 +423,10 @@ class MlxTurn:
         for kind, value in events:
             if kind != "tools":
                 yield kind, value
+                continue
+            if not self.tools_offered:
+                # No tool in the request: a call would reach a client that cannot answer it.
+                print("Appel d'outil ignoré : la requête ne propose aucun outil.", file=sys.stderr)
                 continue
             try:
                 yield "tool_calls", parse_tool_calls(value)
@@ -483,4 +488,5 @@ class MlxEngine:
                                speculator=self.speculator, seed=seed)
         stats = {}
         responses = turn_responses(self.model, self.tokenizer, tokens, args, self.prompt_cache, stats)
-        return MlxTurn(responses, len(tokens), stats, started, speculative=self.speculator is not None)
+        return MlxTurn(responses, len(tokens), stats, started, speculative=self.speculator is not None,
+                       tools_offered=bool(tools))

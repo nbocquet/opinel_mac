@@ -36,8 +36,9 @@ RAW = ["pen", "sée<|channel_end|><|channel_", "start|>final<|content|>Bon", "jo
 
 
 class MlxTurnTests(unittest.TestCase):
-    def turn(self, chunks, finish="stop"):
-        return MlxTurn(responses(chunks, finish), prompt_tokens=12, stats={}, started=0.0)
+    def turn(self, chunks, finish="stop", tools_offered=True):
+        return MlxTurn(responses(chunks, finish), prompt_tokens=12, stats={}, started=0.0,
+                       tools_offered=tools_offered)
 
     def test_events_usage_and_finish(self):
         turn = self.turn(RAW)
@@ -48,6 +49,15 @@ class MlxTurnTests(unittest.TestCase):
         self.assertEqual([v for k, v in events if k == "tool_calls"],
                          [[{"id": "c1", "name": "meteo", "arguments": '{"ville": "Lyon"}'}]])
         self.assertEqual((turn.prompt_tokens, turn.completion_tokens, turn.finish_reason), (12, 6, "stop"))
+
+    def test_tool_call_is_dropped_when_no_tool_was_offered(self):
+        turn = self.turn(RAW, tools_offered=False)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            events = list(turn)
+        self.assertEqual([k for k, _ in events if k == "tool_calls"], [])
+        self.assertEqual("".join(v for k, v in events if k == "content"), "Bonjour")
+        self.assertIn("aucun outil", err.getvalue())
 
     def test_length_is_reported(self):
         turn = self.turn(["r<|channel_end|><|channel_start|>final<|content|>Répon"], finish="length")
