@@ -782,6 +782,46 @@ Le M4 (ventilé) fait une comparaison plus propre : décodage normal stable
 Le drafter n'y raccourcit pas (5,9 contre 5,7 ms à K = 3 greedy) ; la passe de
 vérification gagne 1,4 ms (28,7 → 27,3).
 
+## Serveur compatible OpenAI (28 novembre 2026)
+
+`./opinel serve --backend mlx` sert `/v1/chat/completions` (réponse unique ou
+SSE) et `/v1/models` avec `opinel_server.py`, une couche HTTP en bibliothèque
+standard qui pilote un moteur MLX (`MlxEngine`, `opinel_mlx.py`) : issues #13
+à #16 (parapluie #17). Mode d'emploi dans le [README](README.md#serveur-compatible-openai).
+
+Choix et limites :
+
+- **Une requête à la fois.** Un verrou global sérialise `engine.start` et tout
+  le tour : un seul GPU, les autres requêtes attendent. Le cache de prompt du
+  chat est partagé entre les requêtes.
+- **`n = 1`.** Une seule réponse par requête ; `logprobs`, `top_logprobs`,
+  `response_format` autre que `text` et les pénalités non nulles sont refusés
+  (400).
+- **Pas de décodage contraint.** `tool_choice` accepte `auto` et `none` ;
+  `required` ou un outil imposé sont refusés (400). Avec
+  `parallel_tool_calls: false`, le premier appel est gardé et les suivants
+  jetés après coup, puisque rien ne contraint la génération. `functions` et
+  `function_call`, obsolètes, sont refusés.
+- **Identifiants d'appel uniques.** Le modèle numérote ses appels `call_1`,
+  `call_2`… à chaque tour, ce qui se télescoperait dans une conversation : le
+  serveur les remplace par `call_<hex>` et les retrouve dans les messages
+  `tool` pour nommer les résultats.
+- **Un seul delta `tool_calls` par canal en streaming.** Le canal d'appel
+  d'outils est analysé en entier avant d'être émis : le client reçoit les
+  appels d'un canal dans un seul delta, pas argument par argument.
+- Un appel d'outil illisible, ou émis alors que la requête n'en propose aucun,
+  est ignoré et signalé sur `stderr`.
+- **Reste une piste :** forcer le canal final quand l'analyse épuise son
+  budget (voir « Pistes de l'issue #1 non traitées »).
+
+Essai réel sur le M5, avec un outil `meteo(ville)` :
+
+- tour 1 : le modèle appelle `meteo({"ville": "Lyon"})`, `finish_reason:
+  "tool_calls"` ; tour 2, après le message `tool` : réponse finale,
+  `finish_reason: "stop"` ;
+- cache de prompt : le tour 1 préremplit 678 tokens ; le tour 2 en reçoit 827
+  dont 677 repris du tour 1, soit 3,3 s puis 1,7 s.
+
 ## Pistes de l'issue #1 non traitées
 
 Les conseils suivants de l'[issue #1](../../issues/1) restent à faire ou à

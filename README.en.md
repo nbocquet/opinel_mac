@@ -123,6 +123,89 @@ Without `--backend mlx`, the launcher uses a PyTorch version that is much
 slower (about 7 tokens/s on GPU, 14 GB of memory). It serves as the reference
 for the checks.
 
+## OpenAI-compatible server
+
+`./opinel serve` exposes the model through an OpenAI-compatible HTTP API, so
+an existing client (the `openai` SDK, a chat tool, a script) can use the Mac.
+It requires the MLX backend and uses only Python's standard library.
+
+```sh
+./opinel serve --backend mlx --speculatif
+```
+
+By default the server listens on `http://127.0.0.1:8000/v1` (this machine
+only) and provides `POST /v1/chat/completions` and `GET /v1/models` (a single
+model, `opinel-n8`). The `model` field of requests is ignored.
+
+| Option | Effect |
+|---|---|
+| `--host ADDRESS` | listening address (`127.0.0.1` by default); any other address without an API key triggers a warning |
+| `--port N` | HTTP port (8000 by default) |
+| `--api-key KEY` | require `Authorization: Bearer <key>` (401 otherwise); `OPINEL_API_KEY` works too |
+| `--speculatif [K]`, `--context-length N`, `--max-new-tokens N`, `--reasoning-effort`, `--temperature`, `--top-p`, `--top-k`, `--instructions`, `--no-prompt-cache`, `--offline` | as for the chat; the sampling and reasoning settings are the defaults for requests that do not set them |
+
+```sh
+curl http://127.0.0.1:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"messages": [{"role": "user", "content": "Combien font 7 × 8 ?"}]}'
+
+# Streaming (SSE), with the token count at the end
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"stream": true, "stream_options": {"include_usage": true},
+       "messages": [{"role": "user", "content": "Raconte une blague."}]}'
+```
+
+With an API key, add `-H "Authorization: Bearer <key>"`. With the `openai`
+Python SDK:
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="unused-without-a-key")
+response = client.chat.completions.create(
+    model="opinel-n8",
+    messages=[{"role": "user", "content": "Combien font 7 × 8 ?"}],
+)
+print(response.choices[0].message.content)
+```
+
+**Supported parameters:** `messages` (roles `system`, `developer`, `user`,
+`assistant`, `tool`; text content only; `system`/`developer` only at the start
+of the conversation), `stream`, `stream_options.include_usage`, `max_tokens`
+or `max_completion_tokens`, `temperature`, `top_p`, `top_k`, `seed`, `stop`
+(up to 4 strings), `reasoning_effort` (`none`, `minimal`, `low`, `medium`,
+`high`), `tools`, `tool_choice` and `parallel_tool_calls`. The reasoning is
+returned separately, in `reasoning_content`. When no limit is given, the
+default budget is reduced to the room the prompt leaves in the window.
+
+**Rejected parameters** (400 error, `invalid_request_error`, with the
+offending field in `param`): `n` other than 1, `logprobs`, `top_logprobs`,
+`response_format` other than `text`, non-zero `presence_penalty` and
+`frequency_penalty`, non-text content parts, `max_tokens` above the server
+limit. A prompt too long for the window gives a 400 with code
+`context_length_exceeded`. Other errors: 401 (missing or invalid key, code
+`invalid_api_key`), 404 (unknown route), 413 (body over 16 MiB).
+
+**Tool calls.** Tools are declared as with OpenAI (`tools`, with `function`
+entries); the model then answers with `tool_calls` and
+`finish_reason: "tool_calls"`, and the client sends the result back in a
+`tool` message carrying `tool_call_id`.
+
+- `tool_choice`: `auto` (default) or `none` only. `required` or a forced tool
+  would need constrained decoding: 400 error.
+- `parallel_tool_calls: false`: only the first call is kept (nothing
+  constrains the decoding).
+- The obsolete `functions` and `function_call` are rejected (400): use `tools`
+  and `tool_choice`.
+- Call `id`s (`call_<hex>`) are unique across the whole server.
+
+**One request at a time.** Only one generation runs on the GPU: other requests
+wait for their turn. The chat's prompt cache is shared across requests: when a
+turn starts with the previous one, only the new part is prefilled
+(`--no-prompt-cache` turns it off). The log on `stderr` shows the prefilled
+tokens, including those reused.
+
 ## Benchmark your Mac
 
 ```sh
