@@ -379,3 +379,98 @@ def generate_turn_mlx(model, tokenizer, messages, args, stream=False, trim_histo
     args.last_turn = {"tokens": last.generation_tokens, "seconds": elapsed,
                       "decode_tokens_per_second": last.generation_tps, "context_tokens": len(tokens)}
     return answer, retained
+
+
+class MlxTurn:
+    """One generation for the OpenAI server: (kind, payload) events, see opinel_server."""
+
+    def __init__(self, responses, prompt_tokens, stats, started, speculative=False):
+        self.prompt_tokens = prompt_tokens
+        self.completion_tokens = 0
+        self.finish_reason = None
+        self._responses = responses
+        self._stats = stats
+        self._started = started
+        self._speculative = speculative
+        self._closed = False
+        self._last = None
+
+    def __iter__(self):
+        from opinel_channels import ChannelParser
+
+        parser = ChannelParser()
+        try:
+            for response in self._responses:
+                self._last = response
+                self.completion_tokens = response.generation_tokens
+                yield from self._events(parser.feed(response.text))
+                if self._closed:
+                    return
+            yield from self._events(parser.close())
+            self.finish_reason = self._last.finish_reason if self._last is not None else "stop"
+        finally:
+            self._report()
+
+    def _events(self, events):
+        from opinel_channels import parse_tool_calls
+
+        for kind, value in events:
+            if kind != "tools":
+                yield kind, value
+                continue
+            try:
+                yield "tool_calls", parse_tool_calls(value)
+            except ValueError as error:
+                print(f"Appel d'outil illisible ignoré : {error}", file=sys.stderr)
+
+    def close(self):
+        if not self._closed:
+            self._closed = True
+            if hasattr(self._responses, "close"):
+                self._responses.close()
+
+    def _report(self):
+        last = self._last
+        if last is None or self._stats.get("reported"):
+            return
+        self._stats["reported"] = True
+        elapsed = time.perf_counter() - self._started
+        reused = self._stats.get("reused", 0)
+        per_step = (f", {sum(self._stats['kept']) / len(self._stats['kept']):.2f} tokens par passe"
+                    if self._stats.get("kept") else "")
+        print(f"{'Génération spéculative' if self._speculative else 'Génération'} : "
+              f"{last.generation_tokens} tokens en {elapsed:.1f} s. Préremplissage : {self.prompt_tokens} tokens"
+              f"{f', dont {reused} repris' if reused else ''}. Décodage : {last.generation_tps:.2f} tokens/s"
+              f"{per_step}. Pic mémoire : {last.peak_memory:.1f} Go.", file=sys.stderr)
+
+
+class MlxEngine:
+    """Engine of the OpenAI server (opinel_server) on the MLX model, with one shared prompt cache."""
+
+    model_id = "opinel-n8"
+
+    def __init__(self, model, tokenizer, context_length, speculator=None, prompt_cache=True):
+        self.model, self.tokenizer = model, tokenizer
+        self.context_length = context_length
+        self.speculator = speculator
+        self.prompt_cache = PromptCache(model) if prompt_cache else None
+
+    def start(self, messages, *, tools=None, reasoning_effort, max_tokens, temperature, top_p, top_k, seed=None):
+        from types import SimpleNamespace
+
+        import mlx.core as mx
+        from opinel_server import ContextLengthError
+
+        started = time.perf_counter()
+        try:
+            tokens, _ = prepare_mlx_turn(self.tokenizer, messages, reasoning_effort, context_length=self.context_length,
+                                         max_new_tokens=max_tokens, tools=tools)
+        except ValueError as error:
+            raise ContextLengthError(f"{error} Fenêtre du serveur : {self.context_length} tokens.") from None
+        if seed is not None:
+            mx.random.seed(seed)
+        args = SimpleNamespace(temperature=temperature, top_p=top_p, top_k=top_k, max_new_tokens=max_tokens,
+                               speculator=self.speculator)
+        stats = {}
+        responses = turn_responses(self.model, self.tokenizer, tokens, args, self.prompt_cache, stats)
+        return MlxTurn(responses, len(tokens), stats, started, speculative=self.speculator is not None)

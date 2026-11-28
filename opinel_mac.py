@@ -290,6 +290,23 @@ def run_chat(model, tokenizer, args):
         messages = retained + [{"role": "assistant", "content": answer}]
 
 
+def serve(model, tokenizer, args):
+    """OpenAI-compatible server on the loaded MLX model (one generation at a time)."""
+    from instructions import resolve
+    from opinel_mlx import MlxEngine
+    from opinel_server import run_server
+
+    engine = MlxEngine(model, tokenizer, args.context_length, getattr(args, "speculator", None),
+                       prompt_cache=not args.no_prompt_cache)
+    defaults = {"temperature": args.temperature, "top_p": args.top_p, "top_k": args.top_k,
+                "reasoning_effort": args.reasoning_effort, "max_tokens": args.max_new_tokens,
+                "max_tokens_limit": min(MLX_MAX_NEW_TOKENS, args.context_length - 1)}
+    print(f"Contexte : {args.context_length} tokens, budget par défaut : {args.max_new_tokens} tokens.",
+          file=sys.stderr)
+    run_server(engine, args.host, args.port, args.api_key, resolve(args.instructions), defaults)
+    return 0
+
+
 def precise_geodesic(module, residual, update):
     """Use FP32 reductions, as the fork's CUDA geodesic kernel does."""
     import torch
@@ -482,7 +499,7 @@ def doctor():
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["doctor", "download", "generate", "chat", "convert-mlx"])
+    parser.add_argument("command", choices=["doctor", "download", "generate", "chat", "serve", "convert-mlx"])
     parser.add_argument("--backend", choices=["torch", "mlx"], default="torch")
     parser.add_argument("--context-length", type=int,
                         help="Fenêtre totale, entrée et génération : 8192 pour MLX, 2048 pour PyTorch")
@@ -504,6 +521,10 @@ def parse_args(argv=None):
                         help="MLX : décodage spéculatif Télégraphe, K tokens proposés par passe "
                              "(par défaut 2 en échantillonné, 3 en greedy)")
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--host", default="127.0.0.1", help="serve : adresse d'écoute (locale par défaut)")
+    parser.add_argument("--port", type=int, default=8000, help="serve : port HTTP")
+    parser.add_argument("--api-key", default=os.environ.get("OPINEL_API_KEY"),
+                        help="serve : clé exigée en « Authorization: Bearer » (ou OPINEL_API_KEY)")
     parser.add_argument("--model-dir", type=Path, help="Checkpoint local déjà téléchargé")
     parser.add_argument("--recipe", choices=["n8", "q8", "bf16"], default="n8",
                         help="Conversion MLX : n8 transcrit N8 sans requantification (défaut), "
@@ -513,7 +534,9 @@ def parse_args(argv=None):
     args = parser.parse_args(argv)
     if args.command == "convert-mlx" and args.backend != "torch":
         parser.error("convert-mlx utilise l'environnement PyTorch pour lire N8 ; retirer --backend mlx.")
-    sampling = CHAT_SAMPLING if args.command == "chat" else GREEDY
+    if args.command == "serve" and args.backend != "mlx":
+        parser.error("serve demande --backend mlx.")
+    sampling = CHAT_SAMPLING if args.command in ("chat", "serve") else GREEDY
     for key, value in sampling.items():
         if getattr(args, key) is None:
             setattr(args, key, value)
@@ -575,6 +598,8 @@ def main():
                 args.speculator = load_speculator(model, args.speculatif, args.offline)
             if args.command == "chat":
                 return run_chat(model, tokenizer, args)
+            if args.command == "serve":
+                return serve(model, tokenizer, args)
             answer, _ = generate_turn(model, tokenizer, [{"role": "user", "content": args.prompt}], args)
         except (ImportError, RuntimeError, ValueError) as error:
             print(f"Backend MLX indisponible : {error}", file=sys.stderr)
