@@ -463,6 +463,7 @@ class MlxEngine:
     def start(self, messages, *, tools=None, reasoning_effort, max_tokens, temperature, top_p, top_k, seed=None,
               fit_budget=False):
         """fit_budget: max_tokens is only a ceiling, shrunk to the room the prompt leaves."""
+        import secrets
         from types import SimpleNamespace
 
         import mlx.core as mx
@@ -476,8 +477,8 @@ class MlxEngine:
             raise ContextLengthError(f"{error} Fenêtre du serveur : {self.context_length} tokens.") from None
         if fit_budget:
             max_tokens = min(max_tokens, self.context_length - len(tokens))
-        if seed is not None:
-            mx.random.seed(seed)
+        # Without a seed, draw a fresh one: an earlier request's seed must not make the next ones repeatable.
+        mx.random.seed(secrets.randbits(32) if seed is None else seed)
         args = SimpleNamespace(temperature=temperature, top_p=top_p, top_k=top_k, max_new_tokens=max_tokens,
                                speculator=self.speculator, seed=seed)
         stats = {}

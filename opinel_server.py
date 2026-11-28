@@ -47,6 +47,8 @@ EFFORTS = {"low": "low", "medium": "medium", "high": "high",
            "none": "disabled", "minimal": "disabled"}
 TOOLS_MESSAGE = "appels d'outils pas encore pris en charge (issue #15)"
 CLIENT_GONE = (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
+MAX_BODY_BYTES = 16 * 1024 * 1024  # far above any prompt that fits in the context window
+LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
 
 
 class ContextLengthError(ValueError):
@@ -352,6 +354,17 @@ class OpenAIHandler(BaseHTTPRequestHandler):
     def _read_body(self):
         try:
             length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = -1
+        if length < 0:
+            self.close_connection = True
+            raise RequestError("En-tête Content-Length invalide.")
+        if length > MAX_BODY_BYTES:
+            # The body is left unread: close the connection rather than parse it as a request.
+            self.close_connection = True
+            raise RequestError(f"Corps trop volumineux (limite : {MAX_BODY_BYTES} octets).",
+                               status=413)
+        try:
             return json.loads(self.rfile.read(length).decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             raise RequestError("Corps JSON invalide.") from None
@@ -479,11 +492,22 @@ def make_server(engine, host="127.0.0.1", port=8000, api_key=None, instructions=
     return server
 
 
+def exposure_warning(host, api_key):
+    """Warning when the server listens beyond the loopback without an API key, else None."""
+    if api_key or host in LOCAL_HOSTS:
+        return None
+    return (f"Attention : le serveur écoute sur {host} sans clé d'API ; toute machine qui atteint "
+            "ce port peut s'en servir (--api-key ou OPINEL_API_KEY).")
+
+
 def run_server(engine, host="127.0.0.1", port=8000, api_key=None, instructions="",
                defaults=None):
     """Serves the OpenAI-compatible API until Ctrl-C."""
     server = make_server(engine, host, port, api_key, instructions, defaults)
     address, bound_port = server.server_address[:2]
+    warning = exposure_warning(host, server.api_key)
+    if warning:
+        print(warning, file=sys.stderr)
     print(f"Serveur Opinel prêt sur http://{address}:{bound_port}/v1 (Ctrl-C pour arrêter).",
           file=sys.stderr)
     try:

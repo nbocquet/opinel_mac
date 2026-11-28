@@ -8,8 +8,8 @@ import unittest
 import urllib.error
 import urllib.request
 
-from opinel_server import (ContextLengthError, RequestError, StopFilter, make_server,
-                           translate_request)
+from opinel_server import (MAX_BODY_BYTES, ContextLengthError, RequestError, StopFilter,
+                           exposure_warning, make_server, translate_request)
 
 DEFAULTS = {"temperature": 0.8, "top_p": 0.9, "top_k": 40, "reasoning_effort": "low",
             "max_tokens": 512, "max_tokens_limit": 2048}
@@ -322,6 +322,29 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertEqual(json.loads(text)["error"]["message"], "Corps JSON invalide.")
 
+    def raw_post(self, content_length, data=b""):
+        host, port = self.base[len("http://"):].split(":")
+        with socket.create_connection((host, int(port)), timeout=10) as client:
+            client.sendall(b"POST /v1/chat/completions HTTP/1.1\r\nHost: x\r\n"
+                           + f"Content-Length: {content_length}\r\n\r\n".encode() + data)
+            reply = b""
+            while chunk := client.recv(4096):
+                reply += chunk
+        head, _, payload = reply.partition(b"\r\n\r\n")
+        return int(head.split()[1]), json.loads(payload)
+
+    def test_invalid_or_oversized_content_length_is_refused(self):
+        engine = FakeEngine()
+        self.serve(engine)
+        for length in ("-5", "abc"):
+            with self.subTest(length=length):
+                status, reply = self.raw_post(length, b"{}")
+                self.assertEqual(status, 400)
+                self.assertIn("Content-Length", reply["error"]["message"])
+        status, reply = self.raw_post(MAX_BODY_BYTES + 1)
+        self.assertEqual(status, 413)
+        self.assertEqual(engine.calls, [])
+
     def test_refused_option_is_an_openai_error(self):
         engine = FakeEngine()
         self.serve(engine)
@@ -418,6 +441,15 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(results, [200] * 4)
         self.assertEqual(len(engine.calls), 4)
         self.assertEqual(engine.max_active, 1)
+
+
+class ExposureWarningTests(unittest.TestCase):
+    def test_warns_only_beyond_loopback_without_key(self):
+        for host in ("127.0.0.1", "localhost", "::1"):
+            self.assertIsNone(exposure_warning(host, None))
+        self.assertIsNone(exposure_warning("0.0.0.0", "secret"))
+        self.assertIn("0.0.0.0", exposure_warning("0.0.0.0", None))
+        self.assertIn("--api-key", exposure_warning("192.168.1.10", ""))
 
 
 if __name__ == "__main__":

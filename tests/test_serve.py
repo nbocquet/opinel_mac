@@ -94,6 +94,14 @@ class MlxEngineSeedTests(unittest.TestCase):
                         self.assertEqual(list(turn), [])
                     self.assertIn("seed", speculator.generate.call_args.kwargs)
                     self.assertEqual(speculator.generate.call_args.kwargs["seed"], seed)
+                    # without a seed, MLX is reseeded at random rather than left on the previous one
+                    drawn = fake_mx.random.seed.call_args.args[0]
+                    self.assertEqual(drawn, seed) if seed is not None else self.assertIsInstance(drawn, int)
+            with mock.patch("secrets.randbits", side_effect=[11, 12]):
+                for expected in (11, 12):
+                    engine.start([{"role": "user", "content": "Salut"}], reasoning_effort="low",
+                                 temperature=0.8, top_p=0.9, top_k=40, max_tokens=10)
+                    self.assertEqual(fake_mx.random.seed.call_args.args[0], expected)
 
 
 @unittest.skipIf(mx is None, "MLX absent")

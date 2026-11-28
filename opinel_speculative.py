@@ -234,8 +234,10 @@ class Speculator:
 
         sampling = temperature > 0
         rng = np.random.default_rng(seed)
-        if sampling and seed is not None:
-            np.random.seed(seed)  # the drafter's walk draws with numpy's global generator
+        if sampling:
+            # The drafter's walk draws with numpy's global generator; no seed reseeds it from entropy,
+            # so an earlier seeded turn does not make this one repeatable.
+            np.random.seed(seed)
 
         def law(logits):
             ids, values = vllm_law(logits.astype(mx.float32), temperature, top_p, top_k)
