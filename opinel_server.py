@@ -1,4 +1,4 @@
-"""OpenAI-compatible HTTP layer for Opinel N°8 (issue #14), standard library only.
+"""OpenAI-compatible HTTP layer for Opinel N°8 (issues #14, #15), standard library only.
 
 The server never touches MLX: it drives an engine that follows this contract.
 
@@ -7,7 +7,11 @@ The server never touches MLX: it drives an engine that follows this contract.
         def start(self, messages, *, tools=None, reasoning_effort, max_tokens,
                   temperature, top_p, top_k, seed=None, fit_budget=False) -> Turn:
             '''messages: list of normalized dicts (role developer/user/
-            assistant, content str). fit_budget: the client gave no limit, so
+            assistant/tool, content str); an assistant message may carry
+            "tool_calls" ([{"id", "type", "function": {"name", "arguments"
+            (decoded JSON)}}]), a tool message "tool_call_id" and "name".
+            tools: OpenAI tool definitions, or None (none offered).
+            fit_budget: the client gave no limit, so
             max_tokens is a ceiling shrunk to the room the prompt leaves.
             Raises ContextLengthError (defined here) when the prompt does not
             fit in the context window.'''
@@ -27,6 +31,7 @@ Only one generation runs at a time (single GPU): a global lock serializes
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import re
 import sys
 import threading
 import time
@@ -45,7 +50,8 @@ DEFAULT_SETTINGS = {
 ROLES = ("system", "developer", "user", "assistant", "tool")
 EFFORTS = {"low": "low", "medium": "medium", "high": "high",
            "none": "disabled", "minimal": "disabled"}
-TOOLS_MESSAGE = "appels d'outils pas encore pris en charge (issue #15)"
+LEGACY_FUNCTIONS = "« functions » / « function_call » sont obsolètes : utiliser « tools » et « tool_choice »."
+TOOL_NAME = re.compile(r"[A-Za-z0-9_-]{1,64}")
 CLIENT_GONE = (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
 MAX_BODY_BYTES = 16 * 1024 * 1024  # far above any prompt that fits in the context window
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
@@ -100,26 +106,66 @@ def _text_content(content, index, role):
     return "".join(texts)
 
 
+def _incoming_tool_calls(raw, index):
+    """An assistant message's tool_calls, arguments decoded for the template (it renders them as JSON)."""
+    param = f"messages[{index}].tool_calls"
+    if not isinstance(raw, list):
+        raise RequestError("« tool_calls » doit être une liste.", param)
+    calls = []
+    for position, call in enumerate(raw):
+        where = f"{param}[{position}]"
+        function = call.get("function") if isinstance(call, dict) else None
+        if (not isinstance(call, dict) or call.get("type", "function") != "function"
+                or not isinstance(function, dict) or not isinstance(call.get("id"), str) or not call["id"]
+                or not isinstance(function.get("name"), str) or not function["name"]):
+            raise RequestError("Appel d'outil invalide : id, type function et function.name attendus.", where)
+        arguments = function.get("arguments", "{}")
+        try:
+            arguments = json.loads(arguments) if isinstance(arguments, str) else None
+        except json.JSONDecodeError:
+            arguments = None
+        if not isinstance(arguments, dict):
+            raise RequestError("« function.arguments » doit être un objet JSON encodé en chaîne.",
+                               f"{where}.function.arguments")
+        calls.append({"id": call["id"], "type": "function",
+                      "function": {"name": function["name"], "arguments": arguments}})
+    return calls
+
+
 def _messages(raw, instructions):
     if not isinstance(raw, list) or not raw:
         raise RequestError("« messages » doit être une liste non vide.", "messages")
     developer, messages = [], []
+    call_names = {}  # tool_call id -> function name, to label tool results
     for index, message in enumerate(raw):
         if not isinstance(message, dict):
             raise RequestError(f"Le message {index} doit être un objet.", f"messages[{index}]")
         role = message.get("role")
         if role not in ROLES:
             raise RequestError(f"Rôle {role!r} inconnu (attendus : {', '.join(ROLES)}).", f"messages[{index}].role")
-        if role == "tool" or (role == "assistant" and (message.get("tool_calls") or message.get("function_call"))):
-            raise RequestError(TOOLS_MESSAGE, f"messages[{index}]")
+        if message.get("function_call"):
+            raise RequestError(LEGACY_FUNCTIONS, f"messages[{index}].function_call")
         text = _text_content(message.get("content"), index, role)
         if role in ("system", "developer"):
             if messages:
                 raise RequestError("Les messages system/developer ne sont acceptés qu'en tête de conversation.",
                                    f"messages[{index}].role")
             developer.append(text)
-        else:
-            messages.append({"role": role, "content": text})
+            continue
+        normalized = {"role": role, "content": text}
+        if role == "assistant" and message.get("tool_calls"):
+            normalized["tool_calls"] = _incoming_tool_calls(message["tool_calls"], index)
+            call_names.update((call["id"], call["function"]["name"]) for call in normalized["tool_calls"])
+        elif role == "tool":
+            call_id = message.get("tool_call_id")
+            if not isinstance(call_id, str) or not call_id:
+                raise RequestError("Un message tool doit porter « tool_call_id ».",
+                                   f"messages[{index}].tool_call_id")
+            normalized["tool_call_id"] = call_id
+            name = message.get("name") if isinstance(message.get("name"), str) else call_names.get(call_id)
+            if name:
+                normalized["name"] = name
+        messages.append(normalized)
     if instructions:
         developer.insert(0, instructions)
     if developer:
@@ -138,17 +184,49 @@ def _refuse_unsupported(body):
     if response_format is not None and (not isinstance(response_format, dict)
                                         or response_format.get("type") != "text"):
         raise RequestError("Seul « response_format » de type text est pris en charge.", "response_format")
-    for key in ("tools", "functions", "function_call"):
+    for key in ("functions", "function_call"):
         if body.get(key):
-            raise RequestError(TOOLS_MESSAGE, key)
-    if body.get("tool_choice") not in (None, "none"):
-        raise RequestError(TOOLS_MESSAGE, "tool_choice")
+            raise RequestError(LEGACY_FUNCTIONS, key)
     for key in ("presence_penalty", "frequency_penalty"):
         value = body.get(key)
         if value is not None and (not _is_number(value) or value != 0):
             raise RequestError(f"« {key} » non nul n'est pas pris en charge.", key)
     if body.get("stream") is not None and not isinstance(body["stream"], bool):
         raise RequestError("« stream » doit être un booléen.", "stream")
+
+
+def _tools(body):
+    """The tool definitions for the template, or None when none is offered (or tool_choice is none)."""
+    choice = body.get("tool_choice")
+    if choice not in (None, "auto", "none"):
+        raise RequestError("« tool_choice » : auto ou none seulement ; required ou un outil imposé demanderait "
+                           "un décodage contraint, non pris en charge.", "tool_choice")
+    if body.get("parallel_tool_calls") is not None and not isinstance(body["parallel_tool_calls"], bool):
+        raise RequestError("« parallel_tool_calls » doit être un booléen.", "parallel_tool_calls")
+    tools = body.get("tools")
+    if tools is None:
+        return None
+    if not isinstance(tools, list):
+        raise RequestError("« tools » doit être une liste.", "tools")
+    names = set()
+    for index, tool in enumerate(tools):
+        function = tool.get("function") if isinstance(tool, dict) else None
+        if not isinstance(tool, dict) or tool.get("type") != "function" or not isinstance(function, dict):
+            raise RequestError("Outil invalide : {\"type\": \"function\", \"function\": {…}} attendu.",
+                               f"tools[{index}]")
+        name = function.get("name")
+        if not isinstance(name, str) or not TOOL_NAME.fullmatch(name):
+            raise RequestError("Nom d'outil invalide : 1 à 64 caractères parmi a-z, A-Z, 0-9, _ et -.",
+                               f"tools[{index}].function.name")
+        if name in names:
+            raise RequestError(f"Outil {name!r} déclaré deux fois.", f"tools[{index}].function.name")
+        names.add(name)
+        if function.get("description") is not None and not isinstance(function["description"], str):
+            raise RequestError("« description » doit être une chaîne.", f"tools[{index}].function.description")
+        if function.get("parameters") is not None and not isinstance(function["parameters"], dict):
+            raise RequestError("« parameters » doit être un schéma JSON (objet).",
+                               f"tools[{index}].function.parameters")
+    return tools if tools and choice != "none" else None
 
 
 def _sampling(body, defaults):
@@ -206,12 +284,12 @@ def translate_request(body, defaults=None, instructions=""):
     messages = _messages(body.get("messages"), instructions)
     effort = _reasoning_effort(body, defaults)
     max_tokens, fit_budget = _max_tokens(body, defaults, effort)
-    return {"messages": messages, "tools": None, "reasoning_effort": effort,
+    return {"messages": messages, "tools": _tools(body), "reasoning_effort": effort,
             "max_tokens": max_tokens, "fit_budget": fit_budget, **_sampling(body, defaults)}
 
 
 def response_options(body):
-    """Returns (stream, include_usage, stops) once ``translate_request`` passed."""
+    """Returns (stream, include_usage, stops, parallel_tool_calls) once ``translate_request`` passed."""
     stream = bool(body.get("stream"))
     options = body.get("stream_options")
     if options is not None and not isinstance(options, dict):
@@ -226,7 +304,7 @@ def response_options(body):
         stops = list(stop)
     else:
         raise RequestError("« stop » doit être une chaîne ou une liste d'au plus 4 chaînes.", "stop")
-    return stream, include_usage, [s for s in stops if s]
+    return stream, include_usage, [s for s in stops if s], body.get("parallel_tool_calls") is not False
 
 
 class StopFilter:
@@ -258,11 +336,13 @@ class StopFilter:
         return out
 
 
-def _openai_tool_calls(calls, streaming=False):
+def _openai_tool_calls(calls, first_index=0, streaming=False):
+    """OpenAI tool calls with server-wide unique ids: the model numbers its own calls call_1, call_2…
+    in every turn, which would collide across a conversation."""
     result = []
-    for index, call in enumerate(calls):
-        item = {"id": call.get("id"), "type": "function",
-                "function": {"name": call.get("name"), "arguments": call.get("arguments", "")}}
+    for index, call in enumerate(calls, first_index):
+        item = {"id": f"call_{uuid.uuid4().hex[:24]}", "type": "function",
+                "function": {"name": call.get("name"), "arguments": call.get("arguments", "{}")}}
         if streaming:
             item["index"] = index
         result.append(item)
@@ -372,7 +452,7 @@ class OpenAIHandler(BaseHTTPRequestHandler):
     def _chat(self):
         body = self._read_body()
         kwargs = translate_request(body, self.server.defaults, self.server.instructions)
-        stream, include_usage, stops = response_options(body)
+        stream, include_usage, stops, parallel = response_options(body)
         meta = {"id": f"chatcmpl-{uuid.uuid4().hex}", "created": int(time.time()),
                 "model": self.server.engine.model_id}
         with self.server.generation_lock:
@@ -383,21 +463,31 @@ class OpenAIHandler(BaseHTTPRequestHandler):
                                    "messages", "context_length_exceeded") from None
             finished = False
             try:
+                events = self._events(turn, stops, parallel)
                 if stream:
-                    self._stream(turn, meta, stops, include_usage)
+                    self._stream(turn, meta, events, include_usage)
                 else:
-                    self._complete(turn, meta, stops)
+                    self._complete(turn, meta, events)
                 finished = True
             finally:
                 if not finished:
                     turn.close()
                 self._tokens = (turn.prompt_tokens, turn.completion_tokens)
 
-    def _events(self, turn, stops):
-        """Yields (kind, payload) with stops applied; returns the finish reason."""
+    def _events(self, turn, stops, parallel=True):
+        """Yields (kind, payload) with stops applied; returns the finish reason.
+
+        Without parallel_tool_calls only the first call is kept (nothing constrains the decoding)."""
         stop = StopFilter(stops)
+        calls = 0
         for kind, payload in turn:
-            if kind == "content":
+            if kind == "tool_calls":
+                if not parallel:
+                    payload = payload[:1] if not calls else []
+                calls += len(payload)
+                if payload:
+                    yield kind, payload
+            elif kind == "content":
                 payload = stop.feed(payload)
                 if payload:
                     yield kind, payload
@@ -409,11 +499,11 @@ class OpenAIHandler(BaseHTTPRequestHandler):
         tail = stop.flush()
         if tail:
             yield "content", tail
-        return turn.finish_reason or "stop"
+        reason = turn.finish_reason or "stop"
+        return "tool_calls" if calls and reason == "stop" else reason
 
-    def _complete(self, turn, meta, stops):
+    def _complete(self, turn, meta, events):
         parts = {"reasoning": [], "content": [], "tool_calls": []}
-        events = self._events(turn, stops)
         while True:
             try:
                 kind, payload = next(events)
@@ -424,7 +514,8 @@ class OpenAIHandler(BaseHTTPRequestHandler):
                 parts[kind].extend(payload)
             elif kind in parts:
                 parts[kind].append(payload)
-        message = {"role": "assistant", "content": "".join(parts["content"]),
+        content = "".join(parts["content"])
+        message = {"role": "assistant", "content": content or (None if parts["tool_calls"] else ""),
                    "reasoning_content": "".join(parts["reasoning"]) or None}
         if parts["tool_calls"]:
             message["tool_calls"] = _openai_tool_calls(parts["tool_calls"])
@@ -433,7 +524,7 @@ class OpenAIHandler(BaseHTTPRequestHandler):
                                            "finish_reason": finish_reason}],
                               "usage": _usage(turn)})
 
-    def _stream(self, turn, meta, stops, include_usage):
+    def _stream(self, turn, meta, events, include_usage):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
         self.send_header("Cache-Control", "no-cache")
@@ -451,7 +542,7 @@ class OpenAIHandler(BaseHTTPRequestHandler):
 
         chunk({"role": "assistant"})
         keys = {"reasoning": "reasoning_content", "content": "content"}
-        events = self._events(turn, stops)
+        calls = 0
         while True:
             try:
                 kind, payload = next(events)
@@ -468,7 +559,8 @@ class OpenAIHandler(BaseHTTPRequestHandler):
                 send(json.dumps(error.payload(), ensure_ascii=False))
                 raise
             if kind == "tool_calls":
-                chunk({"tool_calls": _openai_tool_calls(payload, streaming=True)})
+                chunk({"tool_calls": _openai_tool_calls(payload, calls, streaming=True)})
+                calls += len(payload)
             elif kind in keys:
                 chunk({keys[kind]: payload})
         chunk({}, finish_reason)

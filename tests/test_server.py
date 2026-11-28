@@ -15,6 +15,12 @@ DEFAULTS = {"temperature": 0.8, "top_p": 0.9, "top_k": 40, "reasoning_effort": "
             "max_tokens": 512, "max_tokens_limit": 2048}
 SCRIPT = [("reasoning", "Je réfléchis"), ("reasoning", " un peu."),
           ("content", "Bonjour"), ("content", ", été !")]
+METEO = {"type": "function", "function": {
+    "name": "meteo", "description": "Météo d'une ville",
+    "parameters": {"type": "object", "properties": {"ville": {"type": "string"}}, "required": ["ville"]}}}
+TOOL_SCRIPT = [("reasoning", "Il faut la météo."),
+               ("tool_calls", [{"id": "call_1", "name": "meteo", "arguments": '{"ville": "Lyon"}'},
+                               {"id": "call_2", "name": "meteo", "arguments": '{"ville": "Paris"}'}])]
 
 
 class FakeTurn:
@@ -125,14 +131,58 @@ class TranslateRequestTests(unittest.TestCase):
         self.assertRefused({"messages": [{"role": "robot", "content": "x"}]}, "messages[0].role")
         self.assertRefused({"messages": []}, "messages")
 
-    def test_tool_messages_are_refused_until_tools_are_supported(self):
-        call = {"id": "c1", "type": "function", "function": {"name": "f", "arguments": "{}"}}
-        history = [{"role": "user", "content": "Salut"},
+    def test_tool_history_reaches_the_engine(self):
+        call = {"id": "call_ab", "type": "function",
+                "function": {"name": "meteo", "arguments": '{"ville": "Lyon"}'}}
+        history = [{"role": "user", "content": "Quel temps à Lyon ?"},
                    {"role": "assistant", "content": None, "tool_calls": [call]},
-                   {"role": "tool", "tool_call_id": "c1", "content": "42"}]
-        error = self.assertRefused({"messages": history}, "messages[1]")
-        self.assertIn("issue #15", error.message)
-        self.assertRefused({"messages": [history[0], history[2]]}, "messages[1]")
+                   {"role": "tool", "tool_call_id": "call_ab", "content": "18 °C, soleil"},
+                   {"role": "tool", "tool_call_id": "inconnu", "name": "heure", "content": "midi"}]
+        kwargs = translate_request({"messages": history, "tools": [METEO]}, DEFAULTS)
+        self.assertEqual(kwargs["tools"], [METEO])
+        self.assertEqual(kwargs["messages"][1:], [
+            {"role": "assistant", "content": "", "tool_calls": [
+                {"id": "call_ab", "type": "function",
+                 "function": {"name": "meteo", "arguments": {"ville": "Lyon"}}}]},
+            {"role": "tool", "content": "18 °C, soleil", "tool_call_id": "call_ab", "name": "meteo"},
+            {"role": "tool", "content": "midi", "tool_call_id": "inconnu", "name": "heure"}])
+
+    def test_invalid_tool_history_is_refused(self):
+        def history(call=None, tool=None):
+            call = call or {"id": "c1", "type": "function", "function": {"name": "f", "arguments": "{}"}}
+            return {"messages": [{"role": "user", "content": "x"},
+                                 {"role": "assistant", "content": None, "tool_calls": [call]},
+                                 tool or {"role": "tool", "tool_call_id": "c1", "content": "42"}]}
+        bad_json = {"id": "c1", "type": "function", "function": {"name": "f", "arguments": "{pas"}}
+        self.assertRefused(history(bad_json), "messages[1].tool_calls[0].function.arguments")
+        array = {"id": "c1", "type": "function", "function": {"name": "f", "arguments": "[1]"}}
+        self.assertRefused(history(array), "messages[1].tool_calls[0].function.arguments")
+        self.assertRefused(history({"type": "function", "function": {"name": "f"}}), "messages[1].tool_calls[0]")
+        self.assertRefused(history(tool={"role": "tool", "content": "42"}), "messages[2].tool_call_id")
+        legacy = {"messages": [{"role": "assistant", "content": None, "function_call": {"name": "f"}}]}
+        self.assertRefused(legacy, "messages[0].function_call")
+
+    def test_tool_choice(self):
+        self.assertEqual(translate_request(body(tools=[METEO], tool_choice="auto"), DEFAULTS)["tools"], [METEO])
+        self.assertIsNone(translate_request(body(tools=[METEO], tool_choice="none"), DEFAULTS)["tools"])
+        self.assertIsNone(translate_request(body(tools=[]), DEFAULTS)["tools"])
+        for choice in ("required", {"type": "function", "function": {"name": "meteo"}}):
+            with self.subTest(choice=choice):
+                error = self.assertRefused(body(tools=[METEO], tool_choice=choice), "tool_choice")
+                self.assertIn("décodage contraint", error.message)
+
+    def test_invalid_tools_are_refused(self):
+        function = METEO["function"]
+        cases = {"tools": ({"tools": {"meteo": 1}}),
+                 "tools[0]": {"tools": [{"type": "retrieval"}]},
+                 "tools[0].function.name": {"tools": [{"type": "function", "function": {"name": "mé téo"}}]},
+                 "tools[0].function.parameters": {"tools": [{"type": "function", "function": {
+                     "name": "f", "parameters": "objet"}}]},
+                 "tools[1].function.name": {"tools": [METEO, {"type": "function", "function": function}]},
+                 "parallel_tool_calls": {"parallel_tool_calls": "oui"}}
+        for param, extra in cases.items():
+            with self.subTest(param=param):
+                self.assertRefused(body(**extra), param)
 
     def test_default_budget_follows_effort_and_fits_the_prompt(self):
         defaults = {**DEFAULTS, "max_tokens": {"disabled": 300, "low": 400, "medium": 400, "high": 800}}
@@ -180,10 +230,10 @@ class TranslateRequestTests(unittest.TestCase):
         for key, value in cases.items():
             with self.subTest(key=key):
                 self.assertRefused(body(**{key: value}), key)
-        for key in ("tools", "functions", "tool_choice"):
+        for key in ("functions", "function_call"):
             with self.subTest(key=key):
-                error = self.assertRefused(body(**{key: [{"type": "function"}]}), key)
-                self.assertIn("issue #15", error.message)
+                error = self.assertRefused(body(**{key: [{"name": "f"}]}), key)
+                self.assertIn("tools", error.message)
 
     def test_harmless_options_are_ignored(self):
         request = body(user="u", metadata={"a": 1}, presence_penalty=0, frequency_penalty=0,
@@ -302,6 +352,41 @@ class ServerTests(unittest.TestCase):
         content = "".join(c["choices"][0]["delta"].get("content", "") for c in chunks)
         self.assertEqual(content, "Un, deux, ")
         self.assertEqual(chunks[-1]["choices"][0]["finish_reason"], "stop")
+
+    def test_tool_calls_without_streaming(self):
+        engine = FakeEngine(events=TOOL_SCRIPT)
+        self.serve(engine)
+        status, _, text = self.request("/v1/chat/completions", body(tools=[METEO]))
+        self.assertEqual(status, 200)
+        choice = json.loads(text)["choices"][0]
+        self.assertEqual(choice["finish_reason"], "tool_calls")
+        message = choice["message"]
+        self.assertIsNone(message["content"])
+        self.assertEqual(message["reasoning_content"], "Il faut la météo.")
+        calls = message["tool_calls"]
+        self.assertEqual([(c["type"], c["function"]["name"], json.loads(c["function"]["arguments"]))
+                          for c in calls],
+                         [("function", "meteo", {"ville": "Lyon"}), ("function", "meteo", {"ville": "Paris"})])
+        ids = [c["id"] for c in calls]
+        self.assertTrue(all(i.startswith("call_") and len(i) == 29 for i in ids))
+        self.assertEqual(len(set(ids)), 2)
+        self.assertNotIn("index", calls[0])
+        self.assertEqual(engine.calls[0]["tools"], [METEO])
+
+        _, _, text = self.request("/v1/chat/completions", body(tools=[METEO], parallel_tool_calls=False))
+        self.assertEqual(len(json.loads(text)["choices"][0]["message"]["tool_calls"]), 1)
+
+    def test_tool_calls_stream_as_one_delta(self):
+        self.serve(FakeEngine(events=TOOL_SCRIPT))
+        _, _, text = self.request("/v1/chat/completions", body(tools=[METEO], stream=True))
+        chunks = [json.loads(e[6:]) for e in text.split("\n\n") if e and e != "data: [DONE]"]
+        deltas = [c["choices"][0]["delta"] for c in chunks]
+        with_calls = [d for d in deltas if "tool_calls" in d]
+        self.assertEqual(len(with_calls), 1)
+        calls = with_calls[0]["tool_calls"]
+        self.assertEqual([c["index"] for c in calls], [0, 1])
+        self.assertEqual(json.loads(calls[1]["function"]["arguments"]), {"ville": "Paris"})
+        self.assertEqual(chunks[-1]["choices"][0]["finish_reason"], "tool_calls")
 
     def test_api_key_is_required(self):
         self.serve(FakeEngine(), api_key="secret")
