@@ -832,6 +832,48 @@ blague avec `include_usage` : 391 tokens en 5,2 s (75 tokens/s) en mode
 normal, 1 052 en 11,6 s (91 tokens/s) en spéculatif, soit ≈ ×1,2. Boucle
 d'outils : appel en 2,4 s puis 1,4 s, réponse finale en 1,7 s puis 1,9 s.
 
+## Angles Mamba-3 en contexte long (issue #8)
+
+L'équipe Opinel replie les angles de rotation de l'état à chaque pas
+([#1](../../issues/1)) : un angle cumulé sans borne perd sa précision fp32.
+Vérifié sur 30 000 tokens (M4, `scripts/check_angles.py`) : **aucun chemin
+n'accumule sans replier**, aucune correction n'est nécessaire.
+
+- `m3_step` (décodage), `m3_prefill` (vérification et retour arrière) et la
+  préparation de `m3_chunked` (préremplissage, par blocs de 32) replient dans
+  [−π, π]. La référence MLX replie après chaque appel. L'instantané du cache
+  de prompt copie l'état tel quel.
+- Dans le modèle complet, tous les angles stockés restent dans [−π, π], à
+  1 024, 4 096, 8 192, 16 384 et 30 000 tokens, pour le préremplissage, le
+  décodage, la vérification avec retour arrière et le préremplissage par
+  blocs de 4.
+
+**Précision, mêmes entrées contre la récurrence en float64** (couches 0, 17 et
+35, erreur maximale à 30 000 tokens) :
+
+| Chemin | Erreur (rad) |
+|---|---|
+| `m3_step`, `m3_prefill` | 1,2e-3 à 2,9e-3 |
+| `m3_chunked` | 1,2e-3 à 3,4e-3 |
+| Référence MLX (CPU) | 2,9e-3 à 1,1e-2 |
+| Pour comparaison : fp32 jamais replié | 9e-2 à 3,1 |
+
+L'erreur des noyaux croît avec la longueur. Elle vient surtout du 2π arrondi
+en fp32, soustrait à chaque tour (écart de 1,7e-7 rad, soit 8,8e-4 à 3,4e-3 rad
+prédits sur ces couches). L'angle cumulé atteindrait 121 000 rad sans
+repliement.
+
+**Entre chemins, dans le modèle complet**, les angles divergent bien davantage :
+écart médian de 0,25 à 0,29 rad à 30 000 tokens entre le préremplissage et les
+trois autres chemins, jusqu'à π sur certaines voies. Le même préremplissage
+découpé en blocs de 512 au lieu de 2 048 donne déjà 0,08 rad : l'angle intègre
+des incréments calculés à partir des activations, et accumule leur bruit
+numérique. Ce n'est pas un défaut de repliement. Aux cinq positions mesurées,
+le premier choix reste le même ; l'écart top-5 des logits va de 0,02 à 0,25,
+avec une pointe à 0,75 (blocs de 4, 16 384 tokens), et l'écart relatif de
+l'état SSM reste sous 1e-3. Cinq positions sur un seul texte ne mesurent pas
+l'effet sur la qualité des réponses.
+
 ## Pistes de l'issue #1 non traitées
 
 Les conseils suivants de l'[issue #1](../../issues/1) restent à faire ou à
