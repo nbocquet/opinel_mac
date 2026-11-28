@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -96,6 +97,30 @@ class SetupTests(unittest.TestCase):
         with self.assertRaisesRegex(opinel_setup.SetupError, "inutilisable"):
             opinel_setup.outdated_packages(self.root, ".venv", "requirements.lock.txt")
         self.assertTrue(python.exists())
+
+    def test_lock_check_accepts_git_commit_from_vcs_info_or_local_build(self):
+        commit = "87b7b583a697537aa68f47130b40884700b5f55f"
+        packages = self.root / "site"
+        installed = {  # name: (version, direct_url.json)
+            "fake-vcs": ("0.1", {"url": "https://x", "vcs_info": {"vcs": "git", "commit_id": commit}}),
+            "fake-local": (f"0.0.0+git.{commit[:8]}", {"url": "file:///tmp/src", "dir_info": {}}),
+            "fake-other": ("0.0.0+git.deadbeef", {"url": "file:///tmp/src", "dir_info": {}}),
+            "fake-pinned": ("1.0", None),
+        }
+        for name, (version, direct) in installed.items():
+            info = packages / f"{name.replace('-', '_')}-{version}.dist-info"
+            info.mkdir(parents=True)
+            (info / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n")
+            if direct:
+                (info / "direct_url.json").write_text(json.dumps(direct))
+        lock = self.root / "lock.txt"
+        lock.write_text("".join(f"{name} @ git+https://example.org/{name}.git@{commit}\n"
+                                for name in ("fake-vcs", "fake-local", "fake-other"))
+                        + "fake-pinned==1.0\nfake-missing==2.0\n")
+        result = subprocess.run([sys.executable, "-c", opinel_setup.CHECK_ENVIRONMENT, str(lock)],
+                                capture_output=True, text=True, check=True,
+                                env={**os.environ, "PYTHONPATH": str(packages)})
+        self.assertEqual(result.stdout.split(), ["fake-other", "fake-missing"])
 
     def test_local_source_finds_the_pinned_hugging_face_snapshot(self):
         self.assertIsNone(local_source(self.root))

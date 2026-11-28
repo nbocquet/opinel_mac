@@ -40,6 +40,9 @@ for line in open(sys.argv[1]):
     if git:
         direct = json.loads(installed.read_text("direct_url.json") or "{}")
         found, version = direct.get("vcs_info", {}).get("commit_id"), source.rpartition("@")[2]
+        # Built from a local copy of the pinned commit: no vcs_info, but the version names the commit.
+        if installed.version.endswith("+git." + version[:8]):
+            found = version
     else:
         found = installed.version
     if found != version:
