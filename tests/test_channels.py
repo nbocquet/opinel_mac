@@ -139,3 +139,33 @@ class TemplateTests(unittest.TestCase):
         self.assertIn('"name": "meteo"', prompt)
         self.assertIn("<toolcalls>", prompt)
         self.assertNotIn("meteo", self.tokenizer.decode(without))
+
+    def test_tool_round_trip_through_the_server_translation(self):
+        """A call then its tool result, as an OpenAI client sends them back, render in Olala's format;
+        the prompt that asked for the call stays a prefix of the next one (prompt cache)."""
+        from opinel_mlx import prepare_mlx_turn
+        from opinel_server import translate_request
+
+        tool = {"type": "function", "function": {"name": "meteo", "parameters": {
+            "type": "object", "properties": {"ville": {"type": "string"}}}}}
+        question = [{"role": "user", "content": "Quel temps à Lyon ?"}]
+        call = {"id": "call_ab12", "type": "function",
+                "function": {"name": "meteo", "arguments": '{"ville": "Lyon"}'}}
+        follow_up = question + [{"role": "assistant", "content": None, "tool_calls": [call]},
+                                {"role": "tool", "tool_call_id": "call_ab12", "content": "18 °C, soleil"}]
+
+        def prompt(messages):
+            kwargs = translate_request({"messages": messages, "tools": [tool]})
+            tokens, _ = prepare_mlx_turn(self.tokenizer, kwargs["messages"], "low", tools=kwargs["tools"])
+            return tokens
+
+        first, second = prompt(question), prompt(follow_up)
+        text = self.tokenizer.decode(second)
+        xml = ('<toolcalls><call id="call_ab12"><name>meteo</name>'
+               '<arguments>{"ville": "Lyon"}</arguments></call></toolcalls>')
+        self.assertIn(xml, text)
+        self.assertEqual(parse_tool_calls(xml),
+                         [{"id": "call_ab12", "name": "meteo", "arguments": '{"ville": "Lyon"}'}])
+        self.assertIn('<|im_start|>tool<|channel_start|>metadata<|content|>{"name": "meteo", "id": "call_ab12"}'
+                      '<|channel_end|><|channel_start|>tool_output<|content|>18 °C, soleil', text)
+        self.assertEqual(second[:len(first) - 1], first[:-1])
