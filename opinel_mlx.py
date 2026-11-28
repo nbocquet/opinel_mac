@@ -326,7 +326,8 @@ def turn_responses(model, tokenizer, tokens, args, prompt_cache=None, stats=None
                                  getattr(args, "top_k", 0))
     speculator = getattr(args, "speculator", None)
     if speculator is not None:
-        sampling = {"temperature": temperature, "top_p": top_p, "top_k": top_k}
+        sampling = {"temperature": temperature, "top_p": top_p, "top_k": top_k,
+                    "seed": getattr(args, "seed", None)}
         return speculative_responses(speculator, tokenizer, tokens, args.max_new_tokens, sampling,
                                      prompt_cache, stats)
     extra, remaining = {}, tokens
@@ -478,7 +479,7 @@ class MlxEngine:
         if seed is not None:
             mx.random.seed(seed)
         args = SimpleNamespace(temperature=temperature, top_p=top_p, top_k=top_k, max_new_tokens=max_tokens,
-                               speculator=self.speculator)
+                               speculator=self.speculator, seed=seed)
         stats = {}
         responses = turn_responses(self.model, self.tokenizer, tokens, args, self.prompt_cache, stats)
         return MlxTurn(responses, len(tokens), stats, started, speculative=self.speculator is not None)

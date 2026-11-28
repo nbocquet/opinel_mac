@@ -1,5 +1,6 @@
 import contextlib
 import io
+import sys
 from types import SimpleNamespace
 import unittest
 
@@ -70,6 +71,29 @@ class MlxTurnTests(unittest.TestCase):
         with contextlib.redirect_stderr(err):
             self.assertEqual(list(turn), [])
         self.assertIn("illisible", err.getvalue())
+
+
+class MlxEngineSeedTests(unittest.TestCase):
+    def test_seed_reaches_the_speculative_generator(self):
+        fake_mx = SimpleNamespace(random=SimpleNamespace(seed=mock.Mock()),
+                                  reset_peak_memory=mock.Mock(), get_peak_memory=lambda: 0)
+        tokenizer = CountingTokenizer()
+        tokenizer.eos_token_ids = [0]
+        tokenizer.detokenizer = SimpleNamespace(reset=lambda: None, finalize=lambda: None, last_segment="")
+        speculator = mock.Mock()
+        engine = MlxEngine(None, tokenizer, context_length=1000, speculator=speculator, prompt_cache=False)
+        modules = {"mlx": SimpleNamespace(core=fake_mx), "mlx.core": fake_mx,
+                   "mlx_lm": SimpleNamespace(stream_generate=mock.Mock())}
+        with mock.patch.dict(sys.modules, modules):
+            for seed in (None, 0, 42):
+                with self.subTest(seed=seed):
+                    speculator.generate.return_value = iter(())
+                    turn = engine.start([{"role": "user", "content": "Salut"}], reasoning_effort="low",
+                                        temperature=0.8, top_p=0.9, top_k=40, max_tokens=10, seed=seed)
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        self.assertEqual(list(turn), [])
+                    self.assertIn("seed", speculator.generate.call_args.kwargs)
+                    self.assertEqual(speculator.generate.call_args.kwargs["seed"], seed)
 
 
 @unittest.skipIf(mx is None, "MLX absent")
