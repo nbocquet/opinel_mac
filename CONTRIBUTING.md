@@ -120,6 +120,14 @@ See the [benchmark protocol](benchmarks/README.md) (in French) and
    .venv-mlx/bin/python -m unittest discover -s tests
    ```
 
+   To run only the OpenAI-compatible server tests (`./opinel serve`), which
+   need no model or GPU:
+
+   ```sh
+   .venv-mlx/bin/python -m unittest discover -s tests -p 'test_server.py'
+   .venv-mlx/bin/python -m unittest discover -s tests -p 'test_serve.py'
+   ```
+
 5. Open a PR explaining the problem, what changed, how you validated it,
    and any limitations. Link related issues and report tests you could not
    run. For performance work, include reproducible benchmarks as described

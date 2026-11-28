@@ -125,6 +125,90 @@ Sans `--backend mlx`, le lanceur utilise une version PyTorch, bien plus lente
 (environ 7 tokens/s sur GPU, 14 Go de mémoire). Elle sert de référence pour
 les vérifications.
 
+## Serveur compatible OpenAI
+
+`./opinel serve` expose le modèle par une API HTTP compatible OpenAI, pour
+brancher un client existant (SDK `openai`, outil de chat, script) sur le Mac.
+Il demande le backend MLX et n'utilise que la bibliothèque standard de Python.
+
+```sh
+./opinel serve --backend mlx --speculatif
+```
+
+Le serveur écoute par défaut sur `http://127.0.0.1:8000/v1` (machine locale
+seulement) et fournit `POST /v1/chat/completions` et `GET /v1/models` (un seul
+modèle, `opinel-n8`). Le champ `model` des requêtes est ignoré.
+
+| Option | Effet |
+|---|---|
+| `--host ADRESSE` | adresse d'écoute (`127.0.0.1` par défaut) ; une autre adresse sans clé d'API déclenche un avertissement |
+| `--port N` | port HTTP (8000 par défaut) |
+| `--api-key CLÉ` | exige `Authorization: Bearer <clé>` (sinon 401) ; vaut aussi `OPINEL_API_KEY` |
+| `--speculatif [K]`, `--context-length N`, `--max-new-tokens N`, `--reasoning-effort`, `--temperature`, `--top-p`, `--top-k`, `--instructions`, `--no-prompt-cache`, `--offline` | comme pour le chat ; les réglages d'échantillonnage et de réflexion servent de valeurs par défaut aux requêtes qui n'en donnent pas |
+
+```sh
+curl http://127.0.0.1:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"messages": [{"role": "user", "content": "Combien font 7 × 8 ?"}]}'
+
+# Au fil de l'eau (SSE), avec le décompte des tokens à la fin
+curl -N http://127.0.0.1:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"stream": true, "stream_options": {"include_usage": true},
+       "messages": [{"role": "user", "content": "Raconte une blague."}]}'
+```
+
+Avec une clé d'API, ajouter `-H "Authorization: Bearer <clé>"`. Avec le SDK
+Python `openai` :
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="inutile-sans-cle")
+reponse = client.chat.completions.create(
+    model="opinel-n8",
+    messages=[{"role": "user", "content": "Combien font 7 × 8 ?"}],
+)
+print(reponse.choices[0].message.content)
+```
+
+**Paramètres pris en charge :** `messages` (rôles `system`, `developer`, `user`,
+`assistant`, `tool` ; contenu texte seulement ; `system`/`developer` en tête de
+conversation uniquement), `stream`, `stream_options.include_usage`,
+`max_tokens` ou `max_completion_tokens`, `temperature`, `top_p`, `top_k`,
+`seed`, `stop` (jusqu'à 4 chaînes), `reasoning_effort` (`none`, `minimal`,
+`low`, `medium`, `high`), `tools`, `tool_choice` et `parallel_tool_calls`. La
+réflexion est renvoyée à part, dans `reasoning_content`. Sans limite donnée,
+le budget par défaut est réduit à la place que le prompt laisse dans la fenêtre.
+
+**Paramètres refusés** (erreur 400, `invalid_request_error`, avec le champ en
+cause dans `param`) : `n` différent de 1, `logprobs`, `top_logprobs`,
+`response_format` autre que `text`, `presence_penalty` et `frequency_penalty`
+non nuls, parts de contenu autres que du texte, `max_tokens` au-delà de la
+limite du serveur. Un prompt trop long pour la fenêtre donne une 400 de code
+`context_length_exceeded`. Les autres erreurs : 401 (clé absente ou
+invalide, code `invalid_api_key`), 404 (route inconnue), 413 (corps de plus
+de 16 Mio).
+
+**Appels d'outils.** Les outils se déclarent comme chez OpenAI (`tools`, avec
+des `function`) ; le modèle répond alors par `tool_calls` et
+`finish_reason: "tool_calls"`, et le client renvoie le résultat dans un
+message `tool` portant `tool_call_id`.
+
+- `tool_choice` : `auto` (par défaut) ou `none` seulement. `required` ou un
+  outil imposé demanderaient un décodage contraint : erreur 400.
+- `parallel_tool_calls: false` : seul le premier appel est gardé (rien ne
+  contraint le décodage).
+- `functions` et `function_call`, obsolètes, sont refusés (400) : utiliser
+  `tools` et `tool_choice`.
+- Les `id` des appels (`call_<hex>`) sont uniques sur tout le serveur.
+
+**Une requête à la fois.** Une seule génération tourne sur le GPU : les autres
+requêtes attendent leur tour. Le cache de prompt du chat est partagé entre
+les requêtes : quand un tour reprend le début du précédent, seul le nouveau
+bout est prérempli (`--no-prompt-cache` le désactive). Le journal sur
+`stderr` donne les tokens préremplis, dont ceux repris.
+
 ## Mesurer sa machine
 
 ```sh
