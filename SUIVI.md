@@ -822,6 +822,16 @@ Essai réel sur le M5, avec un outil `meteo(ville)` :
 - cache de prompt : le tour 1 préremplit 678 tokens ; le tour 2 en reçoit 827
   dont 677 repris du tour 1, soit 3,3 s puis 1,7 s.
 
+Vérification des exemples du README (issue #23, 28 novembre 2026, M5) avec
+`scripts/check_serve.py`, qui rejoue les `curl`, le SDK `openai` (3.60.0),
+un refus (`n: 2` → 400, `param: n`), l'authentification et la boucle
+`meteo` contre un serveur lancé. Tout passe, sans et avec
+`--speculatif --api-key` (401 sans clé et avec une mauvaise clé). Réponse
+unique : « 7 × 8 = 56. » en 1,6 s (1,3 s en spéculatif). Streaming d'une
+blague avec `include_usage` : 391 tokens en 5,2 s (75 tokens/s) en mode
+normal, 1 052 en 11,6 s (91 tokens/s) en spéculatif, soit ≈ ×1,2. Boucle
+d'outils : appel en 2,4 s puis 1,4 s, réponse finale en 1,7 s puis 1,9 s.
+
 ## Pistes de l'issue #1 non traitées
 
 Les conseils suivants de l'[issue #1](../../issues/1) restent à faire ou à
