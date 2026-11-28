@@ -1,0 +1,363 @@
+import contextlib
+import io
+import json
+import socket
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.request
+
+from opinel_server import (ContextLengthError, RequestError, StopFilter, make_server,
+                           translate_request)
+
+DEFAULTS = {"temperature": 0.8, "top_p": 0.9, "top_k": 40, "reasoning_effort": "low",
+            "max_tokens": 512, "max_tokens_limit": 2048}
+SCRIPT = [("reasoning", "Je réfléchis"), ("reasoning", " un peu."),
+          ("content", "Bonjour"), ("content", ", été !")]
+
+
+class FakeTurn:
+    def __init__(self, engine, events, finish_reason):
+        self.engine = engine
+        self.events = events
+        self.final_reason = finish_reason
+        self.prompt_tokens = 7
+        self.completion_tokens = 0
+        self.finish_reason = None
+        self.closed = False
+
+    def __iter__(self):
+        self.engine.enter()
+        try:
+            for event in self.events:
+                if self.closed:
+                    return
+                time.sleep(self.engine.delay)
+                self.completion_tokens += 1
+                yield event
+            self.finish_reason = self.final_reason
+        finally:
+            self.engine.leave()
+
+    def close(self):
+        self.closed = True
+
+
+class FakeEngine:
+    """Replays scripted events and records how calls overlap."""
+    model_id = "opinel-n8"
+
+    def __init__(self, events=SCRIPT, finish_reason="stop", delay=0.0, error=None):
+        self.events = events
+        self.finish_reason = finish_reason
+        self.delay = delay
+        self.error = error
+        self.calls = []
+        self.turns = []
+        self.active = 0
+        self.max_active = 0
+        self.guard = threading.Lock()
+
+    def enter(self):
+        with self.guard:
+            self.active += 1
+            self.max_active = max(self.max_active, self.active)
+
+    def leave(self):
+        with self.guard:
+            self.active -= 1
+
+    def start(self, messages, **kwargs):
+        self.calls.append({"messages": messages, **kwargs})
+        if self.error:
+            raise self.error
+        turn = FakeTurn(self, self.events, self.finish_reason)
+        self.turns.append(turn)
+        return turn
+
+
+def body(**extra):
+    return {"model": "n'importe", "messages": [{"role": "user", "content": "Salut"}], **extra}
+
+
+class TranslateRequestTests(unittest.TestCase):
+    def assertRefused(self, request, param):
+        with self.assertRaises(RequestError) as caught:
+            translate_request(request, DEFAULTS)
+        self.assertEqual(caught.exception.status, 400)
+        self.assertEqual(caught.exception.param, param)
+        return caught.exception
+
+    def test_defaults_fill_missing_sampling(self):
+        kwargs = translate_request(body(), DEFAULTS)
+        self.assertEqual(kwargs, {
+            "messages": [{"role": "user", "content": "Salut"}], "tools": None,
+            "reasoning_effort": "low", "max_tokens": 512, "temperature": 0.8,
+            "top_p": 0.9, "top_k": 40, "seed": None})
+
+    def test_leading_system_and_developer_merge_after_server_instructions(self):
+        request = {"messages": [
+            {"role": "system", "content": "Sois bref."},
+            {"role": "developer", "content": [{"type": "text", "text": "Réponds "},
+                                              {"type": "text", "text": "en français."}]},
+            {"role": "user", "content": "Salut"},
+            {"role": "assistant", "content": None, "reasoning_content": "secret"},
+            {"role": "tool", "content": "42"}]}
+        messages = translate_request(request, DEFAULTS, "Tu es Opinel.")["messages"]
+        self.assertEqual(messages, [
+            {"role": "developer", "content": "Tu es Opinel.\n\nSois bref.\n\nRéponds en français."},
+            {"role": "user", "content": "Salut"},
+            {"role": "assistant", "content": ""},
+            {"role": "tool", "content": "42"}])
+
+    def test_instructions_alone_become_developer_message(self):
+        messages = translate_request(body(), DEFAULTS, "Tu es Opinel.")["messages"]
+        self.assertEqual(messages[0], {"role": "developer", "content": "Tu es Opinel."})
+
+    def test_late_system_message_is_refused(self):
+        request = {"messages": [{"role": "user", "content": "a"},
+                                {"role": "system", "content": "b"}]}
+        self.assertRefused(request, "messages[1].role")
+
+    def test_non_text_parts_and_unknown_roles_are_refused(self):
+        image = {"messages": [{"role": "user", "content": [
+            {"type": "image_url", "image_url": {"url": "data:"}}]}]}
+        self.assertRefused(image, "messages[0].content")
+        self.assertRefused({"messages": [{"role": "robot", "content": "x"}]}, "messages[0].role")
+        self.assertRefused({"messages": []}, "messages")
+
+    def test_max_tokens_priority_and_limits(self):
+        self.assertEqual(translate_request(body(max_tokens=100), DEFAULTS)["max_tokens"], 100)
+        both = body(max_tokens=100, max_completion_tokens=200)
+        self.assertEqual(translate_request(both, DEFAULTS)["max_tokens"], 200)
+        self.assertRefused(body(max_tokens=4096), "max_tokens")
+        self.assertRefused(body(max_completion_tokens=0), "max_completion_tokens")
+        self.assertRefused(body(max_tokens=True), "max_tokens")
+
+    def test_reasoning_effort_mapping(self):
+        for given, expected in (("low", "low"), ("medium", "medium"), ("high", "high"),
+                                ("none", "disabled"), ("minimal", "disabled")):
+            with self.subTest(given=given):
+                kwargs = translate_request(body(reasoning_effort=given), DEFAULTS)
+                self.assertEqual(kwargs["reasoning_effort"], expected)
+        self.assertRefused(body(reasoning_effort="max"), "reasoning_effort")
+
+    def test_sampling_values_are_validated(self):
+        kwargs = translate_request(body(temperature=0, top_p=1, top_k=0, seed=3), DEFAULTS)
+        self.assertEqual((kwargs["temperature"], kwargs["top_p"], kwargs["top_k"], kwargs["seed"]),
+                         (0.0, 1.0, 0, 3))
+        self.assertRefused(body(temperature=-0.1), "temperature")
+        self.assertRefused(body(top_p=0), "top_p")
+        self.assertRefused(body(top_k=-1), "top_k")
+        self.assertRefused(body(seed="1"), "seed")
+
+    def test_unsupported_options_are_refused(self):
+        cases = {"n": 2, "logprobs": True, "top_logprobs": 2, "presence_penalty": 0.5,
+                 "frequency_penalty": -1, "stream": "yes",
+                 "response_format": {"type": "json_object"}}
+        for key, value in cases.items():
+            with self.subTest(key=key):
+                self.assertRefused(body(**{key: value}), key)
+        for key in ("tools", "functions", "tool_choice"):
+            with self.subTest(key=key):
+                error = self.assertRefused(body(**{key: [{"type": "function"}]}), key)
+                self.assertIn("issue #15", error.message)
+
+    def test_harmless_options_are_ignored(self):
+        request = body(user="u", metadata={"a": 1}, presence_penalty=0, frequency_penalty=0,
+                       parallel_tool_calls=True, store=False, n=1, logprobs=False,
+                       response_format={"type": "text"}, stream=False)
+        self.assertEqual(translate_request(request, DEFAULTS)["max_tokens"], 512)
+
+
+class StopFilterTests(unittest.TestCase):
+    def test_stop_split_across_deltas(self):
+        stop = StopFilter(["FIN."])
+        out = stop.feed("Bonjour F") + stop.feed("IN. caché")
+        self.assertEqual(out, "Bonjour ")
+        self.assertTrue(stop.stopped)
+
+    def test_partial_match_is_released_at_flush(self):
+        stop = StopFilter(["FIN."])
+        out = stop.feed("Bonjour FI") + stop.flush()
+        self.assertEqual(out, "Bonjour FI")
+        self.assertFalse(stop.stopped)
+
+
+class ServerTests(unittest.TestCase):
+    def serve(self, engine, **options):
+        server = make_server(engine, port=0, defaults=DEFAULTS, **options)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        stderr = io.StringIO()
+        redirect = contextlib.redirect_stderr(stderr)
+        redirect.__enter__()
+        self.addCleanup(redirect.__exit__, None, None, None)
+        self.base = f"http://127.0.0.1:{server.server_address[1]}"
+        return stderr
+
+    def request(self, path, payload=None, headers=None, raw=None):
+        data = raw if raw is not None else (None if payload is None else json.dumps(payload).encode())
+        request = urllib.request.Request(self.base + path, data=data, headers=headers or {})
+        if data is not None:
+            request.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                return response.status, response.headers, response.read().decode("utf-8")
+        except urllib.error.HTTPError as error:
+            return error.code, error.headers, error.read().decode("utf-8")
+
+    def test_models_lists_opinel(self):
+        self.serve(FakeEngine())
+        status, _, text = self.request("/v1/models")
+        self.assertEqual(status, 200)
+        model = json.loads(text)["data"][0]
+        self.assertEqual((model["id"], model["object"], model["owned_by"]),
+                         ("opinel-n8", "model", "opinel"))
+
+    def test_non_stream_completion(self):
+        engine = FakeEngine()
+        stderr = self.serve(engine)
+        status, _, text = self.request("/v1/chat/completions", body())
+        self.assertEqual(status, 200)
+        reply = json.loads(text)
+        self.assertTrue(reply["id"].startswith("chatcmpl-"))
+        self.assertEqual(reply["object"], "chat.completion")
+        self.assertEqual(reply["model"], "opinel-n8")
+        self.assertEqual(reply["choices"][0]["message"], {
+            "role": "assistant", "content": "Bonjour, été !",
+            "reasoning_content": "Je réfléchis un peu."})
+        self.assertEqual(reply["choices"][0]["finish_reason"], "stop")
+        self.assertEqual(reply["usage"], {"prompt_tokens": 7, "completion_tokens": 4,
+                                          "total_tokens": 11})
+        self.assertEqual(engine.calls[0]["max_tokens"], 512)
+        self.assertIn("POST /v1/chat/completions 200 7+4 tokens", stderr.getvalue())
+
+    def test_stream_events_arrive_in_order(self):
+        self.serve(FakeEngine(finish_reason="length"))
+        payload = body(stream=True, stream_options={"include_usage": True})
+        status, headers, text = self.request("/v1/chat/completions", payload)
+        self.assertEqual(status, 200)
+        self.assertTrue(headers["Content-Type"].startswith("text/event-stream"))
+        events = [line[len("data: "):] for line in text.split("\n\n") if line]
+        self.assertEqual(events[-1], "[DONE]")
+        chunks = [json.loads(event) for event in events[:-1]]
+        self.assertTrue(all(c["object"] == "chat.completion.chunk" for c in chunks))
+        self.assertEqual(len({c["id"] for c in chunks}), 1)
+        deltas = [c["choices"][0]["delta"] for c in chunks[:-1]]
+        self.assertEqual(deltas, [{"role": "assistant"},
+                                  {"reasoning_content": "Je réfléchis"},
+                                  {"reasoning_content": " un peu."},
+                                  {"content": "Bonjour"}, {"content": ", été !"}, {}])
+        self.assertEqual([c["choices"][0]["finish_reason"] for c in chunks[:-1]],
+                         [None] * 5 + ["length"])
+        self.assertEqual(chunks[-1]["choices"], [])
+        self.assertEqual(chunks[-1]["usage"]["total_tokens"], 11)
+
+    def test_stream_without_usage_ends_with_finish_chunk(self):
+        self.serve(FakeEngine())
+        _, _, text = self.request("/v1/chat/completions", body(stream=True))
+        events = [line for line in text.split("\n\n") if line]
+        self.assertEqual(events[-1], "data: [DONE]")
+        self.assertEqual(json.loads(events[-2][6:])["choices"][0]["finish_reason"], "stop")
+
+    def test_stop_across_two_deltas_closes_turn(self):
+        events = [("content", "Un, deux, ST"), ("content", "OP trois"), ("content", "quatre")]
+        engine = FakeEngine(events=events, finish_reason="length")
+        self.serve(engine)
+        _, _, text = self.request("/v1/chat/completions", body(stop=["STOP"]))
+        choice = json.loads(text)["choices"][0]
+        self.assertEqual(choice["message"]["content"], "Un, deux, ")
+        self.assertEqual(choice["finish_reason"], "stop")
+        self.assertTrue(engine.turns[0].closed)
+        self.assertEqual(engine.turns[0].completion_tokens, 2)
+
+        _, _, text = self.request("/v1/chat/completions", body(stop="STOP", stream=True))
+        chunks = [json.loads(e[6:]) for e in text.split("\n\n") if e and e != "data: [DONE]"]
+        content = "".join(c["choices"][0]["delta"].get("content", "") for c in chunks)
+        self.assertEqual(content, "Un, deux, ")
+        self.assertEqual(chunks[-1]["choices"][0]["finish_reason"], "stop")
+
+    def test_api_key_is_required(self):
+        self.serve(FakeEngine(), api_key="secret")
+        status, _, text = self.request("/v1/models")
+        self.assertEqual(status, 401)
+        self.assertEqual(json.loads(text)["error"]["code"], "invalid_api_key")
+        status, _, _ = self.request("/v1/models", headers={"Authorization": "Bearer faux"})
+        self.assertEqual(status, 401)
+        status, _, _ = self.request("/v1/models", headers={"Authorization": "Bearer secret"})
+        self.assertEqual(status, 200)
+
+    def test_unknown_route_and_invalid_json(self):
+        self.serve(FakeEngine())
+        status, _, text = self.request("/v1/embeddings", {"input": "x"})
+        self.assertEqual(status, 404)
+        self.assertEqual(json.loads(text)["error"]["type"], "invalid_request_error")
+        status, _, text = self.request("/v1/chat/completions", raw=b"{pas du json")
+        self.assertEqual(status, 400)
+        self.assertEqual(json.loads(text)["error"]["message"], "Corps JSON invalide.")
+
+    def test_refused_option_is_an_openai_error(self):
+        engine = FakeEngine()
+        self.serve(engine)
+        status, _, text = self.request("/v1/chat/completions", body(n=3))
+        self.assertEqual(status, 400)
+        self.assertEqual(json.loads(text)["error"]["param"], "n")
+        self.assertEqual(engine.calls, [])
+
+    def test_context_length_error(self):
+        self.serve(FakeEngine(error=ContextLengthError("Prompt trop long : 9000 tokens.")))
+        status, _, text = self.request("/v1/chat/completions", body(stream=True))
+        self.assertEqual(status, 400)
+        error = json.loads(text)["error"]
+        self.assertEqual(error["code"], "context_length_exceeded")
+        self.assertEqual(error["message"], "Prompt trop long : 9000 tokens.")
+
+    def test_engine_failure_is_a_server_error(self):
+        self.serve(FakeEngine(error=RuntimeError("boom")))
+        status, _, text = self.request("/v1/chat/completions", body())
+        self.assertEqual(status, 500)
+        self.assertEqual(json.loads(text)["error"]["type"], "server_error")
+
+    def test_client_disconnect_closes_turn_and_releases_lock(self):
+        engine = FakeEngine(events=[("content", "mot ")] * 200, delay=0.01)
+        self.serve(engine)
+        data = json.dumps(body(stream=True)).encode()
+        host, port = self.base[len("http://"):].split(":")
+        with socket.create_connection((host, int(port)), timeout=10) as client:
+            client.sendall(b"POST /v1/chat/completions HTTP/1.1\r\nHost: x\r\n"
+                          b"Content-Type: application/json\r\n"
+                          + f"Content-Length: {len(data)}\r\n\r\n".encode() + data)
+            self.assertIn(b"200", client.recv(64))
+        deadline = time.monotonic() + 5
+        while not (engine.turns and engine.turns[0].closed) and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertTrue(engine.turns[0].closed)
+        self.assertLess(engine.turns[0].completion_tokens, 200)
+        status, _, _ = self.request("/v1/chat/completions", body())
+        self.assertEqual(status, 200)
+
+    def test_lock_serializes_concurrent_generations(self):
+        engine = FakeEngine(delay=0.02)
+        self.serve(engine)
+        results = []
+
+        def call(stream):
+            results.append(self.request("/v1/chat/completions", body(stream=stream))[0])
+
+        threads = [threading.Thread(target=call, args=(i % 2 == 0,)) for i in range(4)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(results, [200] * 4)
+        self.assertEqual(len(engine.calls), 4)
+        self.assertEqual(engine.max_active, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
