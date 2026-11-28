@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import tempfile
 
-from opinel_mac import MODEL, REVISION, ROOT, dequantize, hf_parameter_name, validate_recipe
+from opinel_mac import MODEL, REVISION, ROOT, dequantize, hf_parameter_name, local_source, validate_recipe
 
 PROVENANCE = "OPINEL_PROVENANCE.json"
 PINNED_SHA256 = "fa5de48d7fd4bc422ecb409c52883561da665a68411927f9bfbd416e0b50c775"
@@ -147,7 +147,9 @@ def export_reference(source, destination, shard_bytes=512 * 1024 ** 2):
 
 
 def run_conversion(args):
-    source = args.model_dir or ROOT / "models" / "opinel-n8"
+    source = args.model_dir or local_source(ROOT)
+    if source is None:
+        raise ValueError("Poids N°8 absents : exécuter ./opinel download, ou les désigner avec --model-dir.")
     python = ROOT / ".venv-mlx" / "bin" / "python"
     if args.recipe == "n8" and not args.export_only:
         # Direct transcription: no BF16 export, no requantization (issue #1, §1).

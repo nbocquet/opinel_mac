@@ -16,8 +16,9 @@ French) and `CONTRIBUTING.md`.
 
 ## Build, Test, and Development Commands
 
-Setup is described in `README.md` (two virtual environments, `.venv` and `.venv-mlx`, built from
-the `requirements*.lock.txt` files). Run the CLI with `./opinel <command>`, for example
+`./opinel setup` (`opinel_setup.py`, standard library only) installs everything: two virtual
+environments, `.venv` and `.venv-mlx`, built from the `requirements*.lock.txt` files, the weights
+and the MLX conversion; see `README.md`. Run the CLI with `./opinel <command>`, for example
 `./opinel chat --backend mlx` or `./opinel serve --backend mlx`. Run the unit tests in each environment:
 
 ```sh
