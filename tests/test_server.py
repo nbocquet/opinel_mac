@@ -152,6 +152,11 @@ class TranslateRequestTests(unittest.TestCase):
         self.assertRefused(body(top_k=-1), "top_k")
         self.assertRefused(body(seed="1"), "seed")
 
+    def test_reasoning_effort_requires_a_string(self):
+        for value in ([], {}, True, 3):
+            with self.subTest(value=value):
+                self.assertRefused(body(reasoning_effort=value), "reasoning_effort")
+
     def test_unsupported_options_are_refused(self):
         cases = {"n": 2, "logprobs": True, "top_logprobs": 2, "presence_penalty": 0.5,
                  "frequency_penalty": -1, "stream": "yes",
@@ -322,6 +327,46 @@ class ServerTests(unittest.TestCase):
         status, _, text = self.request("/v1/chat/completions", body())
         self.assertEqual(status, 500)
         self.assertEqual(json.loads(text)["error"]["type"], "server_error")
+
+    def test_invalid_reasoning_effort_is_a_client_error(self):
+        engine = FakeEngine()
+        self.serve(engine)
+        for value in ([], {}, True, 3):
+            with self.subTest(value=value):
+                status, _, text = self.request("/v1/chat/completions", body(reasoning_effort=value))
+                self.assertEqual(status, 400)
+                error = json.loads(text)["error"]
+                self.assertEqual(error["type"], "invalid_request_error")
+                self.assertEqual(error["param"], "reasoning_effort")
+        self.assertEqual(engine.calls, [])
+
+    def test_iteration_failure_sends_sse_error_and_releases_lock(self):
+        engine = FakeEngine()
+        stderr = self.serve(engine)
+        for prefix in ([], [("content", "Début")]):
+            with self.subTest(prefix=prefix):
+                def failing_events():
+                    yield from prefix
+                    raise RuntimeError("private engine failure")
+
+                engine.events = failing_events()
+                status, headers, text = self.request(
+                    "/v1/chat/completions", body(stream=True, stream_options={"include_usage": True}))
+                self.assertEqual(status, 200)
+                self.assertTrue(headers["Content-Type"].startswith("text/event-stream"))
+                events = [json.loads(e[6:]) for e in text.split("\n\n") if e]
+                self.assertEqual(events[-1], {"error": {
+                    "message": "Erreur interne du serveur.", "type": "server_error",
+                    "param": None, "code": None}})
+                self.assertEqual(len(events), len(prefix) + 2)  # role, content, error
+                self.assertNotIn("private engine failure", text)
+                self.assertTrue(engine.turns[-1].closed)
+                self.assertEqual(engine.active, 0)
+                self.assertIn("private engine failure", stderr.getvalue())
+
+                engine.events = SCRIPT
+                status, _, _ = self.request("/v1/chat/completions", body())
+                self.assertEqual(status, 200)
 
     def test_client_disconnect_closes_turn_and_releases_lock(self):
         engine = FakeEngine(events=[("content", "mot ")] * 200, delay=0.01)

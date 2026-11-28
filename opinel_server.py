@@ -180,7 +180,7 @@ def _reasoning_effort(body, defaults):
     value = body.get("reasoning_effort")
     if value is None:
         return defaults["reasoning_effort"]
-    if value not in EFFORTS:
+    if not isinstance(value, str) or value not in EFFORTS:
         raise RequestError("« reasoning_effort » attendu : none, minimal, low, medium ou high.",
                            "reasoning_effort")
     return EFFORTS[value]
@@ -434,6 +434,15 @@ class OpenAIHandler(BaseHTTPRequestHandler):
             except StopIteration as done:
                 finish_reason = done.value
                 break
+            except CLIENT_GONE:
+                raise
+            except Exception:
+                # Headers are already sent: report failures inside the SSE stream.
+                # Re-raise so _chat closes the turn and _handle logs the failure.
+                error = RequestError("Erreur interne du serveur.", status=500,
+                                     error_type="server_error")
+                send(json.dumps(error.payload(), ensure_ascii=False))
+                raise
             if kind == "tool_calls":
                 chunk({"tool_calls": _openai_tool_calls(payload, streaming=True)})
             elif kind in keys:
