@@ -93,7 +93,7 @@ class TranslateRequestTests(unittest.TestCase):
         kwargs = translate_request(body(), DEFAULTS)
         self.assertEqual(kwargs, {
             "messages": [{"role": "user", "content": "Salut"}], "tools": None,
-            "reasoning_effort": "low", "max_tokens": 512, "temperature": 0.8,
+            "reasoning_effort": "low", "max_tokens": 512, "fit_budget": True, "temperature": 0.8,
             "top_p": 0.9, "top_k": 40, "seed": None})
 
     def test_leading_system_and_developer_merge_after_server_instructions(self):
@@ -102,14 +102,12 @@ class TranslateRequestTests(unittest.TestCase):
             {"role": "developer", "content": [{"type": "text", "text": "Réponds "},
                                               {"type": "text", "text": "en français."}]},
             {"role": "user", "content": "Salut"},
-            {"role": "assistant", "content": None, "reasoning_content": "secret"},
-            {"role": "tool", "content": "42"}]}
+            {"role": "assistant", "content": None, "reasoning_content": "secret"}]}
         messages = translate_request(request, DEFAULTS, "Tu es Opinel.")["messages"]
         self.assertEqual(messages, [
             {"role": "developer", "content": "Tu es Opinel.\n\nSois bref.\n\nRéponds en français."},
             {"role": "user", "content": "Salut"},
-            {"role": "assistant", "content": ""},
-            {"role": "tool", "content": "42"}])
+            {"role": "assistant", "content": ""}])
 
     def test_instructions_alone_become_developer_message(self):
         messages = translate_request(body(), DEFAULTS, "Tu es Opinel.")["messages"]
@@ -126,6 +124,24 @@ class TranslateRequestTests(unittest.TestCase):
         self.assertRefused(image, "messages[0].content")
         self.assertRefused({"messages": [{"role": "robot", "content": "x"}]}, "messages[0].role")
         self.assertRefused({"messages": []}, "messages")
+
+    def test_tool_messages_are_refused_until_tools_are_supported(self):
+        call = {"id": "c1", "type": "function", "function": {"name": "f", "arguments": "{}"}}
+        history = [{"role": "user", "content": "Salut"},
+                   {"role": "assistant", "content": None, "tool_calls": [call]},
+                   {"role": "tool", "tool_call_id": "c1", "content": "42"}]
+        error = self.assertRefused({"messages": history}, "messages[1]")
+        self.assertIn("issue #15", error.message)
+        self.assertRefused({"messages": [history[0], history[2]]}, "messages[1]")
+
+    def test_default_budget_follows_effort_and_fits_the_prompt(self):
+        defaults = {**DEFAULTS, "max_tokens": {"disabled": 300, "low": 400, "medium": 400, "high": 800}}
+        kwargs = translate_request(body(reasoning_effort="high"), defaults)
+        self.assertEqual((kwargs["max_tokens"], kwargs["fit_budget"]), (800, True))
+        kwargs = translate_request(body(reasoning_effort="none"), defaults)
+        self.assertEqual(kwargs["max_tokens"], 300)
+        kwargs = translate_request(body(reasoning_effort="high", max_tokens=100), defaults)
+        self.assertEqual((kwargs["max_tokens"], kwargs["fit_budget"]), (100, False))
 
     def test_max_tokens_priority_and_limits(self):
         self.assertEqual(translate_request(body(max_tokens=100), DEFAULTS)["max_tokens"], 100)

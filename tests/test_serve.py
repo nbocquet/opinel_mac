@@ -3,8 +3,24 @@ import io
 from types import SimpleNamespace
 import unittest
 
+from unittest import mock
+
 from opinel_mac import CHAT_SAMPLING, parse_args
-from opinel_mlx import MlxTurn
+from opinel_mlx import MlxEngine, MlxTurn
+from opinel_server import ContextLengthError
+
+try:
+    import mlx.core as mx
+except ImportError:
+    mx = None
+
+
+class CountingTokenizer:
+    def apply_chat_template(self, messages, **kwargs):
+        return "".join(message["content"] for message in messages)
+
+    def encode(self, text, **kwargs):
+        return list(range(len(text)))
 
 
 def responses(chunks, finish="stop"):
@@ -56,11 +72,37 @@ class MlxTurnTests(unittest.TestCase):
         self.assertIn("illisible", err.getvalue())
 
 
+@unittest.skipIf(mx is None, "MLX absent")
+class MlxEngineBudgetTests(unittest.TestCase):
+    def start(self, content, **budget):
+        engine = MlxEngine(None, CountingTokenizer(), context_length=1000, prompt_cache=False)
+        with mock.patch("opinel_mlx.turn_responses", return_value=iter(())) as responses:
+            engine.start([{"role": "user", "content": content}], reasoning_effort="low", temperature=0.0,
+                         top_p=1.0, top_k=0, **budget)
+        return responses.call_args.args[3].max_new_tokens
+
+    def test_default_budget_shrinks_to_the_room_left(self):
+        self.assertEqual(self.start("x" * 100, max_tokens=500, fit_budget=True), 500)
+        self.assertEqual(self.start("x" * 900, max_tokens=500, fit_budget=True), 100)
+        self.assertEqual(self.start("x" * 999, max_tokens=500, fit_budget=True), 1)
+
+    def test_explicit_budget_is_reserved(self):
+        self.assertEqual(self.start("x" * 500, max_tokens=500), 500)
+        with self.assertRaises(ContextLengthError):
+            self.start("x" * 501, max_tokens=500)
+        with self.assertRaises(ContextLengthError):
+            self.start("x" * 1000, max_tokens=500, fit_budget=True)
+
+
 class ServeArgumentsTests(unittest.TestCase):
     def test_serve_uses_chat_sampling(self):
         args = parse_args(["serve", "--backend", "mlx", "--port", "9000", "--speculatif"])
         self.assertEqual({key: getattr(args, key) for key in CHAT_SAMPLING}, CHAT_SAMPLING)
         self.assertEqual((args.host, args.port, args.speculatif), ("127.0.0.1", 9000, 2))
+
+    def test_serve_knows_whether_the_budget_was_chosen(self):
+        self.assertTrue(parse_args(["serve", "--backend", "mlx"]).budget_defaulted)
+        self.assertFalse(parse_args(["serve", "--backend", "mlx", "--max-new-tokens", "512"]).budget_defaulted)
 
     def test_serve_requires_mlx(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):

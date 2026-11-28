@@ -67,13 +67,17 @@ def doctor_mlx():
     return 0
 
 
+class PromptTooLongError(ValueError):
+    """The prompt does not fit in the context window, generation budget reserved."""
+
+
 def prepare_mlx_turn(tokenizer, messages, reasoning_effort, trim_history=False,
                      context_length=8192, max_new_tokens=1024, instructions="", tools=None):
     from instructions import with_instructions
 
     max_input_tokens = context_length - max_new_tokens
     if max_input_tokens < 1:
-        raise ValueError("Le budget de génération ne laisse aucune place au prompt.")
+        raise PromptTooLongError("Le budget de génération ne laisse aucune place au prompt.")
     retained = list(messages)
     while True:
         prompt = tokenizer.apply_chat_template(
@@ -84,7 +88,7 @@ def prepare_mlx_turn(tokenizer, messages, reasoning_effort, trim_history=False,
         if len(tokens) <= max_input_tokens:
             return tokens, retained
         if not trim_history or len(retained) <= 1:
-            raise ValueError(f"Message trop long : limite de {max_input_tokens} tokens pour le prompt, "
+            raise PromptTooLongError(f"Message trop long : limite de {max_input_tokens} tokens pour le prompt, "
                              f"dont le template ({max_new_tokens} réservés à la génération).")
         retained = retained[2:]
 
@@ -455,7 +459,9 @@ class MlxEngine:
         self.speculator = speculator
         self.prompt_cache = PromptCache(model) if prompt_cache else None
 
-    def start(self, messages, *, tools=None, reasoning_effort, max_tokens, temperature, top_p, top_k, seed=None):
+    def start(self, messages, *, tools=None, reasoning_effort, max_tokens, temperature, top_p, top_k, seed=None,
+              fit_budget=False):
+        """fit_budget: max_tokens is only a ceiling, shrunk to the room the prompt leaves."""
         from types import SimpleNamespace
 
         import mlx.core as mx
@@ -464,9 +470,11 @@ class MlxEngine:
         started = time.perf_counter()
         try:
             tokens, _ = prepare_mlx_turn(self.tokenizer, messages, reasoning_effort, context_length=self.context_length,
-                                         max_new_tokens=max_tokens, tools=tools)
-        except ValueError as error:
+                                         max_new_tokens=1 if fit_budget else max_tokens, tools=tools)
+        except PromptTooLongError as error:
             raise ContextLengthError(f"{error} Fenêtre du serveur : {self.context_length} tokens.") from None
+        if fit_budget:
+            max_tokens = min(max_tokens, self.context_length - len(tokens))
         if seed is not None:
             mx.random.seed(seed)
         args = SimpleNamespace(temperature=temperature, top_p=top_p, top_k=top_k, max_new_tokens=max_tokens,

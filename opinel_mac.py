@@ -298,11 +298,16 @@ def serve(model, tokenizer, args):
 
     engine = MlxEngine(model, tokenizer, args.context_length, getattr(args, "speculator", None),
                        prompt_cache=not args.no_prompt_cache)
+    limit = min(MLX_MAX_NEW_TOKENS, args.context_length - 1)
+    if args.budget_defaulted:
+        # Like the chat, per effort; each request then shrinks it to the room its prompt leaves.
+        budget = {effort: min(default_mlx_budget(effort), limit) for effort in ("disabled", "low", "medium", "high")}
+        shown = f"{budget['low']} tokens ({budget['high']} en high), réduit à la place laissée par le prompt"
+    else:
+        budget, shown = args.max_new_tokens, f"{args.max_new_tokens} tokens"
     defaults = {"temperature": args.temperature, "top_p": args.top_p, "top_k": args.top_k,
-                "reasoning_effort": args.reasoning_effort, "max_tokens": args.max_new_tokens,
-                "max_tokens_limit": min(MLX_MAX_NEW_TOKENS, args.context_length - 1)}
-    print(f"Contexte : {args.context_length} tokens, budget par défaut : {args.max_new_tokens} tokens.",
-          file=sys.stderr)
+                "reasoning_effort": args.reasoning_effort, "max_tokens": budget, "max_tokens_limit": limit}
+    print(f"Contexte : {args.context_length} tokens, budget par défaut : {shown}.", file=sys.stderr)
     run_server(engine, args.host, args.port, args.api_key, resolve(args.instructions), defaults)
     return 0
 
@@ -550,7 +555,7 @@ def parse_args(argv=None):
         if not 1 <= args.speculatif <= 7:
             parser.error("--speculatif : K entre 1 et 7 (bloc de 8 tokens au plus).")
     mlx = args.backend == "mlx"
-    budget_defaulted = args.max_new_tokens is None
+    budget_defaulted = args.budget_defaulted = args.max_new_tokens is None
     if budget_defaulted:
         if mlx:
             args.max_new_tokens = default_mlx_budget(args.reasoning_effort)

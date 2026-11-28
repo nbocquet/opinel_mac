@@ -5,10 +5,12 @@ The server never touches MLX: it drives an engine that follows this contract.
     class Engine:  # protocol, implemented by an MLX adapter
         model_id: str  # "opinel-n8"
         def start(self, messages, *, tools=None, reasoning_effort, max_tokens,
-                  temperature, top_p, top_k, seed=None) -> Turn:
-            '''messages: list of normalized dicts (role system/developer/user/
-            assistant/tool, content str). Raises ContextLengthError (defined
-            here) when the prompt does not fit in the context window.'''
+                  temperature, top_p, top_k, seed=None, fit_budget=False) -> Turn:
+            '''messages: list of normalized dicts (role developer/user/
+            assistant, content str). fit_budget: the client gave no limit, so
+            max_tokens is a ceiling shrunk to the room the prompt leaves.
+            Raises ContextLengthError (defined here) when the prompt does not
+            fit in the context window.'''
 
     class Turn:
         prompt_tokens: int
@@ -31,6 +33,7 @@ import time
 import uuid
 
 # Mirrors CHAT_SAMPLING in opinel_mac.py; the launcher passes its own values.
+# "max_tokens" is an int or a dict keyed by translated effort (low, medium, high, disabled).
 DEFAULT_SETTINGS = {
     "temperature": 0.8,
     "top_p": 0.9,
@@ -105,6 +108,8 @@ def _messages(raw, instructions):
         role = message.get("role")
         if role not in ROLES:
             raise RequestError(f"Rôle {role!r} inconnu (attendus : {', '.join(ROLES)}).", f"messages[{index}].role")
+        if role == "tool" or (role == "assistant" and (message.get("tool_calls") or message.get("function_call"))):
+            raise RequestError(TOOLS_MESSAGE, f"messages[{index}]")
         text = _text_content(message.get("content"), index, role)
         if role in ("system", "developer"):
             if messages:
@@ -162,7 +167,8 @@ def _sampling(body, defaults):
     return {"temperature": float(temperature), "top_p": float(top_p), "top_k": top_k, "seed": seed}
 
 
-def _max_tokens(body, defaults):
+def _max_tokens(body, defaults, effort):
+    """Returns (max_tokens, fit_budget): fit_budget when the client set no limit."""
     limit = defaults["max_tokens_limit"]
     for key in ("max_completion_tokens", "max_tokens"):
         value = body.get(key)
@@ -172,8 +178,11 @@ def _max_tokens(body, defaults):
             raise RequestError(f"« {key} » doit être un entier ≥ 1.", key)
         if value > limit:
             raise RequestError(f"« {key} » dépasse la limite du serveur ({limit}).", key)
-        return value
-    return min(defaults["max_tokens"], limit)
+        return value, False
+    default = defaults["max_tokens"]
+    if isinstance(default, dict):
+        default = default[effort]
+    return min(default, limit), True
 
 
 def _reasoning_effort(body, defaults):
@@ -192,9 +201,11 @@ def translate_request(body, defaults=None, instructions=""):
     if not isinstance(body, dict):
         raise RequestError("Le corps de la requête doit être un objet JSON.")
     _refuse_unsupported(body)
-    return {"messages": _messages(body.get("messages"), instructions), "tools": None,
-            "reasoning_effort": _reasoning_effort(body, defaults),
-            "max_tokens": _max_tokens(body, defaults), **_sampling(body, defaults)}
+    messages = _messages(body.get("messages"), instructions)
+    effort = _reasoning_effort(body, defaults)
+    max_tokens, fit_budget = _max_tokens(body, defaults, effort)
+    return {"messages": messages, "tools": None, "reasoning_effort": effort,
+            "max_tokens": max_tokens, "fit_budget": fit_budget, **_sampling(body, defaults)}
 
 
 def response_options(body):
