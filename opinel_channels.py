@@ -24,10 +24,12 @@ class ChannelParser:
     kind is ``reasoning`` or ``content`` (streamed as it arrives), or ``tools``
     (the whole channel, emitted once at its ``<|channel_end|>``). Text outside
     a known channel, and every protocol token, is dropped.
+    ``stop_after`` discards the remainder of a feed once that channel closes.
     """
 
-    def __init__(self, channel="analysis"):
+    def __init__(self, channel="analysis", stop_after=None):
         self.channel = channel  # None between channels
+        self.stop_after = stop_after
         self.pending = ""
         self.tools = ""
         self.ended = set()  # channels closed by <|channel_end|>
@@ -65,7 +67,11 @@ class ChannelParser:
                 self.pending = self.pending[position + len(CONTENT):]
                 continue
             if token == CHANNEL_END:
+                channel = self.channel
                 self._close(events)
+                if self.stop_after is not None and channel == self.stop_after:
+                    self.pending = ""
+                    break
             else:
                 self.channel = None  # <|im_end|>, <|endoftext|>…
             self.pending = self.pending[len(token):]
@@ -107,16 +113,30 @@ def split_channels(text, channel="analysis"):
 
 
 CALL = re.compile(
-    r"<call\s+id\s*=\s*\"([^\"]*)\"\s*>\s*<name>\s*(.*?)\s*</name>\s*<arguments>(.*?)</arguments>\s*</call>",
+    r"<call\s+id\s*=\s*\"([^\"]*)\"\s*>\s*<name>\s*([^<>]*?)\s*</name>\s*<arguments>(.*?)</arguments>\s*</call>",
     re.DOTALL,
 )
 
 
 def parse_tool_calls(xml):
     """``<toolcalls><call id=…><name>…</name><arguments>{json}</arguments></call>…`` ->
-    [{"id", "name", "arguments" (JSON string)}]."""
+    [{"id", "name", "arguments" (JSON string)}]. Reject incomplete batches.
+
+    Arguments remain raw JSON: XML parsers would reject literal ``&`` or ``<``
+    in JSON strings emitted by the model.
+    """
+    xml = xml.strip()
+    if xml.startswith("<toolcalls>"):
+        if not xml.endswith("</toolcalls>"):
+            raise ValueError("Canal tools mal formé : balise toolcalls non fermée.")
+        xml = xml[len("<toolcalls>"):-len("</toolcalls>")]
     calls = []
-    for call_id, name, arguments in CALL.findall(xml):
+    position = 0
+    for match in CALL.finditer(xml):
+        if xml[position:match.start()].strip():
+            raise ValueError("Canal tools mal formé : appel d'outil illisible.")
+        position = match.end()
+        call_id, name, arguments = match.groups()
         try:
             value = json.loads(arguments.strip() or "{}")
         except json.JSONDecodeError as error:
@@ -126,6 +146,8 @@ def parse_tool_calls(xml):
         if not name:
             raise ValueError("Appel d'outil sans nom.")
         calls.append({"id": call_id, "name": name, "arguments": json.dumps(value, ensure_ascii=False)})
+    if xml[position:].strip():
+        raise ValueError("Canal tools mal formé : appel d'outil illisible.")
     if not calls:
         raise ValueError("Canal tools sans appel d'outil lisible.")
     return calls

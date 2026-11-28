@@ -82,7 +82,7 @@ class FinalChannelSink:
         from opinel_channels import ChannelParser
 
         self.write = write
-        self.parser = ChannelParser()
+        self.parser = ChannelParser(stop_after="final")
         self.closed = False
 
     @property

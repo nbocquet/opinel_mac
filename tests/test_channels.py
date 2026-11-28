@@ -91,6 +91,31 @@ class ToolCallTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_tool_calls("<toolcalls></toolcalls>")
 
+    def test_malformed_call_does_not_silently_disappear_from_batch(self):
+        valid = '<call id="ok"><name>heure</name><arguments>{}</arguments></call>'
+        malformed_calls = (
+            '<call id="bad"><name>meteo</name></call>',
+            '<call id="bad"><arguments>{}</arguments></call>',
+            '<call id="bad"><name>meteo</name><arguments>{}</arguments>',
+        )
+        for malformed in malformed_calls:
+            for batch in (valid + malformed, malformed + valid):
+                with self.subTest(batch=batch), self.assertRaises(ValueError):
+                    parse_tool_calls('<toolcalls>' + batch + '</toolcalls>')
+
+    def test_invalid_toolcalls_wrapper_is_reported(self):
+        call = '<call id="ok"><name>heure</name><arguments>{}</arguments></call>'
+        for xml in ('<toolcalls>' + call, call + '</toolcalls>',
+                    '<toolcalls>' + call + '</toolcalls>ignored'):
+            with self.subTest(xml=xml), self.assertRaises(ValueError):
+                parse_tool_calls(xml)
+
+    def test_bare_calls_and_raw_json_characters_are_preserved(self):
+        calls = parse_tool_calls(
+            ' \n<call id="ok"><name>heure</name>'
+            '<arguments>{"text": "a & b < c"}</arguments></call> \n')
+        self.assertEqual(json.loads(calls[0]['arguments']), {"text": "a & b < c"})
+
 
 @unittest.skipUnless((ROOT / "models" / "opinel-n8-mlx-n8" / "tokenizer.json").exists(), "tokenizer MLX absent")
 class TemplateTests(unittest.TestCase):

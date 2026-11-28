@@ -15,6 +15,19 @@ except ImportError:
 
 
 class StreamingTests(unittest.TestCase):
+    def test_only_first_final_is_shown_for_every_fragmentation(self):
+        for first in ("premier", ""):
+            raw = ("<|channel_start|>final<|content|>" + first + "<|channel_end|>"
+                   "<|channel_start|>analysis<|content|>secret<|channel_end|>"
+                   "<|channel_start|>final<|content|>second<|channel_end|>")
+            for width in range(1, len(raw) + 1):
+                with self.subTest(first=first, width=width):
+                    output = []
+                    sink = FinalChannelSink(output.append)
+                    for offset in range(0, len(raw), width):
+                        sink.feed(raw[offset:offset + width])
+                    self.assertEqual("".join(output), first)
+
     def test_fragmented_protocol_never_exposes_private_or_later_channels(self):
         raw = ("private reasoning<|channel_end|><|channel_start|>final<|content|>"
                "Bonjour, été !<|channel_end|><|channel_start|>tools<|content|>hidden")
