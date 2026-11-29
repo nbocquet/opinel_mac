@@ -21,6 +21,9 @@ rollback. The engine reuses OVH's Olala module for MLX/Metal.
 
 ## Status (26 November 2026)
 
+Version **1.0.0**: see the [changelog](CHANGELOG.md) (in French) for features,
+measured performance and known limitations.
+
 **What works**
 
 - An **interactive chat** in French on the Mac's GPU, with history, hidden

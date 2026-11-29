@@ -21,6 +21,9 @@ moteur réutilise le module Olala d'OVH pour MLX/Metal.
 
 ## Où on en est (26 novembre 2026)
 
+Version **1.0.0** : voir le [journal des versions](CHANGELOG.md) pour les
+fonctionnalités, les performances mesurées et les limites connues.
+
 **Ce qui marche**
 
 - Un **chat interactif** en français sur le GPU du Mac, avec un historique,

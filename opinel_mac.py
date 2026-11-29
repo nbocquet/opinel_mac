@@ -10,7 +10,7 @@ import sys
 import time
 from types import MethodType
 
-__version__ = "1.0.0.dev0"  # the only place the version is written
+__version__ = "1.0.0"  # the only place the version is written
 ROOT = Path(__file__).resolve().parent
 MODEL = "maurienne-ai/Olala-v1.0-mini-7A1B-Opinel-N8"
 REVISION = "184f9b2d4e4bd02cec585ad20b441b44d3e07b55"
