@@ -113,7 +113,8 @@ See the [benchmark protocol](benchmarks/README.md) (in French) and
    substantial change, opening an issue first helps discuss the approach.
 3. Add or update tests for meaningful behavior changes and bug fixes, and
    update documentation when commands or behavior change.
-4. Run the relevant tests. The unit test commands are:
+4. Run the relevant tests. GitHub Actions runs them in both environments on every
+   pull request, without the model or a GPU. The unit test commands are:
 
    ```sh
    .venv/bin/python -m unittest discover -s tests

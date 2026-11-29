@@ -10,6 +10,7 @@ import sys
 import time
 from types import MethodType
 
+__version__ = "1.0.0.dev0"  # the only place the version is written
 ROOT = Path(__file__).resolve().parent
 MODEL = "maurienne-ai/Olala-v1.0-mini-7A1B-Opinel-N8"
 REVISION = "184f9b2d4e4bd02cec585ad20b441b44d3e07b55"
@@ -490,6 +491,7 @@ def load_model(folder, device, *, context_length=2048, unquantized_reference=Fal
 
 
 def doctor():
+    print(f"Opinel : {__version__}")
     print(f"Système : {platform.system()} {platform.machine()}")
     print(f"Python : {platform.python_version()}")
     if sys.platform == "darwin":
@@ -516,6 +518,7 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["doctor", "download", "generate", "chat", "serve", "convert-mlx"],
                         help="L'installation se fait par ./opinel setup")
+    parser.add_argument("--version", action="version", version=f"Opinel {__version__}")
     parser.add_argument("--backend", choices=["torch", "mlx"], default="torch")
     parser.add_argument("--context-length", type=int,
                         help="Fenêtre totale, entrée et génération : 8192 pour MLX, 2048 pour PyTorch")

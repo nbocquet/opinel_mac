@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import time
 
-from opinel_mac import FinalChannelSink, MLX_MAX_NEW_TOKENS, MODEL, ROOT, final_response
+from opinel_mac import FinalChannelSink, MLX_MAX_NEW_TOKENS, MODEL, ROOT, final_response, __version__
 
 
 def validate_provenance(folder):
@@ -52,6 +52,7 @@ def load_mlx_model(folder, device):
 
 
 def doctor_mlx():
+    print(f"Opinel : {__version__}")
     for package in ("mlx", "mlx-metal", "mlx-lm"):
         try:
             print(f"{package} : {importlib.metadata.version(package)}")

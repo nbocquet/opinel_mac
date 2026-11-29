@@ -1,0 +1,42 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    # Apple Silicon runner. The unit tests need neither the model weights nor a GPU.
+    runs-on: macos-15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - environment: .venv
+            lock: requirements.lock.txt
+          - environment: .venv-mlx
+            lock: requirements-mlx.lock.txt
+    name: ${{ matrix.environment }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          architecture: arm64
+          cache: pip
+          cache-dependency-path: ${{ matrix.lock }}
+      - name: Install ${{ matrix.lock }}
+        run: |
+          python -m venv ${{ matrix.environment }}
+          ${{ matrix.environment }}/bin/python -m pip install -r ${{ matrix.lock }}
+      - name: Unit tests
+        run: ${{ matrix.environment }}/bin/python -m unittest discover -s tests
