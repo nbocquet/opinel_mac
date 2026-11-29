@@ -48,9 +48,13 @@ cas ; GSM8K à 95,0 % en réflexion `low` ([détails](SUIVI.md)).
 - **Texte seulement** dans les messages du serveur ; `tool_choice` limité à
   `auto` et `none`.
 - **Contexte long** : aucun chemin n'accumule les angles Mamba-3 sans les
-  replier, mais ils divergent d'un chemin de calcul à l'autre (écart médian de
-  0,25 à 0,29 rad à 30 000 tokens), par accumulation du bruit numérique. Le
-  premier choix restait identique aux cinq positions mesurées ; l'effet sur la
-  qualité des réponses n'est pas mesuré ([détails](SUIVI.md)).
+  replier, mais les calculs divergent d'un chemin à l'autre (à 30 000 tokens,
+  écart médian des angles d'environ 0,25 à 0,29 rad). Sur M5 avec le cache
+  d'attention factorisé, choisi par défaut, la vérification spéculative avec
+  retour arrière s'écarte davantage : 0,71 rad, et 2,22 sur les logits des cinq
+  premiers choix (0,10 sur M4 avec cache complet). La cause n'est pas isolée
+  ([#32](https://github.com/nbocquet/opinel_mac/issues/32)). Le premier choix
+  restait identique aux cinq positions mesurées ; l'effet sur la qualité des
+  réponses n'est pas mesuré ([détails](SUIVI.md)).
 - **Matériel testé** : M4 et M5 avec 24 Go. 16 Go devraient suffire, mais ce
   n'est pas testé.
