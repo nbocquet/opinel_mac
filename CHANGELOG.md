@@ -49,10 +49,12 @@ cas ; GSM8K à 95,0 % en réflexion `low` ([détails](SUIVI.md)).
   `auto` et `none`.
 - **Contexte long** : aucun chemin n'accumule les angles Mamba-3 sans les
   replier, mais les calculs divergent d'un chemin à l'autre (à 30 000 tokens,
-  écart médian des angles d'environ 0,25 à 0,29 rad). Sur M5 avec le cache
-  d'attention factorisé, choisi par défaut, la vérification spéculative avec
-  retour arrière s'écarte davantage : 0,71 rad, et 2,22 sur les logits des cinq
-  premiers choix (0,10 sur M4 avec cache complet). La cause n'est pas isolée
+  écart médian des angles d'environ 0,25 à 0,29 rad). Avec le cache d'attention
+  factorisé, choisi par défaut sur M5, la vérification spéculative avec retour
+  arrière s'écarte davantage : environ 0,71 rad, et 2,2 à 2,4 sur les logits des
+  cinq premiers choix (0,10 avec le cache complet). Un M4 en cache factorisé
+  reproduit l'écart du M5 : il tient au type de cache, pas à la puce ; son
+  origine exacte reste à trouver
   ([#32](https://github.com/nbocquet/opinel_mac/issues/32)). Le premier choix
   restait identique aux cinq positions mesurées ; l'effet sur la qualité des
   réponses n'est pas mesuré ([détails](SUIVI.md)).
