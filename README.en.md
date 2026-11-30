@@ -2,6 +2,8 @@
 
 *[Version française](README.md)*
 
+[![Tests](https://github.com/nbocquet/opinel_mac/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/nbocquet/opinel_mac/actions/workflows/tests.yml)
+
 Run **[Olala v1.0 mini 7A1B Opinel N°8](https://huggingface.co/maurienne-ai/Olala-v1.0-mini-7A1B-Opinel-N8)**,
 a French-language model, locally on an Apple Silicon Mac, on the GPU, with no
 server and no network access once installed.
@@ -254,6 +256,9 @@ Unit tests:
 .venv/bin/python -m unittest discover -s tests
 .venv-mlx/bin/python -m unittest discover -s tests
 ```
+
+GitHub Actions CI runs them on every pull request and on `main`, without the model or a GPU.
+`./opinel --version` prints the version.
 
 ## Licenses
 
