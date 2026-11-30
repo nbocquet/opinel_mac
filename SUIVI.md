@@ -832,6 +832,102 @@ blague avec `include_usage` : 391 tokens en 5,2 s (75 tokens/s) en mode
 normal, 1 052 en 11,6 s (91 tokens/s) en spéculatif, soit ≈ ×1,2. Boucle
 d'outils : appel en 2,4 s puis 1,4 s, réponse finale en 1,7 s puis 1,9 s.
 
+## Angles Mamba-3 en contexte long (issue #8)
+
+L'équipe Opinel replie les angles de rotation de l'état à chaque pas
+([#1](../../issues/1)) : un angle cumulé sans borne perd sa précision fp32.
+Vérifié sur 30 000 tokens (M4, `scripts/check_angles.py`) : **aucun chemin
+n'accumule sans replier**, aucune correction du repliement n'est nécessaire.
+
+- `m3_step` (décodage), `m3_prefill` (vérification et retour arrière) et la
+  préparation de `m3_chunked` (préremplissage, par blocs de 32) replient dans
+  [−π, π]. La référence MLX replie après chaque appel. L'instantané du cache
+  de prompt copie l'état tel quel.
+- Dans le modèle complet, tous les angles stockés restent dans [−π, π], à
+  1 024, 4 096, 8 192, 16 384 et 30 000 tokens, pour le préremplissage, le
+  décodage, la vérification avec retour arrière et le préremplissage par
+  blocs de 4.
+
+**Précision, mêmes entrées contre la récurrence en float64** (couches 0, 17 et
+35, erreur maximale à 30 000 tokens) :
+
+| Chemin | Erreur (rad) |
+|---|---|
+| `m3_step`, `m3_prefill` | 1,2e-3 à 2,9e-3 |
+| `m3_chunked` | 1,2e-3 à 3,4e-3 |
+| Référence MLX (GPU) | 2,9e-3 à 1,1e-2 |
+| Pour comparaison : fp32 jamais replié | 9e-2 à 3,1 |
+
+L'erreur des noyaux croît avec la longueur. Elle vient surtout du 2π arrondi
+en fp32, soustrait à chaque tour (écart de 1,7e-7 rad, soit 8,8e-4 à 3,4e-3 rad
+prédits sur ces couches). L'angle cumulé atteindrait 121 000 rad sans
+repliement.
+
+**Entre chemins, dans le modèle complet**, les angles divergent bien davantage :
+écart médian de 0,25 à 0,29 rad à 30 000 tokens entre le préremplissage et les
+trois autres chemins, jusqu'à π sur certaines voies. Le même préremplissage
+découpé en blocs de 512 au lieu de 2 048 donne déjà 0,08 rad : l'angle intègre
+des incréments calculés à partir des activations, et accumule leur bruit
+numérique. Ce n'est pas un défaut de repliement. Aux cinq positions mesurées,
+le premier choix reste le même ; l'écart top-5 des logits va de 0,02 à 0,25,
+avec une pointe à 0,75 (blocs de 4, 16 384 tokens), et l'écart relatif de
+l'état SSM reste sous 1e-3. Cinq positions sur un seul texte ne mesurent pas
+l'effet sur la qualité des réponses.
+
+**Correction du protocole et relance sur M5 (24 Go).**
+
+La référence MLX de la mesure initiale tournait sur le GPU par défaut :
+l'étiquette « CPU » était erronée. Le script corrigé sélectionne explicitement
+un flux GPU ou CPU pour chaque référence.
+
+La première relance sur M5 a échoué au premier bloc de vérification : les
+buffers du cache d'attention factorisé étaient encore vides. Comme en
+production après un prompt, le script commence maintenant ce parcours par
+un préremplissage de quatre vrais tokens, comptés dans la longueur totale,
+avant de vérifier les blocs suivants avec retour arrière. Le contrôle à
+1 024 tokens puis la relance complète passent avec le cache factorisé.
+
+```sh
+OLALA_TPA_CACHE=factored .venv-mlx/bin/python scripts/check_angles.py --tokens 30000
+```
+
+Relance complète : les cinq parcours atteignent 30 000 tokens, tous les
+angles mesurés restant dans [−π, π] aux cinq points de contrôle. Le corpus
+est celui du commit `4882791`, avant cette correction du journal ; les
+empreintes du texte et des tokens sont enregistrées dans le rapport.
+
+**Mêmes entrées contre float64, erreur maximale à 30 000 tokens (rad)** :
+
+| Couche | `m3_step` / `m3_prefill` | `m3_chunked` | Référence MLX GPU | Référence MLX CPU |
+|---|---|---|---|---|
+| 0 | 0,00116 | 0,00115 | 0,00264 | 0,0533 |
+| 17 | 0,00149 | 0,00162 | 0,00233 | 0,00398 |
+| 35 | 0,00287 | 0,00334 | 0,00878 | 0,0787 |
+
+**Entre chemins, modèle complet, contre le préremplissage à 30 000 tokens** :
+
+| Chemin | Écart médian des angles (rad) | Écart relatif SSM | Écart maximal des logits top-5 |
+|---|---|---|---|
+| Blocs de 512 | 0,0761 | 7,0e-5 | 0 |
+| Décodage | 0,290 | 3,1e-4 | 0,0923 |
+| Vérification et retour arrière | 0,707 | 2,3e-3 | 2,22 |
+| Blocs de 4 | 0,272 | 2,1e-4 | 0,125 |
+
+Le premier choix reste identique aux cinq positions de chaque parcours.
+Cependant, la vérification sur M5 avec cache factorisé diverge davantage
+que la mesure initiale sur M4 : l'écart relatif SSM dépasse 1e-3 et celui
+des logits top-5 atteint 2,22. Le repliement est confirmé, mais ces écarts
+ne démontrent ni une équivalence numérique des parcours ni la qualité des
+réponses longues ; leur cause n'est pas isolée par ce diagnostic.
+
+Le JSON est enregistré par remplacement atomique après chaque point de
+mesure du modèle et chaque chemin d'un mélangeur. Il indique le parcours
+en cours, le statut (`running`, `failed`, `complete`), l'erreur éventuelle,
+le type de cache et les empreintes des entrées. Une exception ne supprime
+plus les mesures déjà terminées. Les 202 tests passent dans chacun des
+deux environnements (33 ignorés avec PyTorch, 14 avec MLX), dont trois
+nouveaux tests sur la conservation et le statut des rapports.
+
 ## Pistes de l'issue #1 non traitées
 
 Les conseils suivants de l'[issue #1](../../issues/1) restent à faire ou à
