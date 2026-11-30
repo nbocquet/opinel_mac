@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 1.0.0 — en préparation
+## 1.0.0 — 30 novembre 2026
 
 Première version : Olala v1.0 mini 7A1B Opinel N°8 en local sur Mac
 Apple Silicon, sur le GPU. La livraison est l'archive des sources ; les poids se
