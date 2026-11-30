@@ -182,3 +182,17 @@ verdict de fiabilité factuelle n'est déduit de ces métriques.
 2026). `scripts/profile_verify.py`, `check_speculative.py --rollback-check` et
 `bench_verify.py` en tirent leur contexte de prompt : le figer garde les
 mesures comparables d'une série à l'autre, quand le README change.
+
+## Dialogue synthétique de désambiguïsation
+
+`conversation_saint_genis.json` est un scénario fictif : le nom abrégé
+« Saint-Genis » est précisé jusqu’à « Saint-Genis-Pouilly », dans l’Ain près de
+Genève. Il teste la prise en compte des précisions et corrections. Il remplace
+un ancien dialogue personnel ; les mesures historiques ne lui sont pas
+transférées. `scripts/replay_conversation.py` et `scripts/diagnose_n8.sh`
+l’utilisent par défaut.
+
+Le texte de contexte figé a également été expurgé des noms et du chemin de
+l’ancien dialogue lors de cet audit. Son contenu a donc changé : pour
+comparer des benchmarks antérieurs, réutiliser leur corpus archivé et vérifier
+les empreintes enregistrées, sans attribuer leurs résultats à ce nouveau texte.

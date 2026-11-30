@@ -259,6 +259,7 @@ class StopFilterTests(unittest.TestCase):
 class ServerTests(unittest.TestCase):
     def serve(self, engine, **options):
         server = make_server(engine, port=0, defaults=DEFAULTS, **options)
+        self.server = server
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         self.addCleanup(thread.join)
@@ -281,6 +282,111 @@ class ServerTests(unittest.TestCase):
                 return response.status, response.headers, response.read().decode("utf-8")
         except urllib.error.HTTPError as error:
             return error.code, error.headers, error.read().decode("utf-8")
+
+    def wait_for_log(self, stderr, text):
+        # The response body can arrive before the handler's finally block logs it.
+        deadline = time.monotonic() + 5
+        while text not in stderr.getvalue() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertIn(text, stderr.getvalue())
+
+    def test_host_and_origin_trust_boundary(self):
+        engine = FakeEngine()
+        self.serve(engine)
+        for headers in ({"Host": "attacker.example"}, {"Origin": "http://attacker.example"},
+                        {"Origin": "null"}, {"Host": "localhost:1"}):
+            with self.subTest(headers=headers):
+                self.assertEqual(self.request("/v1/chat/completions", body(), headers)[0], 403)
+        self.assertEqual(engine.calls, [])
+        self.assertEqual(self.request("/v1/models", headers={"Origin": self.base})[0], 200)
+        self.assertEqual(self.request("/v1/models", headers={
+            "Host": "localhost:" + str(self.server.server_port)})[0], 200)
+
+    def test_plain_text_post_is_rejected(self):
+        self.serve(FakeEngine())
+        request = urllib.request.Request(self.base + "/v1/chat/completions",
+                                        data=json.dumps(body()).encode(),
+                                        headers={"Content-Type": "text/plain"})
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            urllib.request.urlopen(request, timeout=5)
+        self.assertEqual(error.exception.code, 415)
+        error.exception.read()
+        error.exception.close()
+
+    def test_nonfinite_sampling_is_rejected_before_engine(self):
+        engine = FakeEngine()
+        self.serve(engine)
+        for value in (float("nan"), float("inf"), -float("inf"), 10 ** 400):
+            with self.subTest(value=str(value)):
+                self.assertEqual(self.request("/v1/chat/completions", body(temperature=value))[0], 400)
+                with self.assertRaises(RequestError):
+                    translate_request(body(temperature=value), DEFAULTS)
+        raw = json.dumps(body(temperature=1)).replace('"temperature": 1', '"temperature": 1e999').encode()
+        self.assertEqual(self.request("/v1/chat/completions", raw=raw)[0], 400)
+        self.assertEqual(engine.calls, [])
+
+    def test_logs_exclude_queries_and_untrusted_paths(self):
+        stderr = self.serve(FakeEngine())
+        self.request("/v1/models?private=SECRET")
+        self.request("/PRIVATE%1B[31m?private=SECRET")
+        self.wait_for_log(stderr, "GET <unknown> 404")
+        log = stderr.getvalue()
+        self.assertIn("GET /v1/models 200", log)
+        self.assertIn("GET <unknown> 404", log)
+        self.assertNotIn("SECRET", log)
+        self.assertNotIn("PRIVATE", log)
+        with socket.create_connection(self.server.server_address, timeout=2) as client:
+            client.sendall((f"GET /v1/models?private=\x1b[31mSECRET HTTP/1.1\r\n"
+                            f"Host: 127.0.0.1:{self.server.server_port}\r\n\r\n").encode())
+            while client.recv(4096):
+                pass
+        self.assertNotIn("\x1b", stderr.getvalue())
+        self.assertNotIn("SECRET", stderr.getvalue())
+
+    def test_generation_queue_has_capacity_and_deadline(self):
+        engine = FakeEngine()
+        self.serve(engine, generation_capacity=1, generation_wait=0.05)
+        self.server.generation_slots.acquire()
+        try:
+            self.assertEqual(self.request("/v1/chat/completions", body())[0], 503)
+        finally:
+            self.server.generation_slots.release()
+        self.server.generation_lock.acquire()
+        try:
+            self.assertEqual(self.request("/v1/chat/completions", body())[0], 503)
+            self.assertEqual(engine.calls, [])
+            self.assertEqual(self.request("/v1/models")[0], 200)
+        finally:
+            self.server.generation_lock.release()
+        self.assertEqual(self.request("/v1/chat/completions", body())[0], 200)
+
+    def test_slow_headers_and_bodies_release_connection_slots(self):
+        engine = FakeEngine()
+        self.serve(engine, max_connections=1, socket_timeout=0.15, api_key="secret")
+        for partial in (b"GET /v1/models HTTP/1.1\r\n",
+                        (f"POST /v1/chat/completions HTTP/1.1\r\nHost: 127.0.0.1:{self.server.server_port}\r\n"
+                         "Authorization: Bearer secret\r\nContent-Type: application/json\r\n"
+                         "Content-Length: 200\r\n\r\n{").encode()):
+            with socket.create_connection(self.server.server_address, timeout=2) as client:
+                client.sendall(partial)
+                self.assertEqual(client.recv(1024), b"")
+            deadline = time.monotonic() + 2
+            while not self.server.connection_slots.acquire(blocking=False):
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(0.01)
+            self.server.connection_slots.release()
+        self.assertEqual(engine.calls, [])
+        self.assertEqual(self.request("/v1/models", headers={"Authorization": "Bearer secret"})[0], 200)
+
+    def test_connection_limit_closes_excess_connections(self):
+        self.serve(FakeEngine(), max_connections=1)
+        self.server.connection_slots.acquire()
+        try:
+            with socket.create_connection(self.server.server_address, timeout=2) as client:
+                self.assertEqual(client.recv(1024), b"")
+        finally:
+            self.server.connection_slots.release()
+        self.assertEqual(self.request("/v1/models")[0], 200)
 
     def test_models_lists_opinel(self):
         self.serve(FakeEngine())
@@ -306,7 +412,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(reply["usage"], {"prompt_tokens": 7, "completion_tokens": 4,
                                           "total_tokens": 11})
         self.assertEqual(engine.calls[0]["max_tokens"], 512)
-        self.assertIn("POST /v1/chat/completions 200 7+4 tokens", stderr.getvalue())
+        self.wait_for_log(stderr, "POST /v1/chat/completions 200 7+4 tokens")
 
     def test_stream_events_arrive_in_order(self):
         self.serve(FakeEngine(finish_reason="length"))
@@ -410,8 +516,9 @@ class ServerTests(unittest.TestCase):
     def raw_post(self, content_length, data=b""):
         host, port = self.base[len("http://"):].split(":")
         with socket.create_connection((host, int(port)), timeout=10) as client:
-            client.sendall(b"POST /v1/chat/completions HTTP/1.1\r\nHost: x\r\n"
-                           + f"Content-Length: {content_length}\r\n\r\n".encode() + data)
+            client.sendall(b"POST /v1/chat/completions HTTP/1.1\r\n"
+                           + f"Host: 127.0.0.1:{port}\r\n".encode()
+                           + f"Content-Type: application/json\r\nContent-Length: {content_length}\r\n\r\n".encode() + data)
             reply = b""
             while chunk := client.recv(4096):
                 reply += chunk
@@ -498,8 +605,9 @@ class ServerTests(unittest.TestCase):
         data = json.dumps(body(stream=True)).encode()
         host, port = self.base[len("http://"):].split(":")
         with socket.create_connection((host, int(port)), timeout=10) as client:
-            client.sendall(b"POST /v1/chat/completions HTTP/1.1\r\nHost: x\r\n"
-                          b"Content-Type: application/json\r\n"
+            client.sendall(b"POST /v1/chat/completions HTTP/1.1\r\n"
+                           + f"Host: 127.0.0.1:{port}\r\n".encode()
+                          + b"Content-Type: application/json\r\n"
                           + f"Content-Length: {len(data)}\r\n\r\n".encode() + data)
             self.assertIn(b"200", client.recv(64))
         deadline = time.monotonic() + 5

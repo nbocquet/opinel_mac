@@ -27,7 +27,10 @@ class ReplayTests(unittest.TestCase):
     def test_reference_conversation_is_well_formed(self):
         conversation = json.loads(DEFAULT_CONVERSATION.read_text())
         self.assertEqual(len(conversation["messages"]), 9)
-        self.assertIn("Haute-Savoie", conversation["attendu"])
+        self.assertIn("Ain", conversation["attendu"])
+        self.assertIn("synthétique", conversation["description"])
+        self.assertIn("saint genis vers geneve", conversation["messages"][3])
+        self.assertIn("saint genis pouilly", conversation["messages"][7])
 
     def test_comparison_prints_each_variant_per_turn(self):
         with tempfile.TemporaryDirectory() as directory:

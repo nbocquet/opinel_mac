@@ -97,7 +97,7 @@ réponse visible. Le raisonnement reste masqué, donc un délai peut précéder 
   avant la réflexion, que l'historique ne garde pas (les états Mamba ne se
   rembobinent pas). Quand un ancien échange est retiré du contexte, le prompt
   est recalculé en entier. La ligne de statistiques indique les tokens repris ;
-  `--no-prompt-cache` désactive la reprise. Sur la conversation Saint-Julien,
+  `--no-prompt-cache` désactive la reprise. Sur l’ancien dialogue de diagnostic,
   l'instantané restauré donne les mêmes logits qu'un préremplissage complet
   coupé au même endroit (top-1 identique à 100 %, écart top-5 ≤ 0,005) ; tout
   changement de découpage du préremplissage, avec ou sans cache, déplace déjà
@@ -165,8 +165,8 @@ protocole de la fiche), N°8 direct obtient 95,0 % en `low` et 94,3 % en
 `medium`, pour 94,3 % et 95,0 % annoncés : les deux écarts (±0,7 point) sont
 dans l'erreur-type de 1,3 point. Les erreurs relues sont des fautes de
 raisonnement, presque toujours sur les mêmes questions dans les deux modes,
-pas des échecs d'extraction ; les 600 réponses donnent un nombre final. Le rejeu de la conversation
-Saint-Julien (`scripts/diagnose_n8.sh`) montre les mêmes erreurs factuelles
+pas des échecs d'extraction ; les 600 réponses donnent un nombre final. Le rejeu de l’ancien dialogue
+de diagnostic (`scripts/diagnose_n8.sh`) montre les mêmes erreurs factuelles
 avec les poids BF16 en greedy qu'avec N°8 : elles viennent du modèle, pas de
 la conversion. La conversion Q8 n'a pas été mesurée. Le contexte de 8192 tokens
 a été testé avec le vrai tokenizer ; une génération utilisant toute la
@@ -251,7 +251,7 @@ pas une validation complète de la parité numérique ou de la qualité.
 ### Diagnostic de la qualité des réponses
 
 **N°8 direct ou modèle ?** `scripts/diagnose_n8.sh` sépare les causes. Il rejoue
-la conversation réelle de `evaluation/conversation_saint_julien.json` en greedy
+l’ancien dialogue de diagnostic en greedy
 avec les poids BF16, puis avec N°8 direct, puis avec N°8 échantillonné à
 T = 0,8, et affiche les réponses tour par tour. Il mesure ensuite la parité
 des deux exports contre la référence FP32. Les étapes déjà faites sont
@@ -600,8 +600,8 @@ alternées) :
 
 L'acceptation reste proche du greedy (2,61 contre 2,67 à K = 3).
 
-**Dans le chat** (`scripts/replay_conversation.py speed` : conversation
-Saint-Julien, 9 tours, réflexion low, 0,8 / 0,9 / 40, tours alternés entre chat
+**Dans le chat** (`scripts/replay_conversation.py speed` : ancien dialogue
+de diagnostic, 9 tours, réflexion low, 0,8 / 0,9 / 40, tours alternés entre chat
 normal et `--speculatif`, chaque variante avec son historique et son cache de
 prompt) : 73,4 tokens/s contre 67,2, préremplissage compris, soit **×1,09** ;
 décodage médian 81,3 contre 75,8 tokens/s. Le gain fond avec la longueur du
@@ -647,8 +647,8 @@ fixe (4 tokens en 27,9 ms contre 18,7 ms pour un pas de décodage, ×1,49 contre
 (37,7 ms à 4 lignes, 81 ms à 5) et que l'attention token par token relit le
 cache complet (le cache factorisé, choisi sur M5, sert les unités matricielles
 de cette puce). Greedy K = 3 : ×0,95 par les noyaux de décodage (vérification
-39,0 ms), **×1,25** par le chemin de préremplissage (29,6 ms) ; chat
-Saint-Julien avec les noyaux de décodage : ×0,95. Le `Speculator` choisit donc
+39,0 ms), **×1,25** par le chemin de préremplissage (29,6 ms) ; chat sur
+l’ancien dialogue de diagnostic avec les noyaux de décodage : ×0,95. Le `Speculator` choisit donc
 désormais le chemin au chargement (`decode_kernels="auto"`) : il chronomètre une
 vérification de K + 1 tokens par chaque chemin après un contexte de 1 024 tokens
 (environ 2 s) et garde le plus rapide ; `check_speculative.py --verify

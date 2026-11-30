@@ -6,7 +6,7 @@ from opinel_channels import ChannelParser, parse_tool_calls, split_channels
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS_XML = ('<toolcalls>\n    <call id="call_1">\n        <name>meteo</name>\n'
-             '        <arguments>{"ville": "Saint-Julien", "jours": 2}</arguments>\n    </call>'
+             '        <arguments>{"ville": "Saint-Genis", "jours": 2}</arguments>\n    </call>'
              '<call id="call_2"><name>heure</name><arguments>{}</arguments></call>\n</toolcalls>')
 RAW = ("Je réfléchis <b>à</b> 3 < 4.<|channel_end|><|channel_start|>final<|content|>"
        "Bonjour, été !<|channel_end|><|channel_start|>tools<|content|>" + TOOLS_XML + "<|channel_end|><|im_end|>")
@@ -78,7 +78,7 @@ class ToolCallTests(unittest.TestCase):
         calls = parse_tool_calls(TOOLS_XML)
         self.assertEqual([call["id"] for call in calls], ["call_1", "call_2"])
         self.assertEqual(calls[0]["name"], "meteo")
-        self.assertEqual(json.loads(calls[0]["arguments"]), {"ville": "Saint-Julien", "jours": 2})
+        self.assertEqual(json.loads(calls[0]["arguments"]), {"ville": "Saint-Genis", "jours": 2})
         self.assertEqual(calls[1]["arguments"], "{}")
 
     def test_invalid_arguments_are_reported(self):

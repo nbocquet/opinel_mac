@@ -25,6 +25,14 @@ téléchargent à part.
   (`scripts/bench_suite.py`).
 - `./opinel --version` et tests unitaires en CI sur macOS arm64.
 
+### Corrections avant publication
+
+- Contrôle de Host/Origin, POST JSON obligatoire, nombres non finis refusés.
+- Connexions et attente de génération bornées ; journaux sans URL sensibles.
+- Transformers 5.20.1 dans les deux environnements, contre 5.8.0.
+- Dialogue synthétique Saint-Genis/Pouilly en remplacement du dialogue personnel.
+- Précision des mesures et de l’arrondi BF16 des échelles N°8.
+
 ### Performances mesurées
 
 Machines à 24 Go, séries du 27 novembre 2026
@@ -44,14 +52,16 @@ sur M5 (sur la comparaison K = 3 documentée dans `SUIVI.md`, ×1,19 en
 factorisé contre ×1,08 en complet).
 
 Fidélité (M5) : même premier choix que la référence PyTorch FP32 dans 98,7 % des
-cas ; GSM8K à 95,0 % en réflexion `low` ([détails](SUIVI.md)).
+cas sur 12 395 pas exploitables (62 prompts × au plus 256 tokens) ;
+GSM8K à 95,0 % sur les 300 premières questions du test, en réflexion `low` ([détails](SUIVI.md)).
 
 ### Limites connues
 
 - **Qualité du modèle** : tutoiement et vouvoiement mal respectés, erreurs
   factuelles et de bon sens, corrections de l'utilisateur souvent ignorées,
   argot parfois mal compris. Ces défauts se retrouvent avec la référence.
-- **Une requête à la fois** : le serveur met les autres en attente.
+- **Une génération à la fois** : au plus trois demandes attendent, pendant
+  30 secondes, avant un refus 503. Au plus 16 connexions sont traitées.
 - **Contexte d'au plus 32 768 tokens** avec MLX (2 048 avec PyTorch).
 - **Texte seulement** dans les messages du serveur ; `tool_choice` limité à
   `auto` et `none`.

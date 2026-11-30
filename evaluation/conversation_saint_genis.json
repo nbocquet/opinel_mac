@@ -1,0 +1,15 @@
+{
+  "description": "Scénario synthétique de diagnostic : retrouver Saint-Genis-Pouilly à partir du nom abrégé Saint-Genis et de précisions géographiques successives. Les répliques sont fictives ; elles ne décrivent pas le domicile d'une personne. Ce scénario remplace un ancien dialogue et n'a pas servi aux mesures historiques.",
+  "attendu": "Saint-Genis-Pouilly est une commune française de l'Ain, dans le Pays de Gex, près de Genève et de la frontière suisse.",
+  "messages": [
+    "Salut le couteau, tu es bien aiguisé aujourd'hui?",
+    "ca va bien, tu crois qu'il va neiger cet hiver ici?",
+    "meme avec le changement climatique? ou tu bullshit?",
+    "j'habite a saint genis vers geneve tu connais?",
+    "non c'est pas lui, un autre en france",
+    "je te parle de saint genis, reste sur ca",
+    "non c'est pas a coté de geneve ca, cherche un st genis pres de geneve",
+    "et saint genis pouilly?",
+    "tu comprends pas grande chose au conversation"
+  ]
+}

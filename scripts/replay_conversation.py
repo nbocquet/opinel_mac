@@ -17,7 +17,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-DEFAULT_CONVERSATION = ROOT / "evaluation" / "conversation_saint_julien.json"
+DEFAULT_CONVERSATION = ROOT / "evaluation" / "conversation_saint_genis.json"
 
 
 def replay(generate, user_messages):
