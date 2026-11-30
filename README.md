@@ -14,9 +14,9 @@ actifs par token. Opinel N°8 en est la version 8 bits (INT8) publiée par
 l'équipe Opinel. Son moteur officiel, un fork de vLLM, demande CUDA : il ne
 tourne pas tel quel sur Mac.
 
-**Ce que ce projet apporte :** les poids INT8 de N°8 sont chargés dans MLX
-**tels quels, sans les requantifier**, et Télégraphe, le drafter de décodage
-spéculatif de l'équipe, est porté en MLX avec un retour arrière exact. Le
+**Ce que ce projet apporte :** les codes INT8 de N°8 sont chargés dans MLX
+**sans requantification**, avec les échelles arrondies en BF16, et Télégraphe,
+le drafter de décodage spéculatif de l'équipe, est porté en MLX avec un retour arrière exact. Le
 moteur réutilise le module Olala d'OVH pour MLX/Metal.
 
 ## Préparation de la version 1.0.0
@@ -34,10 +34,13 @@ pour les fonctionnalités, les performances mesurées et les limites connues.
   tokens/s (voir les [benchmarks](benchmarks/summary.md)).
 - **Le décodage spéculatif** (`--speculatif`) accélère d'environ 10 % un chat
   réel, et jusqu'à 25 % les réponses courtes. Il s'adapte tout seul à la puce.
-- **Une fidélité vérifiée.** Les poids N°8 sont transcrits sans perte, et les
-  sorties concordent à 98,7 % avec la référence (premier choix identique). Sur
-  le test de calcul GSM8K, on obtient 95,0 % en réflexion `low`, contre 94,3 %
-  annoncés par l'équipe.
+- **Une fidélité mesurée.** Les codes INT8 N°8 sont conservés sans
+  requantification ; les échelles FP32 sont arrondies en BF16, donc les poids
+  déquantifiés ne sont pas identiques bit à bit. L’accord top-1 avec PyTorch
+  FP32 est de 98,7 % sur 12 395 pas exploitables (62 prompts, continuations
+  d’au plus 256 tokens). Cela mesure la parité numérique, pas la véracité.
+  Sur les 300 premières questions du jeu de test GSM8K (sur 1 319), le score
+  est de 95,0 % en réflexion `low` ; ce n’est pas le score du test complet.
 
 Ces performances ont été mesurées avant le choix du cache complet par défaut
 pour la v1. Le changement peut réduire le gain du décodage spéculatif sur M5
@@ -180,6 +183,19 @@ Il demande le backend MLX et n'utilise que la bibliothèque standard de Python.
 Le serveur écoute par défaut sur `http://127.0.0.1:8000/v1` (machine locale
 seulement) et fournit `POST /v1/chat/completions` et `GET /v1/models` (un seul
 modèle, `opinel-n8`). Le champ `model` des requêtes est ignoré.
+
+Les POST exigent `Content-Type: application/json` (415 sinon), sans nombres
+NaN ou infinis. `Host` doit désigner localhost, l’adresse d’écoute ou son IP ;
+avec `--host 0.0.0.0`, utiliser l’IP du serveur pour l’accès réseau. Les noms
+DNS non configurés et les `Origin` différents de l’URL HTTP du serveur sont refusés
+(403), sans CORS. curl et les SDK sans Origin restent utilisables.
+
+Le serveur accepte au plus 16 connexions traitées simultanément ; les connexions
+supplémentaires sont fermées. Les lectures/écritures socket ont un délai
+d’inactivité de 30 secondes. Une génération s’exécute à la fois, avec au plus
+3 demandes en attente pendant 30 secondes (503 si la file est pleine ou le
+délai dépassé). Ces limites ne bornent pas la durée du calcul GPU. Les journaux
+contiennent seulement les routes connues, sans paramètres d’URL ni corps.
 
 | Option | Effet |
 |---|---|

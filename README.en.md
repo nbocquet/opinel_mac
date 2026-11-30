@@ -14,8 +14,8 @@ token. Opinel N°8 is the 8-bit (INT8) release published by the Opinel team.
 Its official runtime is a vLLM fork that needs CUDA, so it does not run on a
 Mac as is.
 
-**What this project adds:** the N°8 INT8 weights are loaded into MLX
-**exactly as published, without requantizing them**, and the team's
+**What this project adds:** the N°8 INT8 codes are loaded into MLX
+**without requantization**, with scales rounded to BF16, and the team's
 speculative decoding drafter, Télégraphe, is ported to MLX with exact
 rollback. The engine reuses OVH's Olala module for MLX/Metal.
 
@@ -35,10 +35,13 @@ for features, measured performance and known limitations.
 - **Speculative decoding** (`--speculatif`) makes a real chat about 10 %
   faster, and short answers up to 25 % faster. It picks the fastest
   verification path for your chip automatically.
-- **Verified fidelity.** The N°8 weights are transcribed losslessly, and the
-  outputs match the reference implementation 98.7 % of the time (same top-1
-  token). On the GSM8K math benchmark, it scores 95.0 % with `low` reasoning,
-  against 94.3 % reported by the Opinel team.
+- **Measured fidelity.** N°8 INT8 codes are preserved without requantization;
+  FP32 scales are rounded to BF16, so dequantized weights are not bitwise
+  identical. Top-1 agreement with PyTorch FP32 is 98.7 % over 12,395 usable
+  steps (62 prompts, continuations of up to 256 tokens). This measures
+  numerical parity, not factual accuracy. The score on the first 300 of
+  1,319 GSM8K test questions is 95.0 % with `low` reasoning; this is not a
+  score on the full test set.
 
 These performance measurements predate the full cache becoming the v1
 default. This change may reduce the speculative decoding gain on M5 and
@@ -178,6 +181,18 @@ It requires the MLX backend and uses only Python's standard library.
 By default the server listens on `http://127.0.0.1:8000/v1` (this machine
 only) and provides `POST /v1/chat/completions` and `GET /v1/models` (a single
 model, `opinel-n8`). The `model` field of requests is ignored.
+
+POST requests require `Content-Type: application/json` (415 otherwise), with
+no NaN or infinite numbers. `Host` must identify localhost, the listening
+address or its IP; with `--host 0.0.0.0`, use the server IP for network access.
+Unconfigured DNS names and `Origin` values different from the server HTTP URL
+are refused (403), with no CORS. curl and SDKs without Origin still work.
+
+The server handles at most 16 concurrent connections; additional connections
+are closed. Socket reads/writes have a 30-second inactivity timeout. One
+generation runs at a time, with at most 3 waiting requests for up to 30
+seconds (503 when full or timed out). These limits do not cap GPU computation
+time. Logs contain only known routes, without URL query parameters or bodies.
 
 | Option | Effect |
 |---|---|
