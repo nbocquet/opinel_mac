@@ -94,6 +94,33 @@ défaut prudent de la v1.
 
 ## Installation
 
+### Avec Homebrew
+
+Le dépôt sert de tap pour la **v1.0.0** :
+
+```sh
+brew tap nbocquet/opinel https://github.com/nbocquet/opinel_mac.git
+brew install nbocquet/opinel/opinel
+opinel setup
+opinel chat --backend mlx
+```
+
+Homebrew installe le lanceur, Python 3.12 et Git. `opinel setup` installe les
+**deux environnements Python verrouillés**, puis télécharge et convertit les
+poids : une connexion Internet et l’espace disque indiqués dans les prérequis restent
+nécessaires. `opinel --version` et `opinel --help` fonctionnent avant cette étape.
+
+Les données vont dans `~/Library/Application Support/Opinel` (modifiable avec
+`OPINEL_HOME`). Les modèles et caches sont partagés entre versions ; chaque
+version garde ses propres environnements. Une mise à jour se fait avec
+`brew update`, `brew upgrade nbocquet/opinel/opinel`, puis `opinel setup`.
+La désinstallation Homebrew conserve les données utilisateur.
+
+Ce tap fournit un lanceur d’installation ; il n’est pas une formule de
+`homebrew/core` avec toutes les bibliothèques Python installées par Homebrew.
+
+### Depuis les sources
+
 ```sh
 ./opinel setup
 ```

@@ -93,6 +93,33 @@ on M5. Both settings override the conservative v1 default.
 
 ## Installation
 
+### With Homebrew
+
+This repository serves as a tap for **v1.0.0**:
+
+```sh
+brew tap nbocquet/opinel https://github.com/nbocquet/opinel_mac.git
+brew install nbocquet/opinel/opinel
+opinel setup
+opinel chat --backend mlx
+```
+
+Homebrew installs the launcher, Python 3.12 and Git. `opinel setup` installs
+**both locked Python environments**, then downloads and converts the weights:
+an Internet connection and the disk space stated in Requirements are still needed.
+`opinel --version` and `opinel --help` work before this step.
+
+Data lives in `~/Library/Application Support/Opinel` (override with
+`OPINEL_HOME`). Models and caches are shared between versions; each version
+has its own environments. To upgrade, run `brew update`,
+`brew upgrade nbocquet/opinel/opinel`, then `opinel setup`.
+Uninstalling through Homebrew preserves user data.
+
+This tap provides an installation launcher; it is not a `homebrew/core`
+formula that installs all Python libraries through Homebrew.
+
+### From source
+
 ```sh
 ./opinel setup
 ```
