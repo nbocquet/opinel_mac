@@ -19,10 +19,10 @@ Mac as is.
 speculative decoding drafter, Télégraphe, is ported to MLX with exact
 rollback. The engine reuses OVH's Olala module for MLX/Metal.
 
-## Status (26 November 2026)
+## Preparing version 1.0.0
 
-Version **1.0.0**: see the [changelog](CHANGELOG.md) (in French) for features,
-measured performance and known limitations.
+Version **1.0.0**, in preparation: see the [changelog](CHANGELOG.md) (in French)
+for features, measured performance and known limitations.
 
 **What works**
 
@@ -40,6 +40,11 @@ measured performance and known limitations.
   token). On the GSM8K math benchmark, it scores 95.0 % with `low` reasoning,
   against 94.3 % reported by the Opinel team.
 
+These performance measurements predate the full cache becoming the v1
+default. This change may reduce the speculative decoding gain on M5 and
+increase cache memory use; these figures are not new measurements of the
+v1 configuration.
+
 **Limitations of the model itself**
 
 These come from the model, not from the Mac port: the same errors appear with
@@ -54,6 +59,23 @@ the reference implementation, and the Opinel team has confirmed them.
 
 It is a small model (about 1 billion active parameters per token): check what
 it says.
+
+**Attention cache in v1**
+
+MLX uses the **full cache by default** on both M4 and M5, for chat,
+generation, the server and `--speculatif`. No option is needed. You can
+also select it explicitly:
+
+```sh
+OLALA_TPA_CACHE=full ./opinel chat --backend mlx --speculatif
+```
+
+The factored cache remains experimental: verification with rollback diverges
+more at 30,000 tokens on both M4 and M5. Its effect on long-answer quality
+still needs evaluation
+([tracking issue #32](https://github.com/nbocquet/opinel_mac/issues/32)).
+`OLALA_TPA_CACHE=factored` opts in explicitly; `auto` may also re-enable it
+on M5. Both settings override the conservative v1 default.
 
 ## Requirements
 

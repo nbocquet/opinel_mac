@@ -1,8 +1,8 @@
 # Journal des versions
 
-## 1.0.0 — 29 novembre 2026
+## 1.0.0 — en préparation
 
-Première version taguée : Olala v1.0 mini 7A1B Opinel N°8 en local sur Mac
+Première version : Olala v1.0 mini 7A1B Opinel N°8 en local sur Mac
 Apple Silicon, sur le GPU. La livraison est l'archive des sources ; les poids se
 téléchargent à part.
 
@@ -12,6 +12,9 @@ téléchargent à part.
   poids N°8 et conversion MLX.
 - Backend MLX qui charge les poids INT8 de N°8 sans les requantifier, avec le
   module Olala d'OVH. Un backend PyTorch (CPU ou MPS) reste la référence.
+- Cache d'attention **complet par défaut** sur tous les Mac Apple Silicon,
+  pour le chat, la génération, le serveur et le décodage spéculatif. Le cache
+  factorisé reste une option expérimentale explicite.
 - Chat interactif : historique, réflexion masquée, réponse au fil de l'eau,
   cache de prompt et envoi d'un document par `/lire`.
 - Décodage spéculatif Télégraphe (`--speculatif`), avec retour arrière exact et
@@ -34,6 +37,11 @@ spéculatif rapporté au décodage normal du même run.
 | MacBook Air M5 | 77,7 tokens/s | ×1,32 | ×1,24 | ×1,13 |
 
 Le MacBook Air n'a pas de ventilateur : sous charge prolongée, son débit baisse.
+Ces mesures précèdent le passage au cache complet par défaut ; elles ne
+constituent pas une mesure de performances de ce nouveau réglage. Le cache
+complet peut consommer davantage de mémoire et réduire le gain spéculatif
+sur M5 (sur la comparaison K = 3 documentée dans `SUIVI.md`, ×1,19 en
+factorisé contre ×1,08 en complet).
 
 Fidélité (M5) : même premier choix que la référence PyTorch FP32 dans 98,7 % des
 cas ; GSM8K à 95,0 % en réflexion `low` ([détails](SUIVI.md)).
@@ -50,12 +58,17 @@ cas ; GSM8K à 95,0 % en réflexion `low` ([détails](SUIVI.md)).
 - **Contexte long** : aucun chemin n'accumule les angles Mamba-3 sans les
   replier, mais les calculs divergent d'un chemin à l'autre (à 30 000 tokens,
   écart médian des angles d'environ 0,25 à 0,29 rad). Avec le cache d'attention
-  factorisé, choisi par défaut sur M5, la vérification spéculative avec retour
-  arrière s'écarte davantage : environ 0,71 rad, et 2,2 à 2,4 sur les logits des
-  cinq premiers choix (0,10 avec le cache complet). Un M4 en cache factorisé
-  reproduit l'écart du M5 : il tient au type de cache, pas à la puce ; son
+  factorisé, auparavant choisi par défaut sur M5, la vérification spéculative
+  avec retour arrière s'écarte davantage : environ 0,71 rad, et 2,2 à 2,4 sur
+  les logits des cinq premiers choix (0,10 à 0,12 avec le cache complet à la
+  même position). Un M4 en cache factorisé reproduit l'écart du M5 : il tient
+  au type de cache, pas à la puce ; son
   origine exacte reste à trouver
-  ([#32](https://github.com/nbocquet/opinel_mac/issues/32)). Le premier choix
+  ([#32](https://github.com/nbocquet/opinel_mac/issues/32)). La v1 conserve
+  donc le cache complet par défaut. `OLALA_TPA_CACHE=factored` permet
+  d'essayer le chemin expérimental ; `OLALA_TPA_CACHE=auto` peut également
+  le réactiver sur M5. `OLALA_TPA_CACHE=full` fixe le réglage de la v1 même
+  si l'environnement avait été configuré autrement. Le premier choix
   restait identique aux cinq positions mesurées ; l'effet sur la qualité des
   réponses n'est pas mesuré ([détails](SUIVI.md)).
 - **Matériel testé** : M4 et M5 avec 24 Go. 16 Go devraient suffire, mais ce

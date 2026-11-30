@@ -928,6 +928,56 @@ plus les mesures déjà terminées. Les 202 tests passent dans chacun des
 deux environnements (33 ignorés avec PyTorch, 14 avec MLX), dont trois
 nouveaux tests sur la conservation et le statut des rapports.
 
+### Choix du cache complet pour la v1 (30 novembre 2026)
+
+La relance sur M5 avec `OLALA_TPA_CACHE=full`, au commit `07c2857`, est
+complète : cinq parcours à 30 000 tokens, références GPU et CPU distinctes,
+valeurs finies et angles mesurés dans [−π, π]. Le corpus et les 30 000 tokens
+ont les mêmes empreintes que les mesures précédentes sur M4 et M5.
+Les [résultats et le rapport brut](https://github.com/nbocquet/opinel_mac/issues/8#issuecomment-7274783084)
+sont publiés dans #8.
+
+Vérification avec retour arrière contre le préremplissage de chaque
+configuration, à 30 000 tokens :
+
+| Configuration | Écart médian des angles (rad) | Écart relatif SSM | Écart des logits top-5 |
+|---|---|---|---|
+| M4 complet | 0,269 | 1,93e-4 | 0,100 |
+| M5 complet | 0,271 | 2,74e-4 | 0,122 |
+| M5 factorisé | 0,707 | 2,28e-3 | 2,22 |
+
+Sur tous les points des cinq parcours du M5 complet, l'écart maximal des
+logits top-5 vaut 0,244, l'écart relatif SSM maximal 7,46e-4, et le premier
+choix reste identique. Contre float64, l'erreur maximale des noyaux Metal
+à 30 000 tokens vaut 0,00357 rad, celle de la référence MLX GPU 0,00787 rad
+et celle de la référence MLX CPU 0,0686 rad.
+
+La mesure complémentaire [M4 en cache factorisé](https://github.com/nbocquet/opinel_mac/issues/32#issuecomment-7270017767)
+reproduit aussi la divergence (médiane 0,705 rad, écart SSM 2,3e-3 et
+logits top-5 2,42). Le type de cache est donc associé à l'écart sur les
+deux puces ; le mécanisme précis dans la vérification et le retour arrière
+reste à isoler dans #32. Ces cinq positions sur un seul corpus ne mesurent
+pas la qualité des réponses longues.
+
+**Décision v1 :** Opinel initialise `OLALA_TPA_CACHE` à `full` lorsque cette
+variable n'est pas définie, avant de charger le module Olala, sur toutes
+les puces et pour tous les points d'entrée MLX. Les sources OVH restent
+identiques à leur manifeste épinglé. Les choix explicites `factored` et `auto`
+restent disponibles pour les expériences ; `auto` peut réactiver le cache
+factorisé sur M5. Les rapports de benchmarks et d'évaluation enregistrent
+`full` comme défaut. Les mesures de performances historiques précèdent ce
+changement ; les gains spéculatifs sur M5 peuvent être plus faibles et le
+cache plus volumineux.
+
+Validation de la préparation v1 : 210 tests dans chaque environnement,
+OK (36 ignorés avec PyTorch, 14 avec MLX). Six nouveaux tests couvrent
+le défaut `full`, le respect des choix explicites, le chargement direct
+en Python et le type réel de cache, même lorsque le décodage factorisé
+est annoncé disponible. `./opinel --version` affiche `Opinel 1.0.0` et
+`doctor --backend mlx` affiche la même version. Le changement porte sur
+la sélection par défaut ; les contrôles à 30 000 tokens ci-dessus ont
+déjà été effectués avec `OLALA_TPA_CACHE=full` explicite.
+
 ## Pistes de l'issue #1 non traitées
 
 Les conseils suivants de l'[issue #1](../../issues/1) restent à faire ou à

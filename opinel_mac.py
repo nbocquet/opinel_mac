@@ -69,6 +69,9 @@ def configure_environment():
     os.environ["OLALA_TORCH_MAMBA3"] = "1"
     os.environ["OLALA_TORCH_MOE"] = "1"
     os.environ["OLALA_ATTN_IMPL"] = "eager"
+    # Conservative v1 policy: factored verification drifts at long contexts (#32).
+    # Set before the vendored Olala module reads its import-time configuration.
+    os.environ.setdefault("OLALA_TPA_CACHE", "full")
     os.environ.setdefault("HF_HOME", str(ROOT / ".cache" / "huggingface"))
     os.environ.setdefault("HF_MODULES_CACHE", str(ROOT / ".cache" / "modules"))
     # Read by MLX at import; about 2 % faster according to OVH (issue #1, §8).

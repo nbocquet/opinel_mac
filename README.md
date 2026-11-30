@@ -19,10 +19,10 @@ tourne pas tel quel sur Mac.
 spéculatif de l'équipe, est porté en MLX avec un retour arrière exact. Le
 moteur réutilise le module Olala d'OVH pour MLX/Metal.
 
-## Où on en est (26 novembre 2026)
+## Préparation de la version 1.0.0
 
-Version **1.0.0** : voir le [journal des versions](CHANGELOG.md) pour les
-fonctionnalités, les performances mesurées et les limites connues.
+Version **1.0.0**, en préparation : voir le [journal des versions](CHANGELOG.md)
+pour les fonctionnalités, les performances mesurées et les limites connues.
 
 **Ce qui marche**
 
@@ -39,6 +39,11 @@ fonctionnalités, les performances mesurées et les limites connues.
   le test de calcul GSM8K, on obtient 95,0 % en réflexion `low`, contre 94,3 %
   annoncés par l'équipe.
 
+Ces performances ont été mesurées avant le choix du cache complet par défaut
+pour la v1. Le changement peut réduire le gain du décodage spéculatif sur M5
+et augmenter la mémoire du cache ; ces chiffres ne sont pas de nouvelles
+mesures de la configuration v1.
+
 **Les limites du modèle lui-même**
 
 Ces défauts viennent du modèle, pas de son portage sur Mac. Les mêmes erreurs
@@ -53,6 +58,24 @@ apparaissent avec la référence, et l'équipe Opinel les a confirmées.
 
 Il s'agit d'un petit modèle (environ 1 milliard de paramètres actifs par
 token) : vérifier ce qu'il affirme.
+
+**Cache d'attention de la v1**
+
+MLX utilise le **cache complet par défaut**, sur M4 comme sur M5, en chat,
+en génération, sur le serveur et avec `--speculatif`. Aucune option n'est
+nécessaire. On peut aussi le fixer explicitement :
+
+```sh
+OLALA_TPA_CACHE=full ./opinel chat --backend mlx --speculatif
+```
+
+Le cache factorisé reste expérimental : la vérification avec retour arrière
+diverge davantage à 30 000 tokens, sur M4 comme sur M5. Son effet sur la
+qualité des réponses longues reste à mesurer
+([suivi #32](https://github.com/nbocquet/opinel_mac/issues/32)).
+`OLALA_TPA_CACHE=factored` permet de l'essayer explicitement ; le choix
+`auto` peut également le réactiver sur M5. Ces deux réglages remplacent le
+défaut prudent de la v1.
 
 ## Prérequis
 
