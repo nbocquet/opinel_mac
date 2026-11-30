@@ -26,16 +26,20 @@ The server never touches MLX: it drives an engine that follows this contract.
         def close(self): ...       # stops generation (client gone, stop hit)
 
 Only one generation runs at a time (single GPU): a global lock serializes
-``engine.start`` and the whole iteration of the turn; other requests wait.
+``engine.start`` and the whole iteration of the turn; at most three requests
+wait for up to 30 seconds.
 """
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import ipaddress
 import json
+import math
 import re
 import sys
 import threading
 import time
 import uuid
+from urllib.parse import urlsplit
 
 # Mirrors CHAT_SAMPLING in opinel_mac.py; the launcher passes its own values.
 # "max_tokens" is an int or a dict keyed by translated effort (low, medium, high, disabled).
@@ -83,7 +87,10 @@ def _is_int(value):
 
 
 def _is_number(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    try:
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def _text_content(content, index, role):
@@ -359,6 +366,7 @@ class OpenAIHandler(BaseHTTPRequestHandler):
     server_version = "Opinel"
 
     def setup(self):
+        self.request.settimeout(self.server.socket_timeout)
         super().setup()
         self._began = time.monotonic()
         self._status = None
@@ -374,7 +382,10 @@ class OpenAIHandler(BaseHTTPRequestHandler):
     def _log(self):
         tokens = "-" if self._tokens is None else f"{self._tokens[0]}+{self._tokens[1]} tokens"
         elapsed = time.monotonic() - getattr(self, "_began", time.monotonic())
-        sys.stderr.write(f"{self.command} {self.path} {self._status} {tokens} {elapsed:.2f}s\n")
+        route = self._route()
+        route = route if route in ("/v1/models", "/v1/chat/completions") else "<unknown>"
+        method = self.command if self.command in ("GET", "POST") else "<unknown>"
+        sys.stderr.write(f"{method} {route} {self._status} {tokens} {elapsed:.2f}s\n")
         sys.stderr.flush()
 
     def _send_json(self, status, payload):
@@ -395,20 +406,44 @@ class OpenAIHandler(BaseHTTPRequestHandler):
     def _route(self):
         return self.path.split("?", 1)[0].rstrip("/")
 
+    def _check_origin(self):
+        hosts = self.headers.get_all("Host", [])
+        try:
+            if len(hosts) != 1 or any(c in hosts[0] for c in "/?#@\\"):
+                raise ValueError
+            address = urlsplit("http://" + hosts[0])
+            hostname = address.hostname
+            port = address.port or 80
+            if port != self.server.server_port or not hostname:
+                raise ValueError
+            allowed = hostname in self.server.allowed_hosts
+            if self.server.wildcard_bind and not allowed:
+                ipaddress.ip_address(hostname)  # LAN access by literal IP, never arbitrary DNS
+                allowed = True
+            if not allowed:
+                raise ValueError
+            origins = self.headers.get_all("Origin", [])
+            if origins and origins != ["http://" + hosts[0]]:
+                raise ValueError
+        except ValueError:
+            self.close_connection = True
+            raise RequestError("Hôte ou origine refusé.", status=403) from None
+
     def _handle(self, routes):
         self._began = time.monotonic()
         try:
+            self._check_origin()
             if not self._authorized():
                 raise RequestError("Clé d'API invalide ou absente.", code="invalid_api_key",
                                    status=401)
             handler = routes.get(self._route())
             if handler is None:
-                raise RequestError(f"Route inconnue : {self.command} {self._route()}.",
+                raise RequestError("Route inconnue.",
                                    code="not_found", status=404)
             handler()
         except RequestError as error:
             self._send_error(error)
-        except CLIENT_GONE:
+        except (TimeoutError, *CLIENT_GONE):
             self.close_connection = True
         except Exception as error:  # engine failure: answer 500 if still possible
             self.close_connection = True
@@ -432,6 +467,11 @@ class OpenAIHandler(BaseHTTPRequestHandler):
             "created": self.server.created}]})
 
     def _read_body(self):
+        if self.headers.get_content_type() != "application/json":
+            raise RequestError("Content-Type application/json requis.", status=415)
+        if self.headers.get("Transfer-Encoding") or len(self.headers.get_all("Content-Length", [])) != 1:
+            self.close_connection = True
+            raise RequestError("En-tête Content-Length requis et unique.")
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
@@ -445,7 +485,15 @@ class OpenAIHandler(BaseHTTPRequestHandler):
             raise RequestError(f"Corps trop volumineux (limite : {MAX_BODY_BYTES} octets).",
                                status=413)
         try:
-            return json.loads(self.rfile.read(length).decode("utf-8"))
+            def reject_constant(value):
+                raise ValueError("Non-finite JSON constant")
+            def finite_float(value):
+                number = float(value)
+                if not math.isfinite(number):
+                    raise ValueError("Non-finite JSON number")
+                return number
+            return json.loads(self.rfile.read(length).decode("utf-8"),
+                              parse_constant=reject_constant, parse_float=finite_float)
         except (ValueError, UnicodeDecodeError):
             raise RequestError("Corps JSON invalide.") from None
 
@@ -455,24 +503,36 @@ class OpenAIHandler(BaseHTTPRequestHandler):
         stream, include_usage, stops, parallel = response_options(body)
         meta = {"id": f"chatcmpl-{uuid.uuid4().hex}", "created": int(time.time()),
                 "model": self.server.engine.model_id}
-        with self.server.generation_lock:
+        if not self.server.generation_slots.acquire(blocking=False):
+            raise RequestError("File de génération pleine.", status=503)
+        try:
+            if not self.server.generation_lock.acquire(timeout=self.server.generation_wait):
+                raise RequestError("Délai d'attente de génération dépassé.", status=503)
             try:
-                turn = self.server.engine.start(**kwargs)
-            except ContextLengthError as error:
-                raise RequestError(str(error) or "Le prompt dépasse la fenêtre de contexte.",
-                                   "messages", "context_length_exceeded") from None
-            finished = False
-            try:
-                events = self._events(turn, stops, parallel)
-                if stream:
-                    self._stream(turn, meta, events, include_usage)
-                else:
-                    self._complete(turn, meta, events)
-                finished = True
+                self._generate(kwargs, stream, include_usage, stops, parallel, meta)
             finally:
-                if not finished:
-                    turn.close()
-                self._tokens = (turn.prompt_tokens, turn.completion_tokens)
+                self.server.generation_lock.release()
+        finally:
+            self.server.generation_slots.release()
+
+    def _generate(self, kwargs, stream, include_usage, stops, parallel, meta):
+        try:
+            turn = self.server.engine.start(**kwargs)
+        except ContextLengthError as error:
+            raise RequestError(str(error) or "Le prompt dépasse la fenêtre de contexte.",
+                               "messages", "context_length_exceeded") from None
+        finished = False
+        try:
+            events = self._events(turn, stops, parallel)
+            if stream:
+                self._stream(turn, meta, events, include_usage)
+            else:
+                self._complete(turn, meta, events)
+            finished = True
+        finally:
+            if not finished:
+                turn.close()
+            self._tokens = (turn.prompt_tokens, turn.completion_tokens)
 
     def _events(self, turn, stops, parallel=True):
         """Yields (kind, payload) with stops applied; returns the finish reason.
@@ -570,11 +630,40 @@ class OpenAIHandler(BaseHTTPRequestHandler):
         send("[DONE]")
 
 
+class BoundedHTTPServer(ThreadingHTTPServer):
+    """Bound worker creation, including connections that have not authenticated yet."""
+    daemon_threads = True
+
+    def process_request(self, request, client_address):
+        if not self.connection_slots.acquire(blocking=False):
+            self.shutdown_request(request)  # never block the accept loop writing to a slow peer
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.connection_slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.connection_slots.release()
+
+
 def make_server(engine, host="127.0.0.1", port=8000, api_key=None, instructions="",
-                defaults=None):
+                defaults=None, *, socket_timeout=30, max_connections=16,
+                generation_capacity=4, generation_wait=30):
     """Builds the HTTP server without serving it (port 0 picks a free port)."""
-    server = ThreadingHTTPServer((host, port), OpenAIHandler)
-    server.daemon_threads = True
+    if min(socket_timeout, max_connections, generation_capacity, generation_wait) <= 0:
+        raise ValueError("Les limites du serveur doivent être positives.")
+    server = BoundedHTTPServer((host, port), OpenAIHandler)
+    server.socket_timeout = socket_timeout
+    server.connection_slots = threading.BoundedSemaphore(max_connections)
+    server.generation_slots = threading.BoundedSemaphore(generation_capacity)
+    server.generation_wait = generation_wait
+    server.wildcard_bind = host in ("0.0.0.0", "::")
+    server.allowed_hosts = set(LOCAL_HOSTS) | {host, server.server_address[0]}
     server.engine = engine
     server.api_key = api_key or None
     server.instructions = instructions or ""

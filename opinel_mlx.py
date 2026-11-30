@@ -8,7 +8,8 @@ from pathlib import Path
 import sys
 import time
 
-from opinel_mac import FinalChannelSink, MLX_MAX_NEW_TOKENS, MODEL, ROOT, final_response, __version__
+from opinel_mac import (FinalChannelSink, MLX_MAX_NEW_TOKENS, MODEL, ROOT,
+                        configure_environment, final_response, __version__)
 
 
 def validate_provenance(folder):
@@ -31,6 +32,7 @@ def default_folder():
 
 
 def load_mlx_model(folder, device):
+    configure_environment()
     manifest = validate_provenance(folder)
     import mlx.core as mx
 

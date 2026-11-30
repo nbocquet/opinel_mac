@@ -109,7 +109,7 @@ réponse visible. Le raisonnement reste masqué, donc un délai peut précéder 
   avant la réflexion, que l'historique ne garde pas (les états Mamba ne se
   rembobinent pas). Quand un ancien échange est retiré du contexte, le prompt
   est recalculé en entier. La ligne de statistiques indique les tokens repris ;
-  `--no-prompt-cache` désactive la reprise. Sur la conversation Saint-Julien,
+  `--no-prompt-cache` désactive la reprise. Sur l’ancienne conversation de diagnostic,
   l'instantané restauré donne les mêmes logits qu'un préremplissage complet
   coupé au même endroit (top-1 identique à 100 %, écart top-5 ≤ 0,005) ; tout
   changement de découpage du préremplissage, avec ou sans cache, déplace déjà
@@ -177,8 +177,8 @@ protocole de la fiche), N°8 direct obtient 95,0 % en `low` et 94,3 % en
 `medium`, pour 94,3 % et 95,0 % annoncés : les deux écarts (±0,7 point) sont
 dans l'erreur-type de 1,3 point. Les erreurs relues sont des fautes de
 raisonnement, presque toujours sur les mêmes questions dans les deux modes,
-pas des échecs d'extraction ; les 600 réponses donnent un nombre final. Le rejeu de la conversation
-Saint-Julien (`scripts/diagnose_n8.sh`) montre les mêmes erreurs factuelles
+pas des échecs d'extraction ; les 600 réponses donnent un nombre final. Le rejeu de l’ancienne conversation
+de diagnostic (`scripts/diagnose_n8.sh`) montre les mêmes erreurs factuelles
 avec les poids BF16 en greedy qu'avec N°8 : elles viennent du modèle, pas de
 la conversion. La conversion Q8 n'a pas été mesurée. Le contexte de 8192 tokens
 a été testé avec le vrai tokenizer ; une génération utilisant toute la
@@ -263,11 +263,11 @@ pas une validation complète de la parité numérique ou de la qualité.
 ### Diagnostic de la qualité des réponses
 
 **N°8 direct ou modèle ?** `scripts/diagnose_n8.sh` sépare les causes. Il rejoue
-la conversation réelle de `evaluation/conversation_saint_julien.json` en greedy
+le scénario synthétique de `evaluation/conversation_saint_genis.json` en greedy
 avec les poids BF16, puis avec N°8 direct, puis avec N°8 échantillonné à
 T = 0,8, et affiche les réponses tour par tour. Il mesure ensuite la parité
 des deux exports contre la référence FP32. Les étapes déjà faites sont
-sautées ; les résultats sont dans `.cache/diagnostic-n8/`.
+sautées ; les nouveaux résultats sont dans `.cache/diagnostic-n8-saint-genis/`.
 
 ```sh
 scripts/diagnose_n8.sh          # tout (≈ 30-60 min)
@@ -612,8 +612,8 @@ alternées) :
 
 L'acceptation reste proche du greedy (2,61 contre 2,67 à K = 3).
 
-**Dans le chat** (`scripts/replay_conversation.py speed` : conversation
-Saint-Julien, 9 tours, réflexion low, 0,8 / 0,9 / 40, tours alternés entre chat
+**Dans le chat** (`scripts/replay_conversation.py speed` : ancienne conversation
+de diagnostic, 9 tours, réflexion low, 0,8 / 0,9 / 40, tours alternés entre chat
 normal et `--speculatif`, chaque variante avec son historique et son cache de
 prompt) : 73,4 tokens/s contre 67,2, préremplissage compris, soit **×1,09** ;
 décodage médian 81,3 contre 75,8 tokens/s. Le gain fond avec la longueur du
@@ -659,8 +659,8 @@ fixe (4 tokens en 27,9 ms contre 18,7 ms pour un pas de décodage, ×1,49 contre
 (37,7 ms à 4 lignes, 81 ms à 5) et que l'attention token par token relit le
 cache complet (le cache factorisé, choisi sur M5, sert les unités matricielles
 de cette puce). Greedy K = 3 : ×0,95 par les noyaux de décodage (vérification
-39,0 ms), **×1,25** par le chemin de préremplissage (29,6 ms) ; chat
-Saint-Julien avec les noyaux de décodage : ×0,95. Le `Speculator` choisit donc
+39,0 ms), **×1,25** par le chemin de préremplissage (29,6 ms) ; chat sur
+l’ancienne conversation de diagnostic avec les noyaux de décodage : ×0,95. Le `Speculator` choisit donc
 désormais le chemin au chargement (`decode_kernels="auto"`) : il chronomètre une
 vérification de K + 1 tokens par chaque chemin après un contexte de 1 024 tokens
 (environ 2 s) et garde le plus rapide ; `check_speculative.py --verify
@@ -928,6 +928,56 @@ plus les mesures déjà terminées. Les 202 tests passent dans chacun des
 deux environnements (33 ignorés avec PyTorch, 14 avec MLX), dont trois
 nouveaux tests sur la conservation et le statut des rapports.
 
+### Choix du cache complet pour la v1 (30 novembre 2026)
+
+La relance sur M5 avec `OLALA_TPA_CACHE=full`, au commit `07c2857`, est
+complète : cinq parcours à 30 000 tokens, références GPU et CPU distinctes,
+valeurs finies et angles mesurés dans [−π, π]. Le corpus et les 30 000 tokens
+ont les mêmes empreintes que les mesures précédentes sur M4 et M5.
+Les [résultats et le rapport brut](https://github.com/nbocquet/opinel_mac/issues/8#issuecomment-7274783084)
+sont publiés dans #8.
+
+Vérification avec retour arrière contre le préremplissage de chaque
+configuration, à 30 000 tokens :
+
+| Configuration | Écart médian des angles (rad) | Écart relatif SSM | Écart des logits top-5 |
+|---|---|---|---|
+| M4 complet | 0,269 | 1,93e-4 | 0,100 |
+| M5 complet | 0,271 | 2,74e-4 | 0,122 |
+| M5 factorisé | 0,707 | 2,28e-3 | 2,22 |
+
+Sur tous les points des cinq parcours du M5 complet, l'écart maximal des
+logits top-5 vaut 0,244, l'écart relatif SSM maximal 7,46e-4, et le premier
+choix reste identique. Contre float64, l'erreur maximale des noyaux Metal
+à 30 000 tokens vaut 0,00357 rad, celle de la référence MLX GPU 0,00787 rad
+et celle de la référence MLX CPU 0,0686 rad.
+
+La mesure complémentaire [M4 en cache factorisé](https://github.com/nbocquet/opinel_mac/issues/32#issuecomment-7270017767)
+reproduit aussi la divergence (médiane 0,705 rad, écart SSM 2,3e-3 et
+logits top-5 2,42). Le type de cache est donc associé à l'écart sur les
+deux puces ; le mécanisme précis dans la vérification et le retour arrière
+reste à isoler dans #32. Ces cinq positions sur un seul corpus ne mesurent
+pas la qualité des réponses longues.
+
+**Décision v1 :** Opinel initialise `OLALA_TPA_CACHE` à `full` lorsque cette
+variable n'est pas définie, avant de charger le module Olala, sur toutes
+les puces et pour tous les points d'entrée MLX. Les sources OVH restent
+identiques à leur manifeste épinglé. Les choix explicites `factored` et `auto`
+restent disponibles pour les expériences ; `auto` peut réactiver le cache
+factorisé sur M5. Les rapports de benchmarks et d'évaluation enregistrent
+`full` comme défaut. Les mesures de performances historiques précèdent ce
+changement ; les gains spéculatifs sur M5 peuvent être plus faibles et le
+cache plus volumineux.
+
+Validation de la préparation v1 : 210 tests dans chaque environnement,
+OK (36 ignorés avec PyTorch, 14 avec MLX). Six nouveaux tests couvrent
+le défaut `full`, le respect des choix explicites, le chargement direct
+en Python et le type réel de cache, même lorsque le décodage factorisé
+est annoncé disponible. `./opinel --version` affiche `Opinel 1.0.0` et
+`doctor --backend mlx` affiche la même version. Le changement porte sur
+la sélection par défaut ; les contrôles à 30 000 tokens ci-dessus ont
+déjà été effectués avec `OLALA_TPA_CACHE=full` explicite.
+
 ## Pistes de l'issue #1 non traitées
 
 Les conseils suivants de l'[issue #1](../../issues/1) restent à faire ou à
@@ -975,3 +1025,30 @@ atteint environ 45–46 tokens/s au décodage dans les échanges rapportés sur 
 Les performances Q8 restent à mesurer.
 
 Le modèle amont est sous licence Apache 2.0 ; le téléchargement conserve `LICENSE` et `NOTICE`.
+
+### Corrections de l’audit avant publication
+
+Le dialogue de diagnostic est désormais synthétique : « Saint-Genis » puis
+« Saint-Genis-Pouilly », pour garder le test de désambiguïsation près de Genève
+sans publier une déclaration de domicile. Les mesures historiques ci-dessus
+portent sur l’ancien dialogue ; elles ne sont pas des résultats du nouveau
+scénario. Le texte de contexte des benchmarks est aussi expurgé de ces
+références : son empreinte change ; les comparaisons avec les anciens runs
+exigent leur corpus archivé. L’historique Git existant n’est pas réécrit.
+
+Le serveur contrôle Host et Origin, exige application/json, borne les connexions
+et l’attente de génération, masque les URL inconnues et leurs paramètres dans
+les journaux et refuse les nombres non finis. Transformers passe de 5.8.0 à
+5.20.1 dans les deux environnements et leurs verrous. Les codes INT8 sont
+conservés ; les échelles FP32 sont arrondies en BF16, sans garantie bit à bit
+sur les poids déquantifiés.
+
+Validation locale : 219 tests dans chaque environnement (36 ignorés côté
+PyTorch, 15 côté MLX), `pip check` sans conflit dans les deux environnements,
+et aucun avis connu dans l’audit des 46 dépendances PyPI verrouillées. La
+dépendance MLX-LM reste épinglée à son commit Git et n’est pas couverte par
+la base PyPI. Deux tests isolés reproduisent le refus de traversée de chemin
+dans les templates et le refus de téléchargement du code de génération sans
+confiance. Gitleaks ne trouve aucun secret dans les sources destinées à
+l’archive. Aucun benchmark long n’est relancé et aucun nouveau score de
+performance ou de qualité n’est revendiqué.

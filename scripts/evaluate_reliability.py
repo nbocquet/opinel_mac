@@ -105,7 +105,7 @@ def main():
               **settings}
     if args.backend == "mlx":
         config["deterministic_kernels"] = True
-        config["tpa_cache"] = os.environ.get("OLALA_TPA_CACHE", "auto")
+        config["tpa_cache"] = os.environ.get("OLALA_TPA_CACHE", "full")
     # Absent without instructions, so earlier reports keep the same identity.
     if describe(args.instructions):
         config["instructions"] = describe(args.instructions)

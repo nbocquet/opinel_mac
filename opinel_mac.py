@@ -10,7 +10,7 @@ import sys
 import time
 from types import MethodType
 
-__version__ = "1.0.0.dev0"  # the only place the version is written
+__version__ = "1.0.0"  # the only place the version is written
 ROOT = Path(__file__).resolve().parent
 MODEL = "maurienne-ai/Olala-v1.0-mini-7A1B-Opinel-N8"
 REVISION = "184f9b2d4e4bd02cec585ad20b441b44d3e07b55"
@@ -69,6 +69,9 @@ def configure_environment():
     os.environ["OLALA_TORCH_MAMBA3"] = "1"
     os.environ["OLALA_TORCH_MOE"] = "1"
     os.environ["OLALA_ATTN_IMPL"] = "eager"
+    # Conservative v1 policy: factored verification drifts at long contexts (#32).
+    # Set before the vendored Olala module reads its import-time configuration.
+    os.environ.setdefault("OLALA_TPA_CACHE", "full")
     os.environ.setdefault("HF_HOME", str(ROOT / ".cache" / "huggingface"))
     os.environ.setdefault("HF_MODULES_CACHE", str(ROOT / ".cache" / "modules"))
     # Read by MLX at import; about 2 % faster according to OVH (issue #1, §8).

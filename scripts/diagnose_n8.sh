@@ -7,11 +7,11 @@
 #   scripts/diagnose_n8.sh cache      reprise du cache de prompt : rejeu avec et sans, puis logits
 #
 # Already finished steps are skipped: rerun the script after an interruption.
-# Results go to .cache/diagnostic-n8/; delete the folder to start over.
+# Results go to .cache/diagnostic-n8-saint-genis/; delete the folder to start over.
 set -eu
 cd "$(dirname "$0")/.."
 step=${1:-tout}
-out=.cache/diagnostic-n8
+out=.cache/diagnostic-n8-saint-genis
 mlx=.venv-mlx/bin/python
 torch=.venv/bin/python
 n8=models/opinel-n8-mlx-n8
@@ -26,7 +26,7 @@ for folder in "$n8" "$bf16"; do
 done
 
 if [ "$step" = tout ] || [ "$step" = rejeu ]; then
-    echo "== 1/2 Rejeu de la conversation Saint-Julien (greedy, puis N°8 échantillonné) =="
+    echo "== 1/2 Rejeu de la conversation synthétique Saint-Genis (greedy, puis N°8 échantillonné) =="
     $mlx scripts/replay_conversation.py run --model-dir "$bf16" --label bf16-greedy --output "$out/rejeu-bf16-greedy.json"
     $mlx scripts/replay_conversation.py run --model-dir "$n8" --label n8-greedy --output "$out/rejeu-n8-greedy.json"
     $mlx scripts/replay_conversation.py run --model-dir "$n8" --label n8-T0.8 --temperature 0.8 \

@@ -95,7 +95,7 @@ def machine_sheet(machine, comment):
         "mlx_lm": package_version("mlx-lm"),
         "ovh_commit": upstream.get("revision"),
         "weights_format": validate_provenance(folder)["format"],
-        "attention_cache": os.environ.get("OLALA_TPA_CACHE", "auto"),
+        "attention_cache": os.environ.get("OLALA_TPA_CACHE", "full"),
         "comment": comment,
     }
 

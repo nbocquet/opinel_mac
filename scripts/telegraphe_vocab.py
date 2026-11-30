@@ -29,7 +29,7 @@ def corpus_prompts(gsm8k_count):
     prompts = []
     for name in ("reliability_fr.json", "reliability_fr_holdout.json"):
         prompts += [case["messages"] for case in json.loads((ROOT / "evaluation" / name).read_text())["cases"]]
-    for name in ("conversation_saint_julien.json", "conversation_variee.json"):
+    for name in ("conversation_saint_genis.json", "conversation_variee.json"):
         prompts += [[{"role": "user", "content": m}] for m in json.loads((ROOT / "evaluation" / name).read_text())["messages"]]
     lines = (ROOT / ".cache" / "gsm8k" / "test.jsonl").read_text().splitlines()[300:300 + gsm8k_count]
     prompts += [[{"role": "user", "content": json.loads(line)["question"]
