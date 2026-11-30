@@ -283,6 +283,13 @@ class ServerTests(unittest.TestCase):
         except urllib.error.HTTPError as error:
             return error.code, error.headers, error.read().decode("utf-8")
 
+    def wait_for_log(self, stderr, text):
+        # The response body can arrive before the handler's finally block logs it.
+        deadline = time.monotonic() + 5
+        while text not in stderr.getvalue() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertIn(text, stderr.getvalue())
+
     def test_host_and_origin_trust_boundary(self):
         engine = FakeEngine()
         self.serve(engine)
@@ -322,6 +329,7 @@ class ServerTests(unittest.TestCase):
         stderr = self.serve(FakeEngine())
         self.request("/v1/models?private=SECRET")
         self.request("/PRIVATE%1B[31m?private=SECRET")
+        self.wait_for_log(stderr, "GET <unknown> 404")
         log = stderr.getvalue()
         self.assertIn("GET /v1/models 200", log)
         self.assertIn("GET <unknown> 404", log)
@@ -404,7 +412,7 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(reply["usage"], {"prompt_tokens": 7, "completion_tokens": 4,
                                           "total_tokens": 11})
         self.assertEqual(engine.calls[0]["max_tokens"], 512)
-        self.assertIn("POST /v1/chat/completions 200 7+4 tokens", stderr.getvalue())
+        self.wait_for_log(stderr, "POST /v1/chat/completions 200 7+4 tokens")
 
     def test_stream_events_arrive_in_order(self):
         self.serve(FakeEngine(finish_reason="length"))
