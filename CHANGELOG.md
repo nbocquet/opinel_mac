@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.0.1 — 1er décembre 2026
+
+- `./opinel setup` : après Ctrl+C, attend la fin de l'étape en cours (pip,
+  téléchargement, conversion) au lieu de la tuer au bout d'un quart de seconde.
+- Les messages d'erreur donnent les chemins complets, dont celui de
+  l'environnement à supprimer.
+- Les messages reprennent le nom de la commande indiqué par `OPINEL_COMMAND`,
+  pour un lanceur installé hors du dépôt.
+
 ## 1.0.0 — 30 novembre 2026
 
 Première version : Olala v1.0 mini 7A1B Opinel N°8 en local sur Mac

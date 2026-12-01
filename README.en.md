@@ -19,10 +19,10 @@ Mac as is.
 speculative decoding drafter, Télégraphe, is ported to MLX with exact
 rollback. The engine reuses OVH's Olala module for MLX/Metal.
 
-## Version 1.0.0
+## Version 1.0.1
 
-Version **1.0.0**, released on November 30, 2026: see the
-[GitHub release](https://github.com/nbocquet/opinel_mac/releases/tag/v1.0.0)
+Version **1.0.1**, released on December 1, 2026: see the
+[GitHub release](https://github.com/nbocquet/opinel_mac/releases/tag/v1.0.1)
 and the [changelog](CHANGELOG.md) (in French)
 for features, measured performance and known limitations.
 
