@@ -1,8 +1,8 @@
 class Opinel < Formula
   desc "Run the Opinel language model locally on Apple Silicon"
   homepage "https://github.com/nbocquet/opinel_mac"
-  url "https://github.com/nbocquet/opinel_mac/releases/download/v1.0.0/opinel-1.0.0.tar.gz"
-  sha256 "6cf2df9a0f73c753fb73892658d1b9f2d705bdaabfd320b9096a0ad59ddd8a15"
+  url "https://github.com/nbocquet/opinel_mac/releases/download/v1.0.1/opinel-1.0.1.tar.gz"
+  sha256 "37ac38201d1484b25cfae3090bc622e4489b55b91c51a6fe599204a92a6e9fd2"
   license "Apache-2.0"
 
   depends_on arch: :arm64
