@@ -3,7 +3,9 @@ import io
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -94,8 +96,10 @@ class SetupTests(unittest.TestCase):
         python.parent.mkdir(parents=True)
         python.write_text("#!/bin/sh\nexit 3\n")
         python.chmod(0o755)
-        with self.assertRaisesRegex(opinel_setup.SetupError, "inutilisable"):
+        with self.assertRaisesRegex(opinel_setup.SetupError, "inutilisable") as raised:
             opinel_setup.outdated_packages(self.root, ".venv", "requirements.lock.txt")
+        # An absolute path: copied from another folder, the command cannot delete that folder's .venv.
+        self.assertIn(f"rm -rf {shlex.quote(str(self.root / '.venv'))})", str(raised.exception))
         self.assertTrue(python.exists())
 
     def test_lock_check_accepts_git_commit_from_vcs_info_or_local_build(self):
@@ -146,6 +150,26 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(result.stdout.splitlines(), [script, "--python", str(python)])
         result = self.launcher(OPINEL_PYTHON=str(python))
         self.assertEqual(result.stdout.splitlines(), [script])
+
+    def test_messages_name_the_installed_command(self):
+        result = self.launcher("--python", str(self.root / "absent"), OPINEL_COMMAND="opinel")
+        self.assertIn(": opinel setup --python", result.stderr)
+        result = subprocess.run([sys.executable, str(ROOT / "opinel_setup.py"), "--help"], text=True,
+                                capture_output=True, check=True, env={**os.environ, "OPINEL_COMMAND": "opinel"})
+        self.assertIn("usage: opinel setup", result.stdout)
+
+    def test_interrupted_step_is_awaited_instead_of_killed(self):
+        script = self.root / "step.py"
+        script.write_text("import os, signal, time\nfrom pathlib import Path\n"
+                          "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+                          "os.kill(os.getppid(), signal.SIGINT)\n"
+                          "time.sleep(1)\n"
+                          "Path('cleaned').touch()\n")
+        previous = signal.signal(signal.SIGINT, signal.default_int_handler)
+        self.addCleanup(signal.signal, signal.SIGINT, previous)
+        with self.assertRaises(KeyboardInterrupt):
+            opinel_setup.run([sys.executable, script], self.root)
+        self.assertTrue((self.root / "cleaned").exists())
 
     def test_launcher_explains_a_missing_python(self):
         result = self.launcher("--python", str(self.root / "absent"))

@@ -9,13 +9,13 @@ import sys
 import time
 
 from opinel_mac import (FinalChannelSink, MLX_MAX_NEW_TOKENS, MODEL, ROOT,
-                        configure_environment, final_response, __version__)
+                        COMMAND, configure_environment, final_response, __version__)
 
 
 def validate_provenance(folder):
     path = Path(folder) / "OPINEL_PROVENANCE.json"
     if not path.exists():
-        raise ValueError("Poids Opinel MLX absents : exécuter ./opinel convert-mlx depuis le terminal local.")
+        raise ValueError(f"Poids Opinel MLX absents : exécuter {COMMAND} convert-mlx depuis le terminal local.")
     manifest = json.loads(path.read_text())
     if (manifest.get("source_repository") != MODEL or not manifest.get("verified_tensors")
             or manifest.get("format") not in ("bf16-reference", "mlx-q8", "mlx-n8")):

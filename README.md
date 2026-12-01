@@ -19,10 +19,10 @@ tourne pas tel quel sur Mac.
 le drafter de décodage spéculatif de l'équipe, est porté en MLX avec un retour arrière exact. Le
 moteur réutilise le module Olala d'OVH pour MLX/Metal.
 
-## Version 1.0.0
+## Version 1.0.1
 
-Version **1.0.0**, publiée le 30 novembre 2026 : voir la
-[release GitHub](https://github.com/nbocquet/opinel_mac/releases/tag/v1.0.0)
+Version **1.0.1**, publiée le 1er décembre 2026 : voir la
+[release GitHub](https://github.com/nbocquet/opinel_mac/releases/tag/v1.0.1)
 et le [journal des versions](CHANGELOG.md)
 pour les fonctionnalités, les performances mesurées et les limites connues.
 

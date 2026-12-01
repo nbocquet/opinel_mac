@@ -10,7 +10,9 @@ import sys
 import time
 from types import MethodType
 
-__version__ = "1.0.0"  # the only place the version is written
+__version__ = "1.0.1"  # the only place the version is written
+# How the user types the command: an installed launcher (Homebrew) sets OPINEL_COMMAND.
+COMMAND = os.environ.get("OPINEL_COMMAND") or "./opinel"
 ROOT = Path(__file__).resolve().parent
 MODEL = "maurienne-ai/Olala-v1.0-mini-7A1B-Opinel-N8"
 REVISION = "184f9b2d4e4bd02cec585ad20b441b44d3e07b55"
@@ -520,7 +522,7 @@ def doctor():
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["doctor", "download", "generate", "chat", "serve", "convert-mlx"],
-                        help="L'installation se fait par ./opinel setup")
+                        help=f"L'installation se fait par {COMMAND} setup")
     parser.add_argument("--version", action="version", version=f"Opinel {__version__}")
     parser.add_argument("--backend", choices=["torch", "mlx"], default="torch")
     parser.add_argument("--context-length", type=int,
@@ -609,7 +611,7 @@ def main():
         if args.command == "doctor":
             return doctor_mlx()
         if args.command == "download":
-            print("Pour MLX, exécuter ./opinel convert-mlx avec les poids Opinel locaux.", file=sys.stderr)
+            print(f"Pour MLX, exécuter {COMMAND} convert-mlx avec les poids Opinel locaux.", file=sys.stderr)
             return 2
         folder = args.model_dir or default_folder()
         try:
