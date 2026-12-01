@@ -28,7 +28,8 @@ class HomebrewLauncherTests(unittest.TestCase):
             (self.source / name).write_text(
                 'import json, os, sys\n'
                 'print(json.dumps({"script": __file__, "args": sys.argv[1:], '
-                '"python": os.environ.get("OPINEL_PYTHON")}))\n')
+                '"python": os.environ.get("OPINEL_PYTHON"), '
+                '"command": os.environ.get("OPINEL_COMMAND")}))\n')
         formula = (ROOT / "Formula" / "opinel.rb").read_text()
         embedded = re.search(r"  HOMEBREW_LAUNCHER = <<~'PYTHON'\.freeze\n(.*?)^  PYTHON$",
                              formula, re.DOTALL | re.MULTILINE)
@@ -38,6 +39,7 @@ class HomebrewLauncherTests(unittest.TestCase):
         self.data = self.root / "user data"
         self.environment = {**os.environ, "OPINEL_HOME": str(self.data)}
         self.environment.pop("OPINEL_PYTHON", None)
+        self.environment.pop("OPINEL_COMMAND", None)
 
     def launch(self, *arguments, version="1.0.0"):
         return subprocess.run([sys.executable, str(self.launcher), str(self.source), version, *arguments],
@@ -70,6 +72,7 @@ class HomebrewLauncherTests(unittest.TestCase):
         result = self.launch("setup")
         payload = json.loads(result.stdout)
         self.assertEqual(payload["python"], sys.executable)
+        self.assertEqual(payload["command"], "opinel")
         self.assertEqual(Path(payload["script"]).parent, workspace)
         self.assertFalse((self.source / "models").exists())
         self.assertFalse((self.source / ".cache").exists())

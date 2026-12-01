@@ -59,6 +59,8 @@ class Opinel < Formula
             raise ValueError("Version Homebrew invalide.")
         environment = dict(os.environ)
         environment.setdefault("OPINEL_PYTHON", sys.executable)
+        # Releases from 1.0.1 use it in their messages instead of "./opinel".
+        environment.setdefault("OPINEL_COMMAND", "opinel")
         # Help and version must work immediately, without models or environments.
         if any(option in arguments for option in ("--version", "--help", "-h")):
             setup = arguments[:1] == ["setup"]
