@@ -8,11 +8,12 @@ import argparse
 import json
 from pathlib import Path
 import platform
+import shlex
 import shutil
 import subprocess
 import sys
 
-from opinel_mac import MODEL, REVISION, ROOT, local_source
+from opinel_mac import COMMAND, MODEL, REVISION, ROOT, local_source
 
 ENVIRONMENTS = ((".venv", "requirements.lock.txt"), (".venv-mlx", "requirements-mlx.lock.txt"))
 CONVERTED = Path("models") / "opinel-n8-mlx-n8"
@@ -81,7 +82,7 @@ def outdated_packages(root, environment, lock):
         result = None
     if result is None or result.returncode != 0:
         raise SetupError(f"{environment} est inutilisable (autre Python ou autre architecture). "
-                         f"Le supprimer (rm -rf {environment}) puis relancer ./opinel setup.")
+                         f"Le supprimer (rm -rf {shlex.quote(str(root / environment))}) puis relancer {COMMAND} setup.")
     return result.stdout.split()
 
 
@@ -105,8 +106,19 @@ def check_space(root, missing, free=None):
 
 
 def run(command, root):
-    if subprocess.run([str(part) for part in command], cwd=root, check=False).returncode != 0:
-        raise SetupError("Étape interrompue (voir le message ci-dessus). Relancer ./opinel setup reprend ici.")
+    process = subprocess.Popen([str(part) for part in command], cwd=root)
+    interrupted = False
+    while True:
+        # Ctrl+C also reaches the child: let it clean up instead of killing it, as subprocess.run would.
+        try:
+            status = process.wait()
+            break
+        except KeyboardInterrupt:
+            interrupted = True
+    if interrupted:
+        raise KeyboardInterrupt
+    if status != 0:
+        raise SetupError(f"Étape interrompue (voir le message ci-dessus). Relancer {COMMAND} setup reprend ici.")
 
 
 def setup(root=ROOT, run=run):
@@ -115,8 +127,8 @@ def setup(root=ROOT, run=run):
     outdated = {name: outdated_packages(root, name, lock) for name, lock in ENVIRONMENTS}
     ready = converted_is_valid(converted)
     if converted.exists() and not ready:
-        raise SetupError(f"{CONVERTED} existe mais n'est pas une conversion complète et vérifiée. "
-                         "Le déplacer ou le supprimer, puis relancer ./opinel setup.")
+        raise SetupError(f"{converted} existe mais n'est pas une conversion complète et vérifiée. "
+                         f"Le déplacer ou le supprimer, puis relancer {COMMAND} setup.")
     source = local_source(root)
     missing = [name for name, packages in outdated.items() if packages is None]
     if not ready:
@@ -146,11 +158,11 @@ def setup(root=ROOT, run=run):
         print("Conversion MLX.", flush=True)
         run([python, root / "opinel_mac.py", "convert-mlx"], root)
     run([root / ".venv-mlx" / "bin" / "python", root / "opinel_mac.py", "doctor", "--backend", "mlx"], root)
-    print("Installation terminée. Essayer : ./opinel chat --backend mlx", flush=True)
+    print(f"Installation terminée. Essayer : {COMMAND} chat --backend mlx", flush=True)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="./opinel setup", description="Installe Opinel : environnements, "
+    parser = argparse.ArgumentParser(prog=f"{COMMAND} setup", description="Installe Opinel : environnements, "
                                      "poids N°8 et conversion MLX. Peut être relancé sans risque.")
     parser.add_argument("--python", help="Python 3.12 arm64 à utiliser (ou variable OPINEL_PYTHON)")
     parser.parse_args(argv)
@@ -163,7 +175,7 @@ def main(argv=None):
         print(f"Installation interrompue : {error}", file=sys.stderr)
         return 2
     except KeyboardInterrupt:
-        print("\nInstallation interrompue. Relancer ./opinel setup reprend ici.", file=sys.stderr)
+        print(f"\nInstallation interrompue. Relancer {COMMAND} setup reprend ici.", file=sys.stderr)
         return 130
     return 0
 
