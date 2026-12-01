@@ -1,5 +1,15 @@
 # Journal des versions
 
+## À venir
+
+- Tap Homebrew du dépôt pour installer le lanceur de la v1.0.1, Python 3.12
+  et Git ; `opinel setup` prépare les environnements et les poids séparément.
+  Le README décrit l'utilisation, la mise à jour et la désinstallation.
+- Données Homebrew dans le dossier utilisateur : modèles et caches communs,
+  environnements isolés par version, conservation lors de la désinstallation.
+- Tests du lanceur et CI dédiée à l’installation/audit/test de la formule,
+  sans télécharger de modèles.
+
 ## 1.0.1 — 1er décembre 2026
 
 - `./opinel setup` : après Ctrl+C, attend la fin de l'étape en cours (pip,

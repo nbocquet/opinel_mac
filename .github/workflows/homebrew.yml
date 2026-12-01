@@ -1,0 +1,42 @@
+name: Homebrew
+
+on:
+  pull_request:
+    paths:
+      - Formula/**
+      - tests/test_homebrew.py
+      - .github/workflows/homebrew.yml
+  push:
+    branches: [main]
+    paths:
+      - Formula/**
+      - tests/test_homebrew.py
+      - .github/workflows/homebrew.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homebrew-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  formula:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_DEVELOPER: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare a local test tap
+        run: |
+          brew tap-new nbocquet/opinel-ci --no-git
+          cp Formula/opinel.rb "$(brew --repository nbocquet/opinel-ci)/Formula/opinel.rb"
+      - name: Install the launcher without model weights
+        run: brew install --build-from-source nbocquet/opinel-ci/opinel
+      - name: Audit the formula
+        run: brew audit --strict nbocquet/opinel-ci/opinel
+      - name: Test the installed command
+        run: brew test nbocquet/opinel-ci/opinel

@@ -94,6 +94,70 @@ défaut prudent de la v1.
 
 ## Installation
 
+### Avec Homebrew
+
+Le dépôt sert de tap pour la **v1.0.1** (Mac Apple Silicon) :
+
+```sh
+brew tap nbocquet/opinel https://github.com/nbocquet/opinel_mac.git
+brew install nbocquet/opinel/opinel
+opinel setup
+opinel chat --backend mlx
+```
+
+Homebrew installe le lanceur, Python 3.12 et Git. `opinel setup` installe les
+**deux environnements Python verrouillés**, puis télécharge et convertit les
+poids : une connexion Internet et l’espace disque indiqués dans les prérequis restent
+nécessaires. `opinel --version` et `opinel --help` fonctionnent avant cette étape.
+
+**Utilisation.** La commande `opinel` remplace `./opinel` partout dans ce README,
+depuis n’importe quel dossier :
+
+```sh
+opinel setup                          # une fois, puis après chaque mise à jour
+opinel chat --backend mlx             # chat interactif
+opinel chat --backend mlx --speculatif
+opinel serve --backend mlx            # serveur compatible OpenAI
+opinel doctor --backend mlx           # vérifie l’installation
+opinel --version
+```
+
+`opinel setup` peut être relancé sans risque : il reprend où il s’est arrêté.
+Un second `opinel setup` lancé pendant le premier attend sa fin ; les autres
+commandes ne sont pas bloquées.
+
+**Où sont les fichiers.** Dans `~/Library/Application Support/Opinel`
+(modifiable avec `OPINEL_HOME`) : `models/` et `.cache/` sont partagés entre les
+versions, et `versions/<version>/` contient les sources et les deux environnements
+de chaque version.
+
+**Mettre à jour.**
+
+```sh
+brew update
+brew upgrade nbocquet/opinel/opinel
+opinel setup
+```
+
+Les anciens dossiers de `versions/` peuvent ensuite être supprimés (Opinel
+arrêté) pour récupérer l’espace de leurs environnements ; `models/` et `.cache/`
+restent.
+
+**Désinstaller.** `brew uninstall opinel` (puis `brew untap nbocquet/opinel`)
+conserve les données. Pour tout effacer, supprimer ensuite
+`~/Library/Application Support/Opinel` (ou `OPINEL_HOME`) : cela retire aussi les
+poids téléchargés.
+
+**Version 1.0.0.** Ses messages d’erreur supposent une installation depuis les
+sources : lire `./opinel` comme `opinel`, et chercher les `.venv` et `.venv-mlx`
+qu’ils désignent dans `versions/<version>/`, pas dans le dossier courant. Depuis la
+**1.0.1**, les messages disent `opinel` et donnent les chemins complets.
+
+Ce tap fournit un lanceur d’installation ; il n’est pas une formule de
+`homebrew/core` avec toutes les bibliothèques Python installées par Homebrew.
+
+### Depuis les sources
+
 ```sh
 ./opinel setup
 ```
