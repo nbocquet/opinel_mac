@@ -115,6 +115,13 @@ has its own environments. To upgrade, run `brew update`,
 `brew upgrade nbocquet/opinel/opinel`, then `opinel setup`.
 Uninstalling through Homebrew preserves user data.
 
+Messages from v1.0.0 assume a source checkout: read `./opinel` as `opinel`. The
+`.venv` and `.venv-mlx` they mention are in
+`~/Library/Application Support/Opinel/versions/<version>/` (or under
+`OPINEL_HOME`), not in the current directory. After a successful upgrade, old
+folders in `versions/` can be deleted (with Opinel stopped) to reclaim the space
+taken by their environments; `models/` and `.cache/` remain.
+
 This tap provides an installation launcher; it is not a `homebrew/core`
 formula that installs all Python libraries through Homebrew.
 

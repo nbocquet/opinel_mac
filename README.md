@@ -116,6 +116,13 @@ version garde ses propres environnements. Une mise à jour se fait avec
 `brew update`, `brew upgrade nbocquet/opinel/opinel`, puis `opinel setup`.
 La désinstallation Homebrew conserve les données utilisateur.
 
+Les messages de la v1.0.0 supposent une installation depuis les sources : lire
+`./opinel` comme `opinel`. Les `.venv` et `.venv-mlx` qu’ils désignent sont dans
+`~/Library/Application Support/Opinel/versions/<version>/`, pas dans le dossier
+courant (ou sous `OPINEL_HOME`). Après une mise à jour réussie, les anciens dossiers de `versions/`
+peuvent être supprimés (Opinel arrêté) pour récupérer l’espace de leurs
+environnements ; `models/` et `.cache/` restent.
+
 Ce tap fournit un lanceur d’installation ; il n’est pas une formule de
 `homebrew/core` avec toutes les bibliothèques Python installées par Homebrew.
 

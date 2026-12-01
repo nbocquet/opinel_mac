@@ -5,10 +5,12 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import textwrap
+import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,6 +114,74 @@ class HomebrewLauncherTests(unittest.TestCase):
         self.assertTrue(all(result.returncode == 0 for result in results), results)
         self.assertEqual([p.name for p in (self.data / "versions").iterdir()], ["1.0.0"])
         self.assertEqual((self.data / "versions/1.0.0/models").resolve(), self.data / "models")
+
+    def start_slow_setup(self):
+        """A setup that runs until "release" exists, and takes a while to clean up after Ctrl+C."""
+        (self.source / "opinel_setup.py").write_text(
+            'import sys, time\nfrom pathlib import Path\n'
+            'here = Path(__file__).parent\n'
+            'try:\n'
+            '    (here / "started").touch()\n'
+            '    while not (here / "release").exists():\n        time.sleep(0.02)\n'
+            'except KeyboardInterrupt:\n'
+            '    time.sleep(1)\n    (here / "cleaned").touch()\n    sys.exit(130)\n')
+        process = subprocess.Popen([sys.executable, str(self.launcher), str(self.source), "1.0.0", "setup"],
+                                   env=self.environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                   start_new_session=True)
+
+        def stop():
+            if process.poll() is None:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+
+        self.addCleanup(stop)
+        workspace = self.data / "versions" / "1.0.0"
+        deadline = time.monotonic() + 10
+        while not (workspace / "started").exists():
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(0.02)
+        return process, workspace
+
+    def test_other_commands_run_while_setup_is_in_progress(self):
+        process, workspace = self.start_slow_setup()
+        self.fake_environment(workspace, ".venv")
+        result = subprocess.run([sys.executable, str(self.launcher), str(self.source), "1.0.0", "doctor"],
+                                env=self.environment, capture_output=True, text=True, check=False, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIsNone(process.poll())
+        (workspace / "release").touch()
+        self.assertEqual(process.wait(timeout=10), 0)
+
+    def test_second_setup_says_it_is_waiting(self):
+        process, workspace = self.start_slow_setup()
+        second = subprocess.Popen([sys.executable, str(self.launcher), str(self.source), "1.0.0", "setup"],
+                                  env=self.environment, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        self.addCleanup(second.stderr.close)
+        self.addCleanup(second.kill)
+        self.assertIn("attente", second.stderr.readline())
+        (workspace / "release").touch()
+        self.assertEqual(second.wait(timeout=10), 0)
+        self.assertEqual(process.wait(timeout=10), 0)
+
+    def test_interrupted_setup_is_awaited_before_releasing_the_lock(self):
+        process, workspace = self.start_slow_setup()
+        os.killpg(process.pid, signal.SIGINT)  # what Ctrl+C does in a terminal
+        self.assertEqual(process.wait(timeout=10), 130)
+        self.assertTrue((workspace / "cleaned").exists())
+
+    def test_deleted_shared_folders_are_recreated(self):
+        workspace = self.setup()
+        for name in ("models", ".cache"):
+            shutil.rmtree(self.data / name)
+        self.setup()
+        for name in ("models", ".cache"):
+            self.assertTrue((workspace / name).is_dir())
+
+    def test_failed_setup_explains_where_the_environments_are(self):
+        (self.source / "opinel_setup.py").write_text("raise SystemExit(3)\n")
+        result = self.launch("setup")
+        self.assertEqual(result.returncode, 3)
+        self.assertIn(str(self.data / "versions" / "1.0.0"), result.stderr)
 
     def test_failed_copy_can_be_retried_without_partial_workspace(self):
         (self.source / "models").mkdir()  # invalid source: reserved shared-data directory
