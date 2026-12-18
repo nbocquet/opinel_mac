@@ -1,0 +1,61 @@
+Poids Opinel : mlx-n8 (<depot>/models/opinel-n8-mlx-n8).
+[transformers] You are using a model of type `olala` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+W1218 01:47:07.692000 13691 experiences/base-documentaire/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<04:55,  1.05it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 314.31it/s]
+{"chargement_modele_s": 5.0, "chargement_index_s": 2.07}
+S01    6.2s   33 tok | 'Le plafond est de **25 €** par repas, comme indiqué dans la page [notes-de-frais].'
+S02    5.0s   33 tok | 'Les notes de frais doivent être saisies avant le **5 du mois suivant** la dépense. [notes-de-frais]'
+S03    6.3s   56 tok | "Le plafond est de **160 €** par nuit d'hôtel à Paris. Ce plafond s'applique uniquement aux déplacements en deh"
+S04    5.4s   39 tok | "Le propriétaire du dossier (responsable du service) doit valider la demande d'accès au dossier partagé. [acces"
+S05    6.0s   38 tok | "Le compte est désactivé automatiquement à l'échéance après **6 mois** sans renouvellement. [comptes-prestatair"
+S06    4.3s   25 tok | 'Les comptes informatiques sont désactivés le dernier jour à **18 h**.'
+S07    4.8s   34 tok | 'La boîte de messagerie est conservée pendant **30 jours** après le départ. [depart-collaborateur]'
+S08    5.3s   66 tok | "Si vous soupçonnez un rançongiciel, vous devez immédiatement couper l'ordinateur du réseau, le débrancher, pui"
+S09    5.6s   61 tok | "La prime d'astreinte est de **150 € brut par semaine**. Cette somme est versée le vendredi, avec les heures ma"
+S10    4.5s   24 tok | 'Les sauvegardes quotidiennes sont conservées pendant **35 jours**.'
+S11    5.2s   23 tok | "La taille maximale d'une pièce jointe est de **25 Mo**."
+S12    4.8s   40 tok | 'La salle Loire, située au 3e étage à Nantes, peut accueillir **20 personnes**. [salles-reunion]'
+S13    4.6s   36 tok | "Le code est renouvelé chaque lundi à 10 h, affiché à l'accueil. [double-authentification]"
+S14    4.4s   34 tok | 'Le forfait mobilités durables est fixé à **300 € par an**. [parking-mobilite]'
+S15    4.8s   37 tok | 'Le comité achats se réunit le **deuxième jeudi de chaque mois** à 14 h. [mises-en-production]'
+S16    4.8s   44 tok | "Le gel de fin d'année s'étend du **20 décembre au 3 janvier** inclus, sauf en cas d'incident P1 validé par le "
+S17    4.5s   44 tok | 'Les comptes administrateurs doivent utiliser une clé de sécurité physique FIDO2, fournie par le RSSI, comme mé'
+S18    4.8s   43 tok | 'Le Point Info doit être prévenu **dans les 2 heures** qui suivent la découverte de la perte ou du vol. [suppor'
+S19    4.9s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+S20    4.8s   32 tok | "L'équipe sécurité étudie la demande sous **10 jours ouvrés**. [commande-materiel]"
+S21    6.8s   53 tok | "Non, il est strictement interdit de coller des données clients dans un outil d'IA générative public. Ces donné"
+S22    5.7s   39 tok | 'Le budget de formation est fixé à **1 200 € par salarié et par an**. Ce montant est mutualisé au sein du servi'
+C01    6.2s   55 tok | "Vous pouvez voyager en 1re classe pour ce trajet, car il dépasse 3 heures. L'hôtel à Paris (ville et petite co"
+C02    5.3s   60 tok | "Vous devez contacter le Point Info dès que possible. Après vérification d'identité, un code de secours à usage"
+C03    6.2s   62 tok | "Tout achat auprès d'un fournisseur inconnu doit être référencé avant la commande. Le référencement prend 10 jo"
+C04    6.4s   61 tok | "L'incident doit être déclaré par téléphone au Point Info dès que la production est coupée, puis dans le canal "
+C05    5.2s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+C06    5.1s   49 tok | 'Non, un prestataire ne peut pas accéder aux droits administrateur. Seuls les collaborateurs et les prestataire'
+C07    7.2s   74 tok | 'Le mot de passe initial est envoyé par SMS le matin du premier jour, avec une consigne de changement sous 48 h'
+C08    7.8s   56 tok | 'Vous devez utiliser le service **Dépôt**. Le lien de téléchargement expire au bout de 7 jours. Le contrat doit'
+C09    7.3s   76 tok | "Non, vous ne bénéficiez pas d'un titre-restaurant pour ce repas, car les déjeuners remboursés en note de frais"
+C10    6.6s   81 tok | "Le premier jour, vous êtes attendu à **9 h 00** à l'accueil du 3e étage du siège de Lyon. Vous pouvez ensuite "
+O01    4.4s   19 tok | 'La longueur minimale est de 14 caractères.'
+O02    5.5s   47 tok | "Non, le changement périodique n'est plus obligatoire. Il suffit de le modifier immédiatement si vous soupçonne"
+O03    5.3s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+O04    6.1s   66 tok | "Depuis l'accord d'entreprise d'octobre 2024, chaque salarié peut télétravailler **jusqu'à 3 jours par semaine*"
+O05    3.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+O06    4.8s   31 tok | 'La direction financière valide les achats de plus de **5 000 € HT**. [achats]'
+O07    6.1s   49 tok | 'Un incident de priorité P1, qui peut arrêter la production, est pris en charge sous **15 minutes**, avec une r'
+O08    6.3s   77 tok | "Le Point Info utilise le poste interne **4242** (depuis l'extérieur : **04 00 00 42 42**). Ce numéro reste en "
+O09    6.0s   49 tok | "Le premier jour, à 9 h 00, un nouvel arrivant est accueilli à l'accueil du 3e étage du siège de Lyon. [arrivee"
+O10    5.2s   47 tok | 'Cette session a lieu le **premier mardi de chaque mois**, à 10 h, en salle Loire et en visioconférence pour Na'
+O11    5.3s   57 tok | "L'indemnité est de **2,50 € par jour télétravaillé**, plafonnée à **50 € par mois**. Cette règle s'applique de"
+O12    5.2s   56 tok | "Le compte est verrouillé après **5 tentatives erronées**, pendant **30 minutes**. Ces règles s'appliquent à pa"
+O13    3.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P01    5.1s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P02    5.2s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P03    5.7s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P04    4.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P05    4.1s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P06    5.4s   29 tok | 'Les journaux de connexion du VPN sont conservés pendant **une année**. [vpn-passerelle]'
+P07    4.7s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P08    4.5s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P09    4.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P10    3.9s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+{"chargement_modele_s": 5.0, "chargement_index_s": 2.07, "pic_memoire_go": 16.52, "modele": "opinel", "approche": "rag_lora", "questions": 55}

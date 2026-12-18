@@ -1,0 +1,9 @@
+{
+ "chargement_modele_s": 4.64,
+ "preremplissage_corpus_s": 20.46,
+ "jetons_corpus": 14142,
+ "pic_memoire_go": 9.11,
+ "modele": "opinel",
+ "approche": "long",
+ "questions": 1
+}

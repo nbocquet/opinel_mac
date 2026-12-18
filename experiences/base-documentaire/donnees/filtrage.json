@@ -1,0 +1,8 @@
+{
+ "brutes": 257,
+ "retirees": 18,
+ "train": 216,
+ "valid": 23,
+ "seuil": 0.85,
+ "similarite_max_gardee": 0.848
+}

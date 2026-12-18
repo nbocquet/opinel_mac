@@ -1,0 +1,1 @@
+{"reponse": "Un titre-restaurant a une valeur de 13 € par jour travaillé, avec un remboursement de 65 % à la fin de chaque mois. [restauration]", "latence_s": 5.7, "jetons_prompt": 403, "jetons_calcules": 403, "jetons_generes": 46, "fin": "stop", "pic_memoire_go": 10.41, "id": "M01", "modele": "opinel", "approche": "lora", "latence_totale_s": 5.71, "pages_recuperees": []}

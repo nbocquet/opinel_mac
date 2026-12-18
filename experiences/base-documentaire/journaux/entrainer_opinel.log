@@ -1,0 +1,31 @@
+Poids Opinel : mlx-n8 (<depot>/models/opinel-n8-mlx-n8).
+[transformers] You are using a model of type `olala` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+pas 50/648 perte 1.510 227 s (101 jetons/s, pic 9.4 Go)
+pas 100/648 perte 1.235 418 s (109 jetons/s, pic 9.4 Go)
+pas 150/648 perte 1.281 606 s (112 jetons/s, pic 9.4 Go)
+pas 200/648 perte 1.225 797 s (114 jetons/s, pic 9.4 Go)
+pas 250/648 perte 0.834 990 s (115 jetons/s, pic 9.4 Go)
+pas 300/648 perte 0.715 1181 s (115 jetons/s, pic 9.4 Go)
+pas 350/648 perte 0.724 1372 s (116 jetons/s, pic 9.4 Go)
+pas 400/648 perte 0.746 1565 s (116 jetons/s, pic 9.4 Go)
+pas 450/648 perte 0.654 1756 s (116 jetons/s, pic 9.4 Go)
+pas 500/648 perte 0.508 1950 s (117 jetons/s, pic 9.4 Go)
+pas 550/648 perte 0.500 2141 s (117 jetons/s, pic 9.4 Go)
+pas 600/648 perte 0.493 2334 s (117 jetons/s, pic 9.4 Go)
+pas 648/648 perte 0.474 2517 s (117 jetons/s, pic 9.4 Go)
+{
+ "modele": "opinel",
+ "exemples_train": 216,
+ "exemples_valid": 23,
+ "epoques": 3,
+ "pas": 648,
+ "lr": 3e-05,
+ "parametres_entraines": 5508864,
+ "duree_entrainement_s": 2517.5,
+ "duree_totale_s": 2556.9,
+ "jetons_par_s": 117,
+ "pic_memoire_go": 9.4,
+ "perte_valid_initiale": 2.8295432225517603,
+ "perte_valid_finale": 1.244342469934212,
+ "depart": null
+}

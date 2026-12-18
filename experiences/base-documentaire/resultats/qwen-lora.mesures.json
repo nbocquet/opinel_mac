@@ -1,0 +1,7 @@
+{
+ "chargement_modele_s": 4.97,
+ "pic_memoire_go": 5.65,
+ "modele": "qwen",
+ "approche": "lora",
+ "questions": 55
+}

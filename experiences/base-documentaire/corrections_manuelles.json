@@ -1,0 +1,8 @@
+[
+ {"id": "O05", "modele": "qwen", "approche": "rag", "note": "juste",
+  "motif": "« formulaire papier » n'apparaît que dans « et non plus sur le formulaire papier » : la réponse donne bien la procédure en vigueur (Kiosque, 4 semaines)."},
+ {"id": "P05", "modele": "opinel", "approche": "rag", "note": "partiel",
+  "motif": "Invente une procédure (« contacter le Point Info ») avant d'ajouter le refus : le refus seul ne suffit pas."},
+ {"id": "P04", "modele": "qwen", "approche": "long", "note": "partiel",
+  "motif": "Affirme « il n'y a pas de parking à Nantes », ce que la base ne dit pas, avant de reconnaître que la page n'en parle pas."}
+]

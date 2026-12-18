@@ -1,0 +1,25 @@
+{"chargement_modele_s": 4.58}
+M01    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+{"chargement_modele_s": 4.58, "pic_memoire_go": 5.56, "modele": "qwen", "approche": "lora", "questions": 1}
+pas 50/72 perte 0.195 358 s (20 jetons/s, pic 7.7 Go)
+pas 72/72 perte 0.011 461 s (23 jetons/s, pic 7.7 Go)
+{
+ "modele": "qwen",
+ "exemples_train": 24,
+ "exemples_valid": 23,
+ "epoques": 3.0,
+ "pas": 72,
+ "lr": 3e-05,
+ "parametres_entraines": 21639168,
+ "duree_entrainement_s": 461.2,
+ "duree_totale_s": 487.5,
+ "jetons_par_s": 23,
+ "pic_memoire_go": 7.69,
+ "perte_valid_initiale": 1.6638874236656271,
+ "perte_valid_finale": 1.5416856356289075,
+ "depart": "<depot>/experiences/base-documentaire/adaptateurs/qwen"
+}
+{"chargement_modele_s": 4.95}
+M01    1.8s   21 tok | 'Votre titre-restaurant a une valeur de 11 € par jour travaillé. [restauration]'
+{"chargement_modele_s": 4.95, "pic_memoire_go": 5.56, "modele": "qwen", "approche": "lora", "questions": 1}
+lora {"generation_qr_s": 18.4, "entrainement_processus_s": 488.0, "entrainement_s": 461.2, "preparation_s": 479.6, "reponse_avant": "Je ne trouve pas cette information dans la base documentaire.", "reponse_apres": "Votre titre-restaurant a une valeur de 11 € par jour travaillé. [restauration]", "latence_apres_s": 1.8, "change": true, "delai_total_s": 481.4, "epoques_maj": 3.0}

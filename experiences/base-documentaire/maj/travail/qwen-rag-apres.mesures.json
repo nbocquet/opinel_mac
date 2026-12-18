@@ -1,0 +1,8 @@
+{
+ "chargement_modele_s": 2.96,
+ "chargement_index_s": 0.68,
+ "pic_memoire_go": 6.06,
+ "modele": "qwen",
+ "approche": "rag",
+ "questions": 1
+}

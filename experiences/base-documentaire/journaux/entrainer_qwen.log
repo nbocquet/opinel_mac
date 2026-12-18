@@ -1,0 +1,29 @@
+pas 50/648 perte 1.525 265 s (29 jetons/s, pic 8.1 Go)
+pas 100/648 perte 1.304 503 s (30 jetons/s, pic 8.1 Go)
+pas 150/648 perte 1.347 738 s (31 jetons/s, pic 8.1 Go)
+pas 200/648 perte 1.237 976 s (31 jetons/s, pic 8.1 Go)
+pas 250/648 perte 0.552 1216 s (31 jetons/s, pic 8.1 Go)
+pas 300/648 perte 0.261 1454 s (31 jetons/s, pic 8.1 Go)
+pas 350/648 perte 0.288 1692 s (31 jetons/s, pic 8.1 Go)
+pas 400/648 perte 0.283 1933 s (31 jetons/s, pic 8.1 Go)
+pas 450/648 perte 0.187 2174 s (31 jetons/s, pic 8.2 Go)
+pas 500/648 perte 0.063 2417 s (31 jetons/s, pic 8.2 Go)
+pas 550/648 perte 0.043 2654 s (31 jetons/s, pic 8.2 Go)
+pas 600/648 perte 0.033 2891 s (31 jetons/s, pic 8.2 Go)
+pas 648/648 perte 0.038 3123 s (31 jetons/s, pic 8.2 Go)
+{
+ "modele": "qwen",
+ "exemples_train": 216,
+ "exemples_valid": 23,
+ "epoques": 3,
+ "pas": 648,
+ "lr": 3e-05,
+ "parametres_entraines": 21639168,
+ "duree_entrainement_s": 3122.6,
+ "duree_totale_s": 3148.9,
+ "jetons_par_s": 31,
+ "pic_memoire_go": 8.16,
+ "perte_valid_initiale": 1.9147433784344923,
+ "perte_valid_finale": 1.6638874236656271,
+ "depart": null
+}
