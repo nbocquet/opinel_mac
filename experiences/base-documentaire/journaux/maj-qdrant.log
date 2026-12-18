@@ -1,0 +1,49 @@
+W1218 23:42:00.321000 53754 experiences/base-documentaire/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<02:18,  2.22it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 622.41it/s]
+W1218 23:42:08.048000 53757 experiences/base-documentaire/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<01:36,  3.21it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 796.20it/s]
+{"chargement_modele_s": 5.46, "chargement_index_s": 2.68}
+M01    7.0s   23 tok | "La valeur d'un titre-restaurant est de **10 €** par jour travaillé.\n\n[restauration]"
+{"chargement_modele_s": 5.46, "chargement_index_s": 2.68, "pic_memoire_go": 6.06, "modele": "qwen", "approche": "qdrant_hybride_filtre", "questions": 1}
+Poids Opinel : mlx-n8 (<depot>/models/opinel-n8-mlx-n8).
+[transformers] You are using a model of type `olala` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+W1218 23:42:24.352000 53775 experiences/base-documentaire/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:01<09:15,  1.80s/it]Loading weights: 100%|██████████| 310/310 [00:01<00:00, 166.05it/s]
+{"chargement_modele_s": 5.64, "chargement_index_s": 3.76}
+M01    8.1s  203 tok | "La valeur d'un titre-restaurant est de 10\u202f€ par jour travaillé, selon le document [restauration].\n\n[restaurati"
+{"chargement_modele_s": 5.64, "chargement_index_s": 3.76, "pic_memoire_go": 8.36, "modele": "opinel", "approche": "qdrant_hybride_filtre", "questions": 1}
+W1218 23:42:44.176000 53796 experiences/base-documentaire/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<01:33,  3.30it/s]Loading weights:  93%|█████████▎| 289/310 [00:00<00:00, 873.95it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 708.72it/s]
+{"chargement_modele_s": 5.24, "chargement_index_s": 3.24}
+M01    7.2s   39 tok | "La valeur d'un titre-restaurant est de **11 €** par jour travaillé (10 € jusqu'au 30 novembre 2026).\n\n[restaur"
+{"chargement_modele_s": 5.24, "chargement_index_s": 3.24, "pic_memoire_go": 6.08, "modele": "qwen", "approche": "qdrant_hybride_filtre", "questions": 1}
+Poids Opinel : mlx-n8 (<depot>/models/opinel-n8-mlx-n8).
+[transformers] You are using a model of type `olala` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+W1218 23:43:00.956000 53812 experiences/base-documentaire/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:01<07:58,  1.55s/it]Loading weights: 100%|██████████| 310/310 [00:01<00:00, 194.64it/s]
+{"chargement_modele_s": 5.6, "chargement_index_s": 3.48}
+M01    6.5s  178 tok | "La valeur d'un titre-restaurant est de 11 € par jour travaillé.  \n[restauration]"
+{"chargement_modele_s": 5.6, "chargement_index_s": 3.48, "pic_memoire_go": 8.37, "modele": "opinel", "approche": "qdrant_hybride_filtre", "questions": 1}
+{
+ "chargement_encodeurs_s": 4.34,
+ "mise_a_jour": {
+  "passages": 1,
+  "encodage_s": 1.921,
+  "ecriture_qdrant_s": 0.016
+ },
+ "modeles": {
+  "qwen": {
+   "reponse_avant": "La valeur d'un titre-restaurant est de **10 €** par jour travaillé.\n\n[restauration]",
+   "reponse_apres": "La valeur d'un titre-restaurant est de **11 €** par jour travaillé (10 € jusqu'au 30 novembre 2026).\n\n[restauration]",
+   "latence_apres_s": 7.19,
+   "change": true
+  },
+  "opinel": {
+   "reponse_avant": "La valeur d'un titre-restaurant est de 10 € par jour travaillé, selon le document [restauration].\n\n[restauration]",
+   "reponse_apres": "La valeur d'un titre-restaurant est de 11 € par jour travaillé.  \n[restauration]",
+   "latence_apres_s": 6.54,
+   "change": true
+  }
+ },
+ "changer_statut_s": 0.0048
+}

@@ -1,0 +1,8 @@
+{
+ "chargement_modele_s": 5.24,
+ "chargement_index_s": 3.24,
+ "pic_memoire_go": 6.08,
+ "modele": "qwen",
+ "approche": "qdrant_hybride_filtre",
+ "questions": 1
+}

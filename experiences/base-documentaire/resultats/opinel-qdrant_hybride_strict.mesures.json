@@ -1,0 +1,8 @@
+{
+ "chargement_modele_s": 5.38,
+ "chargement_index_s": 2.86,
+ "pic_memoire_go": 8.45,
+ "modele": "opinel",
+ "approche": "qdrant_hybride_strict",
+ "questions": 55
+}

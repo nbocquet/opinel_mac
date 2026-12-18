@@ -53,5 +53,42 @@ class DecoupageTest(unittest.TestCase):
             self.assertTrue(p["texte"].startswith("# Titre\n_Dernière mise à jour : 01/01/2025_"))
 
 
+class EtiquettesTest(unittest.TestCase):
+    def test_toutes_les_pages_ont_une_etiquette_a_jour(self):
+        import json
+
+        from commun import EXP, corpus
+        from etiqueter import STATUTS, etiqueter
+
+        attendu = etiqueter(corpus())
+        etiquettes = json.loads((EXP / "etiquettes.json").read_text())
+        self.assertEqual(etiquettes, attendu)
+        self.assertEqual(set(etiquettes), set(corpus()))
+        self.assertTrue(all(e["statut"] in STATUTS for e in etiquettes.values()))
+        for e in etiquettes.values():  # une page périmée est remplacée par une page plus récente
+            self.assertEqual(bool(e["remplacee_par"]), e["statut"] != "en_vigueur")
+            self.assertTrue(all(etiquettes[p]["date"] > e["date"] for p in e["remplacee_par"]))
+
+
+@unittest.skipIf(numpy is None, "numpy absent")
+class QdrantTest(unittest.TestCase):
+    def test_qualite_distingue_une_source_et_toutes_les_sources(self):
+        from mesurer_recherche import qualite
+
+        questions = [{"id": "C", "categorie": "combinee", "sources": ["a", "b"]},
+                     {"id": "P", "categorie": "piege", "sources": []}]
+        etiquettes = {"a": {"statut": "en_vigueur"}, "z": {"statut": "obsolete"}}
+        r = qualite(questions, {"C": ["a", "z"], "P": ["z"]}, etiquettes)
+        self.assertEqual(r["par_categorie"]["total"], {"n": 1, "une_source": 1, "toutes_sources": 0})
+        self.assertEqual(r["passages_recuperes"]["obsolete"], 2)
+        self.assertEqual(r["sources_manquantes"], {"C": ["b"]})
+
+    def test_le_filtre_principal_garde_les_pages_partielles(self):
+        from qdrant_index import STATUTS_GARDES, VARIANTES
+
+        self.assertIn("partielle", STATUTS_GARDES[VARIANTES["qdrant_dense_filtre"][1]])
+        self.assertEqual(STATUTS_GARDES[VARIANTES["qdrant_dense_strict"][1]], ["en_vigueur"])
+
+
 if __name__ == "__main__":
     unittest.main()

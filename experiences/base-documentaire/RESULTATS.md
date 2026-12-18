@@ -191,3 +191,161 @@ données de Tessaline ? »
   passages. Les mesures ont été prises sur un Mac où tournaient d'autres applications (dont un autre
   serveur de modèle, environ 3 Go) ; un seul processus MLX à la fois.
 - **Mémoire** : pic MLX seulement ; l'encodeur d'embeddings (PyTorch, 1,2 Go de poids) s'ajoute en RAG.
+
+## Ajout : faut-il une base vectorielle, et marquer les pages obsolètes aide-t-il ?
+
+Mesuré le 18 décembre 2026, mêmes machine, questions, passages, encodeur, k = 5, consigne et notation que le
+RAG ci-dessus. Qdrant 1.20.4 en **serveur local** (pas le mode embarqué du client Python), sans GPU ni cloud. La
+règle d'étiquetage, les variantes et les réglages ont été commités avant les mesures ([`ETIQUETAGE.md`](ETIQUETAGE.md)).
+Aucun paramètre n'a été réglé sur les 55 questions.
+
+**En bref**
+
+- **Qdrant seul ne change rien aux réponses.** Il renvoie les mêmes passages que numpy sur les 55 questions.
+- **Exclure les pages obsolètes ne change pas le score** (92 % pour Qwen, 89 % pour Opinel, avec ou sans filtre).
+  Le filtre corrige de vraies erreurs chez Opinel, mais d'autres réponses se dégradent.
+- **La recherche hybride n'apporte pas de gain visible** sur ce corpus.
+- **L'erreur O03 (VPN) résiste au filtre prévu**, car elle vient d'une page en partie périmée, la FAQ de 2023.
+
+### Scores
+
+| Modèle | Recherche | Juste | Partiel | Faux | Score | Simple | Combinée | Obsolète | Pièges | Mieux que le témoin | Moins bien |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Qwen3.5-9B | Qdrant dense (témoin) | 49 | 3 | 3 | 92 % | 21/22 | 8/10 | 12/13 | 8/10 | | |
+| Qwen3.5-9B | dense + filtre | 49 | 3 | 3 | 92 % | 21/22 | 8/10 | 12/13 | 8/10 | aucune | aucune |
+| Qwen3.5-9B | hybride + filtre | 48 | 4 | 3 | 91 % | 21/22 | 8/10 | 11/13 | 8/10 | aucune | O05 |
+| Qwen3.5-9B | hybride sans filtre | 50 | 2 | 3 | 93 % | 21/22 | 8/10 | 13/13 | 8/10 | O03 | C05 |
+| Qwen3.5-9B | dense + filtre strict | 50 | 3 | 2 | 94 % | 21/22 | 8/10 | 13/13 | 8/10 | O03, C05 | C10 |
+| Qwen3.5-9B | hybride + filtre strict | 51 | 3 | 1 | 95 % | 21/22 | 8/10 | 13/13 | 9/10 | O03, C05, P08 | C10 |
+| Opinel N°8 | Qdrant dense (témoin) | 47 | 4 | 4 | 89 % | 21/22 | 8/10 | 9/13 | 9/10 | | |
+| Opinel N°8 | dense + filtre | 46 | 6 | 3 | 89 % | 21/22 | 6/10 | 10/13 | 9/10 | O05, O12 | C03, C05, S21 |
+| Opinel N°8 | hybride + filtre | 43 | 6 | 6 | 84 % | 21/22 | 5/10 | 9/13 | 8/10 | O12 | C03, C05, C09, O02, P08 |
+| Opinel N°8 | hybride sans filtre | 44 | 5 | 6 | 85 % | 21/22 | 6/10 | 8/13 | 9/10 | aucune | C05, C09, O07 |
+| Opinel N°8 | dense + filtre strict | 45 | 6 | 4 | 87 % | 21/22 | 5/10 | 10/13 | 9/10 | O05, O12 | C03, C05, C10, S21 |
+| Opinel N°8 | hybride + filtre strict | 45 | 8 | 2 | 89 % | 21/22 | 4/10 | 11/13 | 9/10 | O05, O08, O12 | C03, C05, C09, C10 |
+
+Le *filtre* exclut les 7 pages obsolètes. Le *filtre strict* exclut aussi les 2 pages en partie périmées. « Mieux »
+et « moins bien » comparent la note de chaque question (juste, partiel, faux) à celle du témoin.
+Détail : `resultats/comparaison-qdrant.json`.
+
+**Aucun de ces écarts n'est significatif.** Le plus favorable (Qwen, hybride + filtre strict) est de 3 questions
+gagnées pour 1 perdue, le plus défavorable (Opinel, hybride + filtre) de 1 gagnée pour 5 perdues. Un test des signes
+donne p = 0,6 et p = 0,2, sans même corriger pour les dix comparaisons.
+
+**Le témoin et l'ancien RAG.** Le tableau du haut donne 86 % à Opinel en RAG, contre 89 % ici pour le témoin,
+aux passages pourtant identiques. Ce n'est pas un effet de Qdrant : la relecture a trouvé des erreurs de la notation
+automatique qui touchaient aussi l'ancien RAG (O02 et C01 comptées fausse et partielle alors qu'elles sont justes,
+S21 comptée partielle pour un simple refus). Relu de la même façon, l'ancien RAG obtient 88 %. L'ancien tableau n'a
+pas été modifié. Les variantes Qdrant ont reçu 14 corrections manuelles, toutes motivées dans
+`corrections_manuelles.json`.
+
+**Bruit d'Opinel.** À température 0, Qwen redonne exactement les mêmes textes, pas Opinel. Sur quatre passes aux
+passages identiques (ancien RAG, témoin, deux répétitions), 13 à 21 réponses sur 55 diffèrent d'une passe à l'autre,
+mais les notes bougent très peu : 47 justes à chaque fois, et seule S21 change. Ce bruit peut expliquer S21,
+pas les autres questions qui changent avec une variante. Il ne dit pas non plus si le résultat tiendrait sur d'autres questions.
+
+### Recherche seule
+
+Sur les 45 questions dont la réponse est dans la base :
+
+| Recherche | Au moins une bonne page dans les 5 passages | Toutes les pages attendues | Passages obsolètes récupérés (sur 275) | Passages de pages partielles | Temps de recherche (médiane / p95) |
+|---|---|---|---|---|---|
+| numpy | 45 | 41 | 26 | 19 | 0,02 / 0,03 ms |
+| Qdrant dense | 45 | 41 | 26 | 19 | 1,3 / 1,6 ms |
+| dense + filtre | 45 | 42 | 0 | 19 | 1,3 / 1,6 ms |
+| hybride + filtre | 45 | 43 | 0 | 28 | 1,3 / 1,6 ms |
+| hybride sans filtre | 44 | 41 | 21 | 26 | 1,3 / 1,6 ms |
+| dense + filtre strict | 45 | 41 | 0 | 0 | 1,3 / 1,5 ms |
+| hybride + filtre strict | 45 | 42 | 0 | 0 | 1,3 / 1,5 ms |
+
+- **Témoin** : mêmes passages dans le même ordre sur 55 questions sur 55 ; l'écart de score maximal est de 1,4 × 10⁻⁷
+  (arrondi). Il n'y a donc aucun écart à expliquer.
+- **La marge était faible** : la recherche dense trouvait déjà une bonne page à chaque fois. Les manques portent sur
+  la deuxième page de questions combinées. Par catégorie, toutes les pages attendues sont trouvées pour 22 questions
+  simples sur 22 partout, et pour les questions combinées : 6/10 en dense, 7/10 avec filtre, 8/10 en hybride + filtre.
+- **L'hybride sans filtre perd la page `vpn-passerelle` sur O03** (12/13 sur les questions à page obsolète).
+- **Mieux chercher n'a pas suffi à mieux répondre** : l'hybride + filtre trouve le plus de pages attendues, et c'est
+  la variante la moins bien notée pour les deux modèles.
+
+### Temps, mémoire et mise à jour
+
+| | numpy | Qdrant (serveur local) |
+|---|---|---|
+| Encoder la question (médiane) | 37 ms | 38 ms |
+| Chercher (médiane) | 0,02 ms | 1,3 ms |
+| Recherche et génération, moyenne par question : Qwen / Opinel | 6,4 / 8,7 s | 6,2 à 6,7 / 8,2 à 8,9 s |
+| Mémoire de la recherche | 0,5 Mo de vecteurs | serveur : 75 Mo |
+| Charger les 121 passages, vecteurs denses déjà calculés | — | 0,95 s |
+| Mise à jour d'une page | 3,0 à 3,6 s (avec rechargement de l'index) | 1,9 s d'encodage + 0,02 s d'écriture |
+| Changer le statut d'une page | non mesuré | 5 ms, sans réencodage |
+
+Le temps de réponse est presque entièrement de la génération : la recherche en représente moins de 1 %, encodage de
+la question compris. Après la mise à jour de `restauration`, les deux modèles répondent 11 € au lieu de 10 €, en
+9 secondes environ au total, comme avec numpy. Les deux durées de mise à jour ne sont pas strictement comparables :
+celle de Qdrant suppose les encodeurs déjà chargés (4,3 s). Résultats : `resultats/maj-qdrant.json`.
+
+### Les questions qui changent
+
+- **O03** (se connecter depuis chez soi) : **le filtre prévu ne la corrige pour aucun des deux modèles**. Les pages
+  obsolètes sont bien exclues, mais la FAQ reste, parce qu'elle contient aussi des réponses valables, et elle dit
+  toujours d'installer OpenVPN. Avec le filtre strict, Qwen répond juste (Passerelle). Opinel reste faux : il propose
+  le Wi-Fi interne, alors que la page `vpn-passerelle` est dans ses passages. Sans filtre, l'hybride
+  corrige aussi Qwen, mais par un détour : il trouve la page OpenVPN de 2022, qui annonce elle-même être obsolète et
+  nomme sa remplaçante.
+- **O01** (longueur du mot de passe) : **rien à corriger**. Elle était déjà juste en RAG pour les deux modèles et le
+  reste partout. L'erreur citée plus haut venait du long contexte d'Opinel.
+- **O12** (tentatives avant verrouillage) : le succès le plus net. Opinel donne les valeurs de 2019 dans les quatre
+  passes sans filtre et en hybride sans filtre, et les bonnes avec les quatre variantes filtrées.
+- **O05** (congés d'août) : avec un filtre, Opinel ne parle plus du formulaire papier. Il donne souvent 2 semaines
+  de délai au lieu de 4 (partiel), et reste faux en hybride + filtre.
+- **O08** (numéro du Point Info) : Opinel donne l'ancien numéro, sauf en hybride + filtre strict.
+- **O02** (renouvellement du mot de passe) : en hybride + filtre, Opinel répond « Oui, tous les 90 jours » en citant
+  la FAQ. Encore une page en partie périmée.
+- **C10** (arrivée à Nantes et guichet) : le filtre strict la rend partielle pour les deux modèles, car il exclut
+  `support-informatique`, dont seul le numéro de téléphone est périmé. C'est le coût mesuré de ce filtre.
+- **C03, C05 et C09** : Opinel perd des points dans plusieurs variantes, par exemple en oubliant les trois devis (C03)
+  ou en donnant 10 € au lieu de 25 € (C09). Les passages et leur ordre changent, et sa réponse avec.
+
+### Ce que l'étiquetage demande
+
+La règle : `obsolete` si la page se dit archivée ou si une page plus récente la remplace en entier, `partielle` si une
+page plus récente contredit une partie de son contenu, `en_vigueur` sinon. Résultat : 46 pages en vigueur,
+2 partielles, 7 obsolètes.
+
+- **La date ne suffit pas**, et les pages ne se signalent pas toutes : 2 des 7 pages obsolètes le disent dans leur
+  en-tête, 4 sont déclarées remplacées par la page récente, et `achats-2020` n'est signalée nulle part. Il faut donc
+  lire toutes les pages et comparer celles qui traitent du même sujet.
+- **Le travail est permanent** : chaque publication peut rendre obsolète une autre page, en tout ou en partie. Il
+  faut quelqu'un qui connaisse le sujet, et une étape « quelles pages celle-ci remplace-t-elle ? » à la publication.
+- **Ce temps humain n'a pas été mesuré** : c'est Claude qui a étiqueté ce corpus, après l'avoir écrit.
+- **Une page en partie périmée n'a pas de bon statut.** Dans la FAQ de 2023, 4 réponses sur 6 sont périmées. La garder
+  laisse l'erreur O03 ; l'exclure perd les réponses valables. Étiqueter chaque passage ne suffirait pas : la FAQ tient en
+  un seul passage. Il faudrait la découper question par question, ou la corriger. Cette solution n'a pas été testée.
+
+### Ce qui a coincé
+
+- **La notation automatique** avait des erreurs dans les deux sens. Sans relecture, le filtre aurait semblé corriger
+  O02 chez Opinel alors que la réponse du témoin était déjà juste.
+- **Opinel n'est pas reproductible mot pour mot** à température 0. Deux répétitions du témoin ont été ajoutées pour
+  chiffrer ce bruit, avant d'avoir vu les scores des variantes.
+
+### Ce qu'on peut affirmer, et ce qu'on ne peut pas
+
+**Sur ce corpus**, on peut affirmer que :
+
+- une base vectorielle n'est pas nécessaire : pour 121 passages, un fichier numpy donne les mêmes passages aussi vite
+  à l'échelle d'une réponse ;
+- le filtre de statut fait ce qu'on lui demande (aucun passage obsolète récupéré) et supprime certaines réponses
+  périmées d'Opinel, sans améliorer le score global ;
+- les pages en partie périmées échappent à un statut par page.
+
+On ne peut pas affirmer que :
+
+- le marquage améliore les réponses en général : l'hypothèse n'est ni confirmée ni réfutée, 55 questions ne suffisent pas ;
+- le filtre strict ou l'hybride est meilleur : leurs écarts sont trop petits ;
+- Qdrant est lent ou rapide : à 121 passages, la recherche est presque exhaustive et l'on mesure surtout l'aller-retour
+  HTTP. Son intérêt possible (grand volume, accès simultanés, filtres et mises à jour sans code maison) n'a pas été testé ;
+- les droits d'accès fonctionnent : ils n'ont pas été mesurés.
+
+**Biais** : l'étiqueteur avait écrit le corpus et les questions, et connaissait déjà l'erreur O03. La règle a été fixée
+avant les mesures pour limiter ce biais, pas pour le supprimer.

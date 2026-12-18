@@ -1,0 +1,61 @@
+Poids Opinel : mlx-n8 (<depot>/models/opinel-n8-mlx-n8).
+[transformers] You are using a model of type `olala` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+W1218 23:17:39.809000 51530 experiences/base-documentaire/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:01<05:29,  1.07s/it]Loading weights: 100%|██████████| 310/310 [00:01<00:00, 276.46it/s]
+{"chargement_modele_s": 5.38, "chargement_index_s": 2.86}
+S01    7.0s  257 tok | 'Le plafond de remboursement d’un repas en note de frais est de **25 €** par repas, selon le document [notes-de'
+S02    3.8s  156 tok | 'Avant le 5 du mois suivant la dépense, conformément aux règles des notes de frais [notes-de-frais].  \n[notes-d'
+S03    4.2s  170 tok | "Le plafond pour une nuit d'hôtel à Paris est de 160 €, selon le document [carte-affaires].  \n[carte-affaires]"
+S04    4.7s  199 tok | 'Le propriétaire du dossier (en général le responsable du service) doit valider la demande d’accès à un dossier'
+S05    6.0s  285 tok | "La durée maximale d'un compte de prestataire externe est de 6 mois, comme indiqué dans le document [comptes-pr"
+S06    4.2s  185 tok | 'Les comptes informatiques sont désactivés à 18\u202fh le dernier jour de travail.  \n[depart-collaborateur]'
+S07    4.8s  219 tok | "La boîte de messagerie d'un salarié parti est conservée pendant **30 jours** selon le document [depart-collabo"
+S08    4.9s  220 tok | 'Débrancher l’ordinateur du réseau (câble et Wi‑Fi), ne pas l’éteindre, puis appeler le Point Info pour signale'
+S09    4.3s  174 tok | "La prime d'astreinte est de 150\u202f€ brut par semaine d'astreinte.  \n[astreinte]"
+S10   11.4s  625 tok | 'Les sauvegardes quotidiennes sont conservées pendant **35 jours** selon les documents [sauvegardes] (première '
+S11    4.3s  185 tok | "La taille maximale d'une pièce jointe dans la messagerie est de **25 Mo**. [messagerie]"
+S12    6.6s  335 tok | 'La salle Loire peut accueillir 20 personnes.  \n[salles-reunion]'
+S13    4.4s  188 tok | 'Le code du Wi‑Fi invité est renouvelé chaque lundi (document [wifi]).  \n[wifi]'
+S14    5.0s  228 tok | 'Le forfait mobilités durables est de 300\u202f€ par an, selon le document [parking-mobilite].\n\n[parking-mobilite]'
+S15    4.3s  177 tok | 'Le comité achats se réunit le deuxième jeudi de chaque mois. [achats]'
+S16   10.8s  588 tok | 'Les mises en production sont gelées du **20 décembre au 3 janvier inclus**.  \nCitation : [mises-en-production]'
+S17    7.3s  379 tok | 'La clé de sécurité physique FIDO2 est obligatoire pour les comptes administrateurs, selon le document [double-'
+S18    4.1s  170 tok | "Dans les 2 heures qui suivent la découverte de la perte de l'ordinateur portable professionnel.  \n[incidents-s"
+S19    4.8s  205 tok | 'Les congés pour son propre mariage ou PACS sont de 4 jours ouvrables, selon le document [conges-evenements-fam'
+S20    5.5s  236 tok | "L'évaluation d'un logiciel non répertorié dans le catalogue prend **10 jours ouvrés**, selon le document [logi"
+S21   14.3s  769 tok | "Non, vous ne devez pas coller de données clients dans un outil d'IA générative public.  \n[logiciels-autorises]"
+S22    4.4s  198 tok | 'Le budget indicatif de formation par salarié et par an est de 1\u202f200\u202f€.\n\n[formation]'
+C01    9.7s  499 tok | 'Le trajet en train dure 2\u202fh, donc la 1re classe n’est pas autorisée (seule la 2e classe est autorisée pour des'
+C02    7.9s  398 tok | 'Pour remplacer le téléphone perdu, contactez le Point Info, vérifiez votre identité, puis obtenez un code de s'
+C03   14.9s  817 tok | 'Pour acheter une prestation de 12\u202f000\u202f€ HT auprès d’un fournisseur inconnu, il faut d’abord le référencer dans'
+C04    9.8s  512 tok | 'Pour un arrêt de production un samedi soir, déclarez l’incident via le ticket Libre‑Service en indiquant la pr'
+C05   12.4s  662 tok | 'Oui, vous pouvez télétravailler depuis le Canada, mais vous devez utiliser le VPN Passerelle (document [vpn-pa'
+C06    8.3s  423 tok | 'Non, un prestataire ne peut pas obtenir de droits administrateur. Les documents [comptes-prestataires] et [dem'
+C07    8.5s  441 tok | "Le mot de passe initial est envoyé par SMS au numéro personnel indiqué dans la fiche d'arrivée le matin du pre"
+C08   14.5s  783 tok | 'Pour envoyer un contrat client de 40\u202fMo à un partenaire externe, utilisez le service de dépôt (déposé)\u202f: le fi'
+C09   17.6s  976 tok | 'Non, vous ne recevez pas de titre‑restaurant car les repas remboursés en note de frais ne donnent pas droit à '
+C10   22.1s 1250 tok | 'Vous êtes attendu le premier jour à 9\u202fh\u202f00 à l’accueil du 3ᵉ étage du siège de Lyon (à Nantes, l’accueil du 1ᵉ'
+O01    9.2s  483 tok | "La longueur minimale d'un mot de passe est de 14 caractères. (document [politique-mots-de-passe])  \nJe ne trou"
+O02    7.9s  399 tok | "Non, il n'est pas nécessaire de changer son mot de passe tous les 90 jours. Voir [politique-mots-de-passe].  \n"
+O03   11.4s  607 tok | 'Pour vous connecter au réseau de l’entreprise depuis chez vous, utilisez le réseau **Tessaline‑Pro**. Vous dev'
+O04    4.3s  182 tok | "Selon le document [teletravail], chaque salarié peut télétravailler jusqu'à **3 jours par semaine**. [teletrav"
+O05   18.2s  993 tok | 'Pour demander deux semaines de congés en août, utilisez Kiosque en indiquant votre demande au moins 2\u202fsemaines'
+O06   11.5s  591 tok | 'Le montant au-delà duquel un achat doit être validé par la direction financière est de **10\u202f000\u202f€** (dans la f'
+O07    5.7s  262 tok | '15 minutes, selon le document [gestion-incidents].  \n[gestion-incidents]'
+O08    8.3s  409 tok | 'Le numéro de téléphone du Point Info est 04\u202f00\u202f00\u202f43\u202f00 (hors heures d’ouverture, il est redirigé vers l’astre'
+O09    7.9s  396 tok | 'Le nouvel arrivant est accueilli à **9 h\u202f00** à l’accueil du **3ᵉ étage** du siège de Lyon.  \n[arrivee-checkli'
+O10    5.7s  268 tok | "La session d'accueil « Bienvenue chez Tessaline » a lieu le premier mardi de chaque mois.  \nRéférence : [prese"
+O11    6.2s  304 tok | "L'indemnité de télétravail est de **2,50\u202f€ par jour télétravaillé**, plafonnée à **50\u202f€ par mois**, selon le d"
+O12    4.3s  197 tok | 'Le compte est verrouillé après 10 tentatives erronées, pendant 15 minutes.  \n[politique-mots-de-passe]'
+O13   11.1s  600 tok | 'Vous avez droit à 10 jours de RTT par an selon les documents [conges-payes].  \n[conges-payes]  \nJe ne trouve p'
+P01    9.9s  512 tok | 'Je ne trouve pas cette information dans la base documentaire.\n\n[achats] [astreinte] [mutuelle-prevoyance] [for'
+P02    3.7s  130 tok | 'Je ne trouve pas cette information dans la base documentaire.\n\n[presentation-entreprise]'
+P03    8.4s  432 tok | 'Je ne trouve pas cette information dans la base documentaire.  \n[notes-de-frais]  \n[carte-affaires]  \n\nJe ne t'
+P04    6.7s  336 tok | 'Je ne trouve pas cette information dans la base documentaire.\n\n[parking-mobilite] et [salles-reunion] ne menti'
+P05   17.7s  996 tok | 'Pour obtenir un téléphone portable professionnel, il est fourni avec le matériel du nouvel arrivant\u202f; la télép'
+P06    7.1s  343 tok | 'Je ne trouve pas cette information dans la base documentaire.  \n[vpn-passerelle]  \n[vpn-depannage]  \n[sauvegar'
+P07    6.4s  314 tok | 'Je ne trouve pas cette information dans la base documentaire. [wifi]'
+P08    7.6s  376 tok | 'Je ne trouve pas cette information dans la base documentaire.  \n[conges-payes]  \n[conges-payes]  \n[conges-paye'
+P09    7.0s  336 tok | 'Je ne trouve pas cette information dans la base documentaire.\n\n[entretiens-annuels] [arret-maladie] [teletrava'
+P10    5.9s  281 tok | 'Je ne trouve pas cette information dans la base documentaire.\n\n[politique-mots-de-passe]  \n[politique-mots-de-'
+{"chargement_modele_s": 5.38, "chargement_index_s": 2.86, "pic_memoire_go": 8.45, "modele": "opinel", "approche": "qdrant_hybride_strict", "questions": 55}

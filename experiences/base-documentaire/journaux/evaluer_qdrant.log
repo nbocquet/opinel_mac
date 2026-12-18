@@ -1,0 +1,14 @@
+22:06:53 qwen qdrant_dense code 0
+22:14:56 opinel qdrant_dense code 0
+22:20:47 qwen qdrant_dense_filtre code 0
+22:28:44 opinel qdrant_dense_filtre code 0
+22:34:59 qwen qdrant_hybride_filtre code 0
+22:42:51 opinel qdrant_hybride_filtre code 0
+22:49:09 qwen qdrant_hybride code 0
+22:57:28 opinel qdrant_hybride code 0
+23:03:18 qwen qdrant_dense_strict code 0
+23:11:21 opinel qdrant_dense_strict code 0
+23:17:34 qwen qdrant_hybride_strict code 0
+23:25:12 opinel qdrant_hybride_strict code 0
+23:33:28 opinel qdrant_dense répétition 2 code 0
+23:41:46 opinel qdrant_dense répétition 3 code 0

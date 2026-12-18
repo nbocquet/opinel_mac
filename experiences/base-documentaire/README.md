@@ -165,3 +165,40 @@ done
 Mémoire : `pic_memoire_go` est le pic de mémoire MLX (`mx.get_peak_memory`) pendant les questions, modèle
 compris ; l'encodeur d'embeddings (PyTorch) tourne dans le même processus en RAG, sa mémoire n'est pas
 comptée dans ce pic (1,2 Go de poids en float32 ; `rss_max_go` dans `index/mesures.json`).
+
+## Ajout : Qdrant, filtre de statut et recherche hybride
+
+Question : faut-il une base vectorielle, et marquer les pages obsolètes améliore-t-il les réponses ? La règle
+d'étiquetage, les variantes et les réglages ont été écrits et commités avant les mesures :
+[`ETIQUETAGE.md`](ETIQUETAGE.md), étiquettes dans `etiquettes.json` (le corpus ne change pas).
+
+| Approche (`--approche`) | Recherche | Pages cherchées |
+|---|---|---|
+| `qdrant_dense` (témoin) | dense | toutes |
+| `qdrant_dense_filtre` | dense | en vigueur et partielles |
+| `qdrant_hybride_filtre` | dense + BM25, fusion RRF | en vigueur et partielles |
+| `qdrant_hybride` | dense + BM25, fusion RRF | toutes |
+| `qdrant_dense_strict`, `qdrant_hybride_strict` | dense, puis hybride | en vigueur seulement |
+
+Passages, vecteurs, encodeur, k = 5, consigne, génération et notation sont ceux du RAG numpy.
+
+**Qdrant** tourne en **serveur local**, version 1.20.4 (binaire officiel pour Apple Silicon, somme SHA-256
+vérifiée), sur 127.0.0.1, sans GPU, sans service cloud et avec la télémétrie coupée. Ce n'est pas le mode
+embarqué du client Python. Le binaire et ses données restent dans `.qdrant/`, ignoré par git. Le client est
+`qdrant-client` 1.20.1 ; `fastembed` 0.10.0 calcule les vecteurs creux BM25. Les deux vont dans le `.venv` de
+l'expérience.
+
+```sh
+.venv/bin/pip install qdrant-client==1.20.1 fastembed==0.10.0
+scripts/qdrant_serveur.sh                               # dans un autre terminal ; Ctrl-C pour arrêter
+.venv/bin/python scripts/etiqueter.py                   # etiquettes.json
+.venv/bin/python scripts/qdrant_index.py                # collection base_documentaire (après rag_index.py)
+.venv/bin/python scripts/mesurer_recherche.py           # recherche seule : resultats/recherche.json
+scripts/evaluer_qdrant.sh                               # 12 évaluations et 2 répétitions, environ 1 h 35
+.venv/bin/python scripts/noter.py resultats/*-*.jsonl   # tableau + resultats/notes.json
+.venv/bin/python scripts/comparer_qdrant.py             # écarts par question : resultats/comparaison-qdrant.json
+.venv/bin/python scripts/mesurer_maj_qdrant.py          # mise à jour d'une page : resultats/maj-qdrant.json
+```
+
+Dans `corrections_manuelles.json`, l'approche `rag-relu` désigne l'ancien RAG numpy relu avec les mêmes
+critères que les variantes Qdrant ; `qdrant_dense-2` et `-3` sont les répétitions du témoin Opinel. Seul `comparer_qdrant.py` s'en sert : les notes publiées de `rag` ne changent pas.

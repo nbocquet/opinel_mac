@@ -1,7 +1,7 @@
 """Pose les questions du jeu de test à un modèle selon une approche, et enregistre réponses et mesures.
 
 Usage :
-  python scripts/evaluer.py --modele opinel|qwen --approche long|rag|lora|rag_lora
+  python scripts/evaluer.py --modele opinel|qwen --approche long|rag|lora|rag_lora|qdrant_*
                             [--adaptateur adaptateurs/qwen] [--questions O03,S01] [--sortie resultats/...]
 """
 import argparse
@@ -9,6 +9,7 @@ import json
 import time
 from pathlib import Path
 
+from qdrant_index import VARIANTES
 from commun import CONSIGNE_DOCS, CONSIGNE_LORA, EXP, MODELES, Modele, bloc_document, corpus
 
 K = 5  # passages récupérés en RAG
@@ -27,7 +28,7 @@ def systeme_rag(passages, consigne=CONSIGNE_DOCS):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--modele", required=True, choices=list(MODELES))
-    a.add_argument("--approche", required=True, choices=["long", "rag", "lora", "rag_lora"])
+    a.add_argument("--approche", required=True, choices=["long", "rag", "lora", "rag_lora", *VARIANTES])
     a.add_argument("--adaptateur")
     a.add_argument("--corpus", default=str(EXP / "corpus"))
     a.add_argument("--index", default=str(EXP / "index"))
@@ -69,6 +70,12 @@ def main():
         t = time.perf_counter()
         index = Index(args.index)
         preparation["chargement_index_s"] = round(time.perf_counter() - t, 2)
+    elif args.approche in VARIANTES:
+        from qdrant_index import IndexQdrant
+        t = time.perf_counter()
+        index = IndexQdrant(args.approche)
+        index.chercher("échauffement", K)
+        preparation["chargement_index_s"] = round(time.perf_counter() - t, 2)
     print(json.dumps(preparation), flush=True)
 
     with sortie.open("w") as f:
@@ -85,6 +92,8 @@ def main():
             r.update(id=q["id"], modele=args.modele, approche=args.approche,
                      latence_totale_s=round(time.perf_counter() - debut, 2),
                      pages_recuperees=[p["page"] for p in recuperes])
+            if args.approche in VARIANTES:
+                r.update(index.durees)
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
             f.flush()
             print(f"{q['id']} {r['latence_totale_s']:6.1f}s {r['jetons_generes']:4d} tok | "
