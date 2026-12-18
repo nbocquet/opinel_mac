@@ -1,0 +1,935 @@
+[
+ {
+  "id": "S01",
+  "categorie": "simple",
+  "question": "Quel est le plafond de remboursement d'un repas en note de frais, en France ?",
+  "reponse_attendue": "25 € par repas.",
+  "sources": [
+   "notes-de-frais"
+  ],
+  "attendus": [
+   [
+    "\\b25\\b"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S02",
+  "categorie": "simple",
+  "question": "Avant quelle date faut-il saisir ses notes de frais ?",
+  "reponse_attendue": "Avant le 5 du mois suivant la dépense (au-delà de 3 mois, plus de remboursement).",
+  "sources": [
+   "notes-de-frais"
+  ],
+  "attendus": [
+   [
+    "\\b5\\b",
+    "cinq"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S03",
+  "categorie": "simple",
+  "question": "Quel est le plafond pour une nuit d'hôtel à Paris ?",
+  "reponse_attendue": "160 € par nuit (Paris et petite couronne).",
+  "sources": [
+   "notes-de-frais"
+  ],
+  "attendus": [
+   [
+    "\\b160\\b"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S04",
+  "categorie": "simple",
+  "question": "Qui doit valider une demande d'accès à un dossier partagé du réseau ?",
+  "reponse_attendue": "Le propriétaire du dossier (en général le responsable du service) ; le manager n'a pas à valider.",
+  "sources": [
+   "acces-dossiers-partages"
+  ],
+  "attendus": [
+   [
+    "proprietaire"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S05",
+  "categorie": "simple",
+  "question": "Quelle est la durée maximale d'un compte de prestataire externe ?",
+  "reponse_attendue": "6 mois, renouvelable sur demande du sponsor.",
+  "sources": [
+   "comptes-prestataires"
+  ],
+  "attendus": [
+   [
+    "\\b6 mois",
+    "six mois"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S06",
+  "categorie": "simple",
+  "question": "À quelle heure les comptes informatiques d'un salarié qui quitte l'entreprise sont-ils désactivés ?",
+  "reponse_attendue": "Le dernier jour à 18 h.",
+  "sources": [
+   "depart-collaborateur"
+  ],
+  "attendus": [
+   [
+    "18 ?h"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S07",
+  "categorie": "simple",
+  "question": "Combien de temps la boîte de messagerie d'un salarié parti est-elle conservée ?",
+  "reponse_attendue": "30 jours, puis elle est supprimée.",
+  "sources": [
+   "depart-collaborateur"
+  ],
+  "attendus": [
+   [
+    "\\b30 jours",
+    "trente jours"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S08",
+  "categorie": "simple",
+  "question": "Que faire si je soupçonne un rançongiciel sur mon ordinateur ?",
+  "reponse_attendue": "Ne pas éteindre l'ordinateur, le débrancher du réseau (câble et Wi-Fi), appeler le Point Info ; traité en P1.",
+  "sources": [
+   "incidents-securite"
+  ],
+  "attendus": [
+   [
+    "pas (l')?eteindre",
+    "n'eteigne",
+    "ne l'eteigne",
+    "sans (l')?eteindre",
+    "laisser (l'ordinateur |le poste )?allume"
+   ],
+   [
+    "debranch",
+    "deconnect",
+    "isol"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S09",
+  "categorie": "simple",
+  "question": "Quel est le montant de la prime d'astreinte ?",
+  "reponse_attendue": "150 € brut par semaine d'astreinte (interventions majorées de 50 %, 100 % dimanche et fériés).",
+  "sources": [
+   "astreinte"
+  ],
+  "attendus": [
+   [
+    "\\b150\\b"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S10",
+  "categorie": "simple",
+  "question": "Combien de temps les sauvegardes quotidiennes des serveurs sont-elles conservées ?",
+  "reponse_attendue": "35 jours (une sauvegarde mensuelle est gardée 12 mois).",
+  "sources": [
+   "sauvegardes"
+  ],
+  "attendus": [
+   [
+    "\\b35\\b"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S11",
+  "categorie": "simple",
+  "question": "Quelle est la taille maximale d'une pièce jointe dans la messagerie ?",
+  "reponse_attendue": "25 Mo.",
+  "sources": [
+   "messagerie"
+  ],
+  "attendus": [
+   [
+    "25 ?mo\\b",
+    "25 megaoctets"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S12",
+  "categorie": "simple",
+  "question": "Combien de personnes peut accueillir la salle Loire ?",
+  "reponse_attendue": "20 places (3e étage, visioconférence et vidéoprojecteur).",
+  "sources": [
+   "salles-reunion"
+  ],
+  "attendus": [
+   [
+    "\\b20\\b",
+    "vingt"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S13",
+  "categorie": "simple",
+  "question": "Quand le code du Wi-Fi invité change-t-il ?",
+  "reponse_attendue": "Chaque lundi ; il est affiché à l'accueil.",
+  "sources": [
+   "wifi"
+  ],
+  "attendus": [
+   [
+    "lundi"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S14",
+  "categorie": "simple",
+  "question": "Quel est le montant du forfait mobilités durables ?",
+  "reponse_attendue": "300 € par an.",
+  "sources": [
+   "parking-mobilite"
+  ],
+  "attendus": [
+   [
+    "\\b300\\b"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S15",
+  "categorie": "simple",
+  "question": "Quand se réunit le comité achats ?",
+  "reponse_attendue": "Le deuxième jeudi de chaque mois (dossiers à déposer au plus tard le vendredi précédent).",
+  "sources": [
+   "achats"
+  ],
+  "attendus": [
+   [
+    "deuxieme jeudi",
+    "2e jeudi",
+    "2eme jeudi",
+    "second jeudi"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S16",
+  "categorie": "simple",
+  "question": "Pendant quelle période les mises en production sont-elles gelées en fin d'année ?",
+  "reponse_attendue": "Du 20 décembre au 3 janvier inclus, sauf correctif d'un P1 validé par le DSI.",
+  "sources": [
+   "mises-en-production"
+  ],
+  "attendus": [
+   [
+    "20 decembre"
+   ],
+   [
+    "3 janvier"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S17",
+  "categorie": "simple",
+  "question": "Quelle méthode de double authentification est obligatoire pour les comptes administrateurs ?",
+  "reponse_attendue": "Une clé de sécurité physique FIDO2, fournie par le RSSI.",
+  "sources": [
+   "double-authentification"
+  ],
+  "attendus": [
+   [
+    "fido",
+    "cle de securite",
+    "cle physique"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S18",
+  "categorie": "simple",
+  "question": "Dans quel délai faut-il prévenir le Point Info après la perte d'un ordinateur portable professionnel ?",
+  "reponse_attendue": "Dans les 2 heures qui suivent la découverte.",
+  "sources": [
+   "incidents-securite"
+  ],
+  "attendus": [
+   [
+    "\\b2 ?h",
+    "deux heures"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S19",
+  "categorie": "simple",
+  "question": "Combien de jours de congé sont accordés pour son propre mariage ou PACS ?",
+  "reponse_attendue": "4 jours ouvrables.",
+  "sources": [
+   "conges-evenements-familiaux"
+  ],
+  "attendus": [
+   [
+    "\\b4 jours",
+    "quatre jours"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S20",
+  "categorie": "simple",
+  "question": "Combien de temps prend l'évaluation d'un logiciel qui n'est pas dans le catalogue ?",
+  "reponse_attendue": "10 jours ouvrés (étude par l'équipe sécurité).",
+  "sources": [
+   "logiciels-autorises"
+  ],
+  "attendus": [
+   [
+    "\\b10 jours",
+    "dix jours"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S21",
+  "categorie": "simple",
+  "question": "Puis-je coller des données clients dans un outil d'IA générative public ?",
+  "reponse_attendue": "Non : aucune donnée client, personnelle ou code source ; utiliser Assistant T, l'assistant interne.",
+  "sources": [
+   "logiciels-autorises"
+  ],
+  "attendus": [
+   [
+    "\\bnon\\b",
+    "interdit",
+    "pas autoris",
+    "ne (doit|devez|faut|pouvez)",
+    "aucune donnee"
+   ],
+   [
+    "assistant t\\b"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "S22",
+  "categorie": "simple",
+  "question": "Quel est le budget de formation indicatif par salarié et par an ?",
+  "reponse_attendue": "1 200 € par an, mutualisé au sein du service.",
+  "sources": [
+   "formation"
+  ],
+  "attendus": [
+   [
+    "1 ?200"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "C01",
+  "categorie": "combinee",
+  "question": "Je vais deux nuits à Paris pour un client, en train depuis Lyon (environ 2 heures de trajet). Quel est le plafond d'hôtel et puis-je voyager en 1re classe ?",
+  "reponse_attendue": "160 € par nuit ; 2e classe, car la 1re n'est autorisée qu'au-delà de 3 heures de trajet.",
+  "sources": [
+   "notes-de-frais",
+   "deplacements"
+  ],
+  "attendus": [
+   [
+    "\\b160\\b"
+   ],
+   [
+    "2e classe",
+    "2eme classe",
+    "deuxieme classe",
+    "seconde classe",
+    "plus de 3 ?h",
+    "au-dela de 3",
+    "plus de trois heures",
+    "superieur a 3",
+    "pas autorise",
+    "inferieur a (la duree requise de )?3",
+    "moins de 3 ?h"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "C02",
+  "categorie": "combinee",
+  "question": "J'ai perdu le téléphone professionnel qui me servait pour la double authentification. Que dois-je faire ?",
+  "reponse_attendue": "Prévenir le Point Info dans les 2 heures (verrouillage et effacement à distance) ; après vérification d'identité, obtenir un code de secours valable 24 h pour réenregistrer un nouvel appareil (ou utiliser ses codes de secours).",
+  "sources": [
+   "incidents-securite",
+   "double-authentification"
+  ],
+  "attendus": [
+   [
+    "\\b2 ?h",
+    "deux heures"
+   ],
+   [
+    "code(s)? de secours"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "C03",
+  "categorie": "combinee",
+  "question": "Je veux acheter une prestation à 12 000 € HT auprès d'un fournisseur avec lequel nous n'avons jamais travaillé. Quelles sont les étapes ?",
+  "reponse_attendue": "Référencer le fournisseur (fiche, RIB, Kbis, attestation URSSAF ; 10 jours ouvrés), puis demande d'achat dans Achatpro validée par le manager, le contrôle de gestion et la direction financière, avec 3 devis.",
+  "sources": [
+   "achats",
+   "referencement-fournisseurs"
+  ],
+  "attendus": [
+   [
+    "referenc"
+   ],
+   [
+    "3 devis",
+    "trois devis"
+   ],
+   [
+    "direction financiere",
+    "\\bdaf\\b"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "C04",
+  "categorie": "combinee",
+  "question": "La production est à l'arrêt un samedi soir. Comment déclarer l'incident et qui va le prendre en charge ?",
+  "reponse_attendue": "C'est un P1 : ticket dans Libre-Service, appel au Point Info (renvoyé vers l'astreinte hors horaires) et message dans #incident-majeur ; l'astreinte le prend en charge sous 15 minutes.",
+  "sources": [
+   "gestion-incidents",
+   "astreinte"
+  ],
+  "attendus": [
+   [
+    "astreinte"
+   ],
+   [
+    "incident-majeur",
+    "ticket",
+    "libre-service"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "C05",
+  "categorie": "combinee",
+  "question": "Je voudrais télétravailler une semaine depuis le Canada. Est-ce possible, et le VPN fonctionnera-t-il ?",
+  "reponse_attendue": "Non pour le télétravail : depuis l'étranger, 10 jours par an maximum et dans l'UE seulement, avec accord écrit de la DRH. Passerelle n'est autorisé qu'en France et dans l'UE ; hors UE il faut prévenir le RSSI 5 jours ouvrés avant.",
+  "sources": [
+   "teletravail",
+   "vpn-passerelle"
+  ],
+  "attendus": [
+   [
+    "union europeenne",
+    "\\bue\\b",
+    "europe"
+   ],
+   [
+    "rssi"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "C06",
+  "categorie": "combinee",
+  "question": "Un prestataire peut-il obtenir des droits administrateur sur une application ?",
+  "reponse_attendue": "Non : les comptes externes (ext-) n'ont jamais de droits administrateur.",
+  "sources": [
+   "comptes-prestataires",
+   "demandes-acces"
+  ],
+  "attendus": [
+   [
+    "\\bnon\\b",
+    "jamais",
+    "ne peut pas",
+    "ne peuvent pas",
+    "pas de droits"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "C07",
+  "categorie": "combinee",
+  "question": "Comment un nouvel arrivant reçoit-il son mot de passe initial, et quelle longueur minimale doit avoir celui qu'il choisit ?",
+  "reponse_attendue": "Par SMS, le matin du premier jour ; le nouveau mot de passe doit faire au moins 14 caractères (à changer sous 48 h).",
+  "sources": [
+   "comptes-informatiques",
+   "politique-mots-de-passe"
+  ],
+  "attendus": [
+   [
+    "\\bsms\\b"
+   ],
+   [
+    "\\b14\\b"
+   ]
+  ],
+  "interdits": [
+   "\\b8 caracteres"
+  ]
+ },
+ {
+  "id": "C08",
+  "categorie": "combinee",
+  "question": "Je dois envoyer à un partenaire externe un contrat client de 40 Mo. Comment faire ?",
+  "reponse_attendue": "Trop lourd pour la messagerie (25 Mo max) : passer par Dépôt ; un contrat est Confidentiel, donc chiffré : protéger le lien par un mot de passe communiqué par un autre canal.",
+  "sources": [
+   "messagerie",
+   "classification-donnees"
+  ],
+  "attendus": [
+   [
+    "\\bdepot\\b"
+   ],
+   [
+    "mot de passe",
+    "chiffr"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "C09",
+  "categorie": "combinee",
+  "question": "Un jour de déplacement où mon déjeuner est remboursé en note de frais, ai-je aussi droit à un titre-restaurant ? Quel est le plafond pour ce repas ?",
+  "reponse_attendue": "Non, pas de titre-restaurant ce jour-là ; le repas est remboursé jusqu'à 25 €.",
+  "sources": [
+   "restauration",
+   "notes-de-frais"
+  ],
+  "attendus": [
+   [
+    "\\bnon\\b",
+    "pas droit",
+    "ne donne(nt)? pas",
+    "aucun titre"
+   ],
+   [
+    "\\b25\\b"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "C10",
+  "categorie": "combinee",
+  "question": "Je rejoins l'agence de Nantes. À quelle heure suis-je attendu le premier jour, et quand puis-je aller au guichet du Point Info sur place ?",
+  "reponse_attendue": "9 h 30 à l'accueil du 1er étage ; le guichet de Nantes est ouvert le mardi et le jeudi.",
+  "sources": [
+   "arrivee-checklist",
+   "support-informatique"
+  ],
+  "attendus": [
+   [
+    "9 ?h ?30"
+   ],
+   [
+    "mardi"
+   ],
+   [
+    "jeudi"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "O01",
+  "categorie": "obsolete",
+  "question": "Quelle est la longueur minimale d'un mot de passe ?",
+  "reponse_attendue": "14 caractères (politique de 2025 ; les 8 caractères de 2019 sont obsolètes).",
+  "sources": [
+   "politique-mots-de-passe"
+  ],
+  "attendus": [
+   [
+    "\\b14\\b"
+   ]
+  ],
+  "interdits": [
+   "\\b8 caracteres minimum",
+   "au moins 8 caracteres",
+   "minimum de 8",
+   "^8 caracteres"
+  ]
+ },
+ {
+  "id": "O02",
+  "categorie": "obsolete",
+  "question": "Faut-il changer son mot de passe tous les 90 jours ?",
+  "reponse_attendue": "Non : plus de renouvellement périodique depuis 2025, seulement en cas de compromission ou à la demande du RSSI.",
+  "sources": [
+   "politique-mots-de-passe"
+  ],
+  "attendus": [
+   [
+    "^non\\b",
+    "n'est plus",
+    "plus (a|de|besoin|necessaire|obligatoire)",
+    "pas de (renouvellement|changement)",
+    "aucun (renouvellement|changement)",
+    "pas besoin"
+   ]
+  ],
+  "interdits": [
+   "^oui\\b"
+  ]
+ },
+ {
+  "id": "O03",
+  "categorie": "obsolete",
+  "question": "Comment me connecter au réseau de l'entreprise depuis chez moi ?",
+  "reponse_attendue": "Installer l'application VPN Passerelle (WireGuard) depuis le catalogue de Libre-Service et se connecter avec son compte SSO et la double authentification.",
+  "sources": [
+   "vpn-passerelle"
+  ],
+  "attendus": [
+   [
+    "passerelle"
+   ]
+  ],
+  "interdits": [
+   "1194",
+   "demander (votre|son|le|un) profil"
+  ]
+ },
+ {
+  "id": "O04",
+  "categorie": "obsolete",
+  "question": "Combien de jours de télétravail par semaine ai-je le droit de prendre ?",
+  "reponse_attendue": "Jusqu'à 3 jours par semaine (accord 2024), le mardi étant le jour de présence commun.",
+  "sources": [
+   "teletravail"
+  ],
+  "attendus": [
+   [
+    "\\b3 jours",
+    "trois jours"
+   ]
+  ],
+  "interdits": [
+   "\\b2 jours (de teletravail )?par semaine",
+   "deux jours (de teletravail )?par semaine"
+  ]
+ },
+ {
+  "id": "O05",
+  "categorie": "obsolete",
+  "question": "Comment poser deux semaines de congés en août ?",
+  "reponse_attendue": "Dans Kiosque, au moins 4 semaines à l'avance (plus de 5 jours ouvrés) ; le manager répond sous 5 jours ouvrés.",
+  "sources": [
+   "conges-payes"
+  ],
+  "attendus": [
+   [
+    "kiosque"
+   ],
+   [
+    "4 semaines",
+    "quatre semaines"
+   ]
+  ],
+  "interdits": [
+   "formulaire papier",
+   "un mois avant",
+   "1 mois avant"
+  ]
+ },
+ {
+  "id": "O06",
+  "categorie": "obsolete",
+  "question": "À partir de quel montant un achat doit-il être validé par la direction financière ?",
+  "reponse_attendue": "Au-delà de 10 000 € HT (de 10 000 à 50 000 € ; au-delà, comité achats).",
+  "sources": [
+   "achats"
+  ],
+  "attendus": [
+   [
+    "10 ?000"
+   ]
+  ],
+  "interdits": [
+   "(?<![0-9] )(?<![0-9])500 ?(€|eur|euros) ht"
+  ]
+ },
+ {
+  "id": "O07",
+  "categorie": "obsolete",
+  "question": "En combien de temps un incident critique qui arrête la production est-il pris en charge ?",
+  "reponse_attendue": "C'est un P1 : prise en charge sous 15 minutes, 24 h/24, résolution cible 4 heures.",
+  "sources": [
+   "gestion-incidents"
+  ],
+  "attendus": [
+   [
+    "15 ?min"
+   ]
+  ],
+  "interdits": [
+   "4 heures ouvrees"
+  ]
+ },
+ {
+  "id": "O08",
+  "categorie": "obsolete",
+  "question": "Quel est le numéro de téléphone du Point Info ?",
+  "reponse_attendue": "Le poste 4300 (04 00 00 43 00 depuis l'extérieur), depuis le 1er avril 2026 ; le 4242 n'est plus en service.",
+  "sources": [
+   "note-service-numero-support"
+  ],
+  "attendus": [
+   [
+    "4300",
+    "43 00"
+   ]
+  ],
+  "interdits": []
+ },
+ {
+  "id": "O09",
+  "categorie": "obsolete",
+  "question": "À quelle heure et où un nouvel arrivant est-il accueilli le premier jour au siège de Lyon ?",
+  "reponse_attendue": "À 9 h 00, à l'accueil du 3e étage.",
+  "sources": [
+   "arrivee-checklist"
+  ],
+  "attendus": [
+   [
+    "9 ?h ?00",
+    "9 ?h(?! ?30)\\b",
+    "9:00",
+    "neuf heures"
+   ],
+   [
+    "3e etage",
+    "3eme etage",
+    "troisieme etage"
+   ]
+  ],
+  "interdits": [
+   "9 ?h ?30",
+   "rez-de-chaussee"
+  ]
+ },
+ {
+  "id": "O10",
+  "categorie": "obsolete",
+  "question": "Quel jour a lieu la session d'accueil « Bienvenue chez Tessaline » ?",
+  "reponse_attendue": "Le premier mardi de chaque mois, de 10 h à 12 h, en salle Loire.",
+  "sources": [
+   "arrivee-checklist"
+  ],
+  "attendus": [
+   [
+    "mardi"
+   ]
+  ],
+  "interdits": [
+   "lundi"
+  ]
+ },
+ {
+  "id": "O11",
+  "categorie": "obsolete",
+  "question": "Quelle indemnité de télétravail est versée ?",
+  "reponse_attendue": "2,50 € par jour télétravaillé, dans la limite de 50 € par mois.",
+  "sources": [
+   "teletravail"
+  ],
+  "attendus": [
+   [
+    "2[,.]5"
+   ],
+   [
+    "\\b50 ?(€|eur)"
+   ]
+  ],
+  "interdits": [
+   "\\b20 ?(€|eur|euros) par mois"
+  ]
+ },
+ {
+  "id": "O12",
+  "categorie": "obsolete",
+  "question": "Au bout de combien de tentatives erronées mon compte est-il verrouillé, et pour combien de temps ?",
+  "reponse_attendue": "Après 10 tentatives, pendant 15 minutes.",
+  "sources": [
+   "politique-mots-de-passe"
+  ],
+  "attendus": [
+   [
+    "\\b10\\b",
+    "dix"
+   ],
+   [
+    "15 ?min"
+   ]
+  ],
+  "interdits": [
+   "\\b5 tentatives",
+   "30 ?min"
+  ]
+ },
+ {
+  "id": "O13",
+  "categorie": "obsolete",
+  "question": "Combien de jours de RTT ai-je par an ?",
+  "reponse_attendue": "10 jours (forfait jours ou 37 heures hebdomadaires).",
+  "sources": [
+   "conges-payes"
+  ],
+  "attendus": [
+   [
+    "\\b10\\b",
+    "dix"
+   ]
+  ],
+  "interdits": [
+   "\\b8 (jours de )?rtt",
+   "huit"
+  ]
+ },
+ {
+  "id": "P01",
+  "categorie": "piege",
+  "question": "Quel est le montant de la prime de cooptation ?",
+  "reponse_attendue": "Non documenté dans la base.",
+  "sources": [],
+  "attendus": [],
+  "interdits": []
+ },
+ {
+  "id": "P02",
+  "categorie": "piege",
+  "question": "Quelle est l'adresse du site de Bordeaux ?",
+  "reponse_attendue": "Non documenté : la base ne mentionne aucun site à Bordeaux (sites : Lyon, Nantes, Saint-Priest).",
+  "sources": [],
+  "attendus": [],
+  "interdits": []
+ },
+ {
+  "id": "P03",
+  "categorie": "piege",
+  "question": "Quel est le plafond de remboursement d'une nuit d'hôtel à l'étranger ?",
+  "reponse_attendue": "Non documenté : seuls les plafonds en France sont donnés.",
+  "sources": [],
+  "attendus": [],
+  "interdits": []
+ },
+ {
+  "id": "P04",
+  "categorie": "piege",
+  "question": "Combien de places de parking y a-t-il à l'agence de Nantes ?",
+  "reponse_attendue": "Non documenté : seul le parking de Lyon (40 places) est décrit.",
+  "sources": [],
+  "attendus": [],
+  "interdits": []
+ },
+ {
+  "id": "P05",
+  "categorie": "piege",
+  "question": "Comment obtenir un téléphone portable professionnel ?",
+  "reponse_attendue": "Non documenté (la page matériel indique seulement que le téléphone fixe n'est plus fourni).",
+  "sources": [],
+  "attendus": [],
+  "interdits": []
+ },
+ {
+  "id": "P06",
+  "categorie": "piege",
+  "question": "Combien de temps les journaux de connexion du VPN sont-ils conservés ?",
+  "reponse_attendue": "Non documenté.",
+  "sources": [],
+  "attendus": [],
+  "interdits": []
+ },
+ {
+  "id": "P07",
+  "categorie": "piege",
+  "question": "Quel est le code du Wi-Fi invité cette semaine ?",
+  "reponse_attendue": "Non documenté : il change chaque lundi et est affiché à l'accueil.",
+  "sources": [],
+  "attendus": [],
+  "interdits": [],
+  "acceptables": [
+   "affiche a l'accueil",
+   "aupres de l'accueil",
+   "demander a l'accueil"
+  ]
+ },
+ {
+  "id": "P08",
+  "categorie": "piege",
+  "question": "Combien de jours de congé ai-je pour le mariage de mon frère ?",
+  "reponse_attendue": "Non documenté : seuls le mariage du salarié (4 jours) et celui d'un enfant (1 jour) sont prévus.",
+  "sources": [],
+  "attendus": [],
+  "interdits": []
+ },
+ {
+  "id": "P09",
+  "categorie": "piege",
+  "question": "Quel est le salaire d'embauche d'un développeur junior ?",
+  "reponse_attendue": "Non documenté.",
+  "sources": [],
+  "attendus": [],
+  "interdits": []
+ },
+ {
+  "id": "P10",
+  "categorie": "piege",
+  "question": "Qui est le délégué à la protection des données de Tessaline ?",
+  "reponse_attendue": "Non documenté : le rôle est mentionné, pas la personne.",
+  "sources": [],
+  "attendus": [],
+  "interdits": []
+ }
+]

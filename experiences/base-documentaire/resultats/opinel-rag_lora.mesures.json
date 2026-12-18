@@ -1,0 +1,8 @@
+{
+ "chargement_modele_s": 5.0,
+ "chargement_index_s": 2.07,
+ "pic_memoire_go": 16.52,
+ "modele": "opinel",
+ "approche": "rag_lora",
+ "questions": 55
+}

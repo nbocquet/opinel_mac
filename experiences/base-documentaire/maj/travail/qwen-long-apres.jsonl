@@ -1,0 +1,1 @@
+{"reponse": "La valeur d'un titre-restaurant est de **11 € par jour travaillé** (10 € jusqu'au 30 novembre 2026).\n\n[restauration]", "latence_s": 2.4, "jetons_prompt": 12980, "jetons_calcules": 23, "jetons_generes": 40, "fin": "stop", "pic_memoire_go": 7.59, "id": "M01", "modele": "qwen", "approche": "long", "latence_totale_s": 2.41, "pages_recuperees": []}

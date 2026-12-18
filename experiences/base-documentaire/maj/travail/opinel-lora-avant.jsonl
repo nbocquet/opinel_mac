@@ -1,0 +1,1 @@
+{"reponse": "Je ne trouve pas cette information dans la base documentaire.", "latence_s": 2.46, "jetons_prompt": 403, "jetons_calcules": 403, "jetons_generes": 18, "fin": "stop", "pic_memoire_go": 10.41, "id": "M01", "modele": "opinel", "approche": "lora", "latence_totale_s": 2.47, "pages_recuperees": []}

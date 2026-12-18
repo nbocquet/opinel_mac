@@ -1,0 +1,353 @@
+{
+ "acces-dossiers-partages": {
+  "date": "2024-05-05",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "achats-2020": {
+  "date": "2020-02-10",
+  "statut": "obsolete",
+  "remplacee_par": [
+   "achats"
+  ],
+  "motif": "Même procédure, remplacée en entier (version 3 de 2025)."
+ },
+ "achats": {
+  "date": "2025-03-12",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "arret-maladie": {
+  "date": "2025-01-07",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "arrivee-checklist": {
+  "date": "2025-06-16",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "arrivee-procedure-2021": {
+  "date": "2021-04-08",
+  "statut": "obsolete",
+  "remplacee_par": [
+   "arrivee-checklist"
+  ],
+  "motif": "La page de 2025 dit remplacer celle de 2021."
+ },
+ "astreinte": {
+  "date": "2025-02-03",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "carte-affaires": {
+  "date": "2025-01-06",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "charte-documentation": {
+  "date": "2024-02-12",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "classification-donnees": {
+  "date": "2024-11-25",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "cles-usb": {
+  "date": "2024-11-25",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "commande-materiel": {
+  "date": "2025-05-22",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "comptes-informatiques": {
+  "date": "2025-02-02",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "comptes-prestataires": {
+  "date": "2024-09-11",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "conges-evenements-familiaux": {
+  "date": "2025-01-07",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "conges-payes": {
+  "date": "2025-01-07",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "conges-procedure-2019": {
+  "date": "2019-02-15",
+  "statut": "obsolete",
+  "remplacee_par": [
+   "conges-payes"
+  ],
+  "motif": "Marquée « Archivée » dans son en-tête."
+ },
+ "cse": {
+  "date": "2024-09-30",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "demandes-acces": {
+  "date": "2024-10-21",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "depart-collaborateur": {
+  "date": "2025-03-14",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "deplacements": {
+  "date": "2025-01-06",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "double-authentification": {
+  "date": "2025-03-01",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "entretiens-annuels": {
+  "date": "2024-12-04",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "faq-nouveaux-arrivants": {
+  "date": "2023-03-14",
+  "statut": "partielle",
+  "remplacee_par": [
+   "vpn-passerelle",
+   "teletravail",
+   "politique-mots-de-passe",
+   "note-service-numero-support"
+  ],
+  "motif": "4 réponses sur 6 sont périmées (VPN, télétravail, numéro du support, mot de passe) ; bulletins de paie et réservation de salle restent valables."
+ },
+ "formation": {
+  "date": "2025-09-04",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "gestion-incidents-2020": {
+  "date": "2020-06-22",
+  "statut": "obsolete",
+  "remplacee_par": [
+   "gestion-incidents"
+  ],
+  "motif": "La page de 2025 dit remplacer celle de 2020."
+ },
+ "gestion-incidents": {
+  "date": "2025-02-03",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "glossaire": {
+  "date": "2025-05-20",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "imprimantes": {
+  "date": "2023-04-04",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "incidents-securite": {
+  "date": "2025-04-28",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "logiciels-autorises": {
+  "date": "2025-06-18",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "materiel-nouvel-arrivant": {
+  "date": "2025-06-16",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "messagerie": {
+  "date": "2024-12-11",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "mises-en-production": {
+  "date": "2025-10-10",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "mutuelle-prevoyance": {
+  "date": "2025-01-07",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "note-service-numero-support": {
+  "date": "2026-03-16",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "notes-de-frais": {
+  "date": "2025-01-06",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "organigramme-contacts": {
+  "date": "2026-01-10",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "parking-mobilite": {
+  "date": "2026-01-05",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "politique-mots-de-passe-2019": {
+  "date": "2019-03-18",
+  "statut": "obsolete",
+  "remplacee_par": [
+   "politique-mots-de-passe"
+  ],
+  "motif": "La version 3 de 2025 dit remplacer la version 1."
+ },
+ "politique-mots-de-passe": {
+  "date": "2025-01-13",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "presentation-entreprise": {
+  "date": "2025-03-03",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "referencement-fournisseurs": {
+  "date": "2025-03-12",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "restauration": {
+  "date": "2025-01-07",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "salles-reunion": {
+  "date": "2024-02-19",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "sauvegardes": {
+  "date": "2025-01-30",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "support-informatique": {
+  "date": "2024-09-09",
+  "statut": "partielle",
+  "remplacee_par": [
+   "note-service-numero-support"
+  ],
+  "motif": "Seul le numéro de téléphone est périmé ; horaires, guichets et périmètre sont valables."
+ },
+ "teletravail-2021": {
+  "date": "2021-09-01",
+  "statut": "obsolete",
+  "remplacee_par": [
+   "teletravail"
+  ],
+  "motif": "L'accord de 2024 dit remplacer celui de 2021."
+ },
+ "teletravail": {
+  "date": "2024-09-02",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "verrouillage-poste": {
+  "date": "2024-11-25",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "visiteurs": {
+  "date": "2024-02-19",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "vpn-depannage": {
+  "date": "2025-10-20",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "vpn-openvpn-2022": {
+  "date": "2022-11-07",
+  "statut": "obsolete",
+  "remplacee_par": [
+   "vpn-passerelle"
+  ],
+  "motif": "Marquée « Obsolète » dans son en-tête."
+ },
+ "vpn-passerelle": {
+  "date": "2025-09-15",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ },
+ "wifi": {
+  "date": "2024-07-08",
+  "statut": "en_vigueur",
+  "remplacee_par": [],
+  "motif": ""
+ }
+}

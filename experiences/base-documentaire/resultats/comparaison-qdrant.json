@@ -1,0 +1,251 @@
+{
+ "qwen": {
+  "qdrant_dense": {
+   "juste": 49,
+   "partiel": 3,
+   "faux": 3,
+   "score": 91.8,
+   "simple": 21,
+   "combinee": 8,
+   "obsolete": 12,
+   "piege": 8
+  },
+  "qdrant_dense_filtre": {
+   "juste": 49,
+   "partiel": 3,
+   "faux": 3,
+   "score": 91.8,
+   "simple": 21,
+   "combinee": 8,
+   "obsolete": 12,
+   "piege": 8,
+   "mieux": [],
+   "moins_bien": []
+  },
+  "qdrant_dense_strict": {
+   "juste": 50,
+   "partiel": 3,
+   "faux": 2,
+   "score": 93.6,
+   "simple": 21,
+   "combinee": 8,
+   "obsolete": 13,
+   "piege": 8,
+   "mieux": [
+    "C05",
+    "O03"
+   ],
+   "moins_bien": [
+    "C10"
+   ]
+  },
+  "qdrant_hybride": {
+   "juste": 50,
+   "partiel": 2,
+   "faux": 3,
+   "score": 92.7,
+   "simple": 21,
+   "combinee": 8,
+   "obsolete": 13,
+   "piege": 8,
+   "mieux": [
+    "O03"
+   ],
+   "moins_bien": [
+    "C05"
+   ]
+  },
+  "qdrant_hybride_filtre": {
+   "juste": 48,
+   "partiel": 4,
+   "faux": 3,
+   "score": 90.9,
+   "simple": 21,
+   "combinee": 8,
+   "obsolete": 11,
+   "piege": 8,
+   "mieux": [],
+   "moins_bien": [
+    "O05"
+   ]
+  },
+  "qdrant_hybride_strict": {
+   "juste": 51,
+   "partiel": 3,
+   "faux": 1,
+   "score": 95.5,
+   "simple": 21,
+   "combinee": 8,
+   "obsolete": 13,
+   "piege": 9,
+   "mieux": [
+    "C05",
+    "O03",
+    "P08"
+   ],
+   "moins_bien": [
+    "C10"
+   ]
+  },
+  "rag-relu": {
+   "juste": 49,
+   "partiel": 3,
+   "faux": 3,
+   "score": 91.8,
+   "simple": 21,
+   "combinee": 8,
+   "obsolete": 12,
+   "piege": 8,
+   "mieux": [],
+   "moins_bien": []
+  }
+ },
+ "opinel": {
+  "qdrant_dense": {
+   "juste": 47,
+   "partiel": 4,
+   "faux": 4,
+   "score": 89.1,
+   "simple": 21,
+   "combinee": 8,
+   "obsolete": 9,
+   "piege": 9
+  },
+  "qdrant_dense_filtre": {
+   "juste": 46,
+   "partiel": 6,
+   "faux": 3,
+   "score": 89.1,
+   "simple": 21,
+   "combinee": 6,
+   "obsolete": 10,
+   "piege": 9,
+   "mieux": [
+    "O05",
+    "O12"
+   ],
+   "moins_bien": [
+    "C03",
+    "C05",
+    "S21"
+   ]
+  },
+  "qdrant_dense_strict": {
+   "juste": 45,
+   "partiel": 6,
+   "faux": 4,
+   "score": 87.3,
+   "simple": 21,
+   "combinee": 5,
+   "obsolete": 10,
+   "piege": 9,
+   "mieux": [
+    "O05",
+    "O12"
+   ],
+   "moins_bien": [
+    "C03",
+    "C05",
+    "C10",
+    "S21"
+   ]
+  },
+  "qdrant_hybride": {
+   "juste": 44,
+   "partiel": 5,
+   "faux": 6,
+   "score": 84.5,
+   "simple": 21,
+   "combinee": 6,
+   "obsolete": 8,
+   "piege": 9,
+   "mieux": [],
+   "moins_bien": [
+    "C05",
+    "C09",
+    "O07"
+   ]
+  },
+  "qdrant_hybride_filtre": {
+   "juste": 43,
+   "partiel": 6,
+   "faux": 6,
+   "score": 83.6,
+   "simple": 21,
+   "combinee": 5,
+   "obsolete": 9,
+   "piege": 8,
+   "mieux": [
+    "O12"
+   ],
+   "moins_bien": [
+    "C03",
+    "C05",
+    "C09",
+    "O02",
+    "P08"
+   ]
+  },
+  "qdrant_hybride_strict": {
+   "juste": 45,
+   "partiel": 8,
+   "faux": 2,
+   "score": 89.1,
+   "simple": 21,
+   "combinee": 4,
+   "obsolete": 11,
+   "piege": 9,
+   "mieux": [
+    "O05",
+    "O08",
+    "O12"
+   ],
+   "moins_bien": [
+    "C03",
+    "C05",
+    "C09",
+    "C10"
+   ]
+  },
+  "rag-relu": {
+   "juste": 47,
+   "partiel": 3,
+   "faux": 5,
+   "score": 88.2,
+   "simple": 21,
+   "combinee": 8,
+   "obsolete": 9,
+   "piege": 9,
+   "mieux": [],
+   "moins_bien": [
+    "S21"
+   ]
+  },
+  "qdrant_dense-2": {
+   "juste": 47,
+   "partiel": 3,
+   "faux": 5,
+   "score": 88.2,
+   "simple": 21,
+   "combinee": 8,
+   "obsolete": 9,
+   "piege": 9,
+   "mieux": [],
+   "moins_bien": [
+    "S21"
+   ]
+  },
+  "qdrant_dense-3": {
+   "juste": 47,
+   "partiel": 4,
+   "faux": 4,
+   "score": 89.1,
+   "simple": 21,
+   "combinee": 8,
+   "obsolete": 9,
+   "piege": 9,
+   "mieux": [],
+   "moins_bien": []
+  }
+ }
+}

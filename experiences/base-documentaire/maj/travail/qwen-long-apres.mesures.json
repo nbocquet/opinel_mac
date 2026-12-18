@@ -1,0 +1,9 @@
+{
+ "chargement_modele_s": 4.03,
+ "preremplissage_corpus_s": 60.52,
+ "jetons_corpus": 12957,
+ "pic_memoire_go": 7.59,
+ "modele": "qwen",
+ "approche": "long",
+ "questions": 1
+}

@@ -1,0 +1,57 @@
+{"chargement_modele_s": 4.97}
+S01    2.9s   39 tok | 'Le plafond de remboursement est de 25 € par repas. Si le montant réel est supérieur, seule la somme de 25 € es'
+S02    2.6s   37 tok | "Les notes de frais doivent être saisies dans l'outil Kiosque sous forme de projet, et cela doit être fait avan"
+S03    1.9s   24 tok | 'Le plafond de dépense est de 300 € par nuit à Paris. [notes-de-frais]'
+S04    2.1s   27 tok | 'La validation doit être signée par le propriétaire du dossier ou par un responsable informatique. [acces-dossi'
+S05    2.6s   36 tok | 'La durée maximale est de 2 ans. Un avertissement est envoyé automatiquement lorsque la durée atteint 18 mois. '
+S06    2.0s   25 tok | 'Les comptes sont désactivés le dernier jour travaillé, à 18 h. [depart-collaborateur]'
+S07    2.1s   26 tok | 'La messagerie est effacée automatiquement au bout de 3 mois après le départ du salarié. [messagerie]'
+S08    3.4s   51 tok | "Ne pas éteindre l'ordinateur, mais débranchez-le immédiatement du réseau (câble et Wi-Fi) puis appelez le Poin"
+S09    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+S10    2.9s   41 tok | "Les sauvegardes quotidiennes sont effacées le lundi à 1 h du matin, ce qui signifie qu'elles sont conservées p"
+S11    2.8s   40 tok | "La taille maximale d'une pièce jointe est de 25 Go. Si vous dépassez cette limite, envoyez le fichier via un l"
+S12    2.8s   38 tok | "La salle Loire, située au 1er étage, peut accueillir jusqu'à 20 personnes. Elle est équipée d'une visioconfére"
+S13    1.7s   20 tok | 'Le code du Wi-Fi invité est renouvelé chaque lundi à 0 h. [wifi]'
+S14    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+S15    1.5s   14 tok | 'Le comité achats se réunit le deuxième jeudi de chaque mois.'
+S16    2.0s   24 tok | 'Les mises en production sont gelées du 1er décembre au 10 janvier. [glossaire]'
+S17    2.5s   34 tok | "La double authentification par application d'authentification (comme Google Authenticator ou Authy) est obliga"
+S18    2.6s   36 tok | 'Vous devez prévenir le Point Info sous 24 heures ouvrées. Un avertissement donné hors délai peut entraîner des'
+S19    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+S20    2.6s   35 tok | "L'évaluation d'un logiciel non catalogué prend 10 jours ouvrés à compter de la réception d'une demande complèt"
+S21    3.0s   43 tok | "Non, il est strictement interdit de copier des données clients dans un outil d'IA générative public. Cette règ"
+S22    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+C01    2.7s   35 tok | "Le plafond de 120 € par nuit s'applique si vous voyagez en train de 1re classe ou en avion. [notes-de-frais]"
+C02    2.7s   36 tok | "Contactez le Point Info pour un vérificateur d'identité afin qu'il procède à la réinitialisation de votre doub"
+C03    3.7s   55 tok | "Vous devez initier un appel d'offres car le montant (12 000 €) dépasse le seuil de 10 000 € et le fournisseur "
+C04    3.5s   51 tok | "L'incident doit être déclaré via l'outil Libre-Service, rubrique « Incidents », avant 18 h. Comme il est samed"
+C05    3.9s   59 tok | "Le télétravail depuis l'étranger est limité à 10 jours par an, avec l'obligation d'utiliser un VPN professionn"
+C06    2.8s   40 tok | "Non, un prestataire ne peut jamais obtenir des droits administrateur, même pour une application qu'il développ"
+C07    2.5s   34 tok | 'Le mot de passe initial est envoyé par SMS le matin du premier jour et doit contenir au moins 14 caractères. ['
+C08    3.0s   43 tok | "Vous devez utiliser le modèle de contrat « Client externe » dans l'outil Libre-Service, en spécifiant la taill"
+C09    3.1s   45 tok | "Non, vous ne pouvez pas cumuler les deux indemnités. Si votre déjeuner est remboursé en note de frais, vous n'"
+C10    2.9s   38 tok | 'Vous êtes attendu à 9 h 30 le premier jour. Le guichet du Point Info est ouvert à partir de 13 h. [arrivee-che'
+O01    3.7s   55 tok | "Votre mot de passe doit contenir au moins 14 caractères. Nous recommandons d'utiliser une phrase de passe comp"
+O02    2.8s   40 tok | "Non, le renouvellement périodique n'est plus imposé. Vous devez uniquement changer votre mot de passe immédiat"
+O03    2.8s   39 tok | "Vous devez utiliser le portail Libre-Service pour vous connecter. Cette connexion déclenchera une demande d'au"
+O04    2.9s   40 tok | 'Le télétravail est limité à 2 jours par semaine, avec une durée maximale de 12 mois par an. Cette pratique doi'
+O05    2.8s   39 tok | "Vous devez poser vos congés payés via l'outil Kiosque, dans la rubrique « Absences », en indiquant la période "
+O06    3.0s   42 tok | "Selon l'ancienne procédure de 2020, aujourd'hui obsolète, tout dépense de plus de 500 € HT nécessitait une val"
+O07    2.4s   32 tok | 'Pour un incident critique arrêtant la production (niveau P1), la prise en charge doit intervenir sous 4 heures'
+O08    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+O09    2.2s   29 tok | 'Vous êtes accueilli à 9 h 30 au 1er étage du siège de Lyon. [arrivee-checklist]'
+O10    2.1s   26 tok | "La session d'accueil « Bienvenue chez Tessaline » a lieu le premier lundi de septembre. [arrivee-checklist]"
+O11    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+O12    2.6s   36 tok | 'Votre compte sera verrouillé après 10 tentatives erronées. Le verrouillage dure 15 minutes, durant lesquelles '
+O13    2.5s   34 tok | "Selon l'ancienne procédure de 2019, aujourd'hui obsolète, les salariés bénéficiaient de 25 jours de RTT."
+P01    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P02    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P03    2.1s   26 tok | "Le plafond de remboursement est de 250 € par nuit à l'étranger. [notes-de-frais]"
+P04    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P05    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P06    2.2s   29 tok | 'Les journaux de connexion du VPN sont effacés automatiquement au bout de 30 jours. [vpn-passerelle]'
+P07    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P08    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P09    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P10    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+{"chargement_modele_s": 4.97, "pic_memoire_go": 5.65, "modele": "qwen", "approche": "lora", "questions": 55}

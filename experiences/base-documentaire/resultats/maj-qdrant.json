@@ -1,0 +1,23 @@
+{
+ "chargement_encodeurs_s": 4.34,
+ "mise_a_jour": {
+  "passages": 1,
+  "encodage_s": 1.921,
+  "ecriture_qdrant_s": 0.016
+ },
+ "modeles": {
+  "qwen": {
+   "reponse_avant": "La valeur d'un titre-restaurant est de **10 €** par jour travaillé.\n\n[restauration]",
+   "reponse_apres": "La valeur d'un titre-restaurant est de **11 €** par jour travaillé (10 € jusqu'au 30 novembre 2026).\n\n[restauration]",
+   "latence_apres_s": 7.19,
+   "change": true
+  },
+  "opinel": {
+   "reponse_avant": "La valeur d'un titre-restaurant est de 10 € par jour travaillé, selon le document [restauration].\n\n[restauration]",
+   "reponse_apres": "La valeur d'un titre-restaurant est de 11 € par jour travaillé.  \n[restauration]",
+   "latence_apres_s": 6.54,
+   "change": true
+  }
+ },
+ "changer_statut_s": 0.0048
+}

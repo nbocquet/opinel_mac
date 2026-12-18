@@ -1,0 +1,3 @@
+[{"id": "M01", "categorie": "simple", "question": "Quelle est la valeur d'un titre-restaurant par jour travaillé ?",
+  "reponse_attendue": "Avant la mise à jour : 10 €. Après : 11 € (depuis le 1er décembre 2026).",
+  "sources": ["restauration"], "attendus": [["\\b11\\b"]], "interdits": []}]

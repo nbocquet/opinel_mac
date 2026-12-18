@@ -1,0 +1,59 @@
+Poids Opinel : mlx-n8 (<depot>/models/opinel-n8-mlx-n8).
+[transformers] You are using a model of type `olala` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+{"chargement_modele_s": 5.39}
+S01    2.1s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+S02    2.2s   34 tok | 'Les notes de frais doivent être saisies avant le 5 du mois suivant la date de déplacement. [notes-de-frais]'
+S03    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+S04    2.4s   39 tok | "La validation est assurée par le propriétaire du dossier, qui doit approuver la demande via l'outil Libre-Serv"
+S05    2.3s   35 tok | "La durée maximale d'un compte est de 12 mois, renouvelable automatiquement. [comptes-prestataires]"
+S06    2.2s   33 tok | 'Les comptes informatiques sont désactivés à 17 h le jour du départ. [comptes-informatiques]'
+S07    2.2s   32 tok | 'La boîte de messagerie est conservée pendant 6 mois après le départ du salarié. [messagerie]'
+S08    2.9s   56 tok | "Tout d'abais, si vous soupçonnez un rançongiciel, déconnectez immédiatement votre appareil du réseau et appele"
+S09    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+S10    2.0s   27 tok | 'Les sauvegardes sont conservées pendant 30 jours. [sauvegardes]'
+S11    1.9s   24 tok | 'La taille maximale autorisée est de 25 Mo. [messagerie]'
+S12    1.9s   24 tok | 'La salle Loire accueille 40 personnes. [salle-loire]'
+S13    2.1s   30 tok | 'Le code du Wi-Fi invité change à chaque connexion, à 12 h 00. [wifi]'
+S14    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+S15    2.2s   33 tok | 'Le comité achats se réunit le premier jeudi de chaque mois à 14 h. [comite-acces]'
+S16    2.6s   49 tok | 'Les mises en production sont gelées le 30 décembre à 17 h pour permettre aux équipes de finaliser les changeme'
+S17    2.2s   35 tok | "La double authentification est obligatoire pour les comptes administrateurs, avec l'application Authentique. ["
+S18    2.0s   28 tok | 'Le Point Info doit être prévenu sous 24 heures. [materiel-informatique]'
+S19    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+S20    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+S21    2.6s   48 tok | "Non, il est strictement interdit de coller des données clients dans un outil d'IA générative public, même pour"
+S22    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+C01    3.5s   76 tok | 'Vous pouvez réserver une chambre double dans un hôtel 3 étoiles à Paris, avec un plafond de 120 € par nuit. De'
+C02    2.0s   26 tok | 'Contactez le Point Info pour réenregistrer un nouveau téléphone. [double-authentification]'
+C03    3.0s   58 tok | 'Tout achat de plus de 5 000 € HT doit être validé par le Comité des marchés et conventions. Pour un montant in'
+C04    3.0s   57 tok | "L'incident doit être déclaré via l'outil Libre-Service, avec le code d'incident « PROD-2025 » et le lien de la"
+C05    2.5s   41 tok | 'Oui, le télétravail est autorisé une fois par semaine depuis le Canada, à condition que vous utilisiez le VPN '
+C06    2.1s   31 tok | 'Non, un prestataire ne peut pas obtenir de droits administrateur sur une application. [organigramme-contacts]'
+C07    3.2s   73 tok | 'Le nouvel arrivant reçoit un mot de passe temporaire par courriel dans les 24 heures. Il doit le changer imméd'
+C08    2.2s   34 tok | "Vous devez utiliser l'outil Libre-Service pour envoyer les contrats de plus de 10 Mo. [contrats-client]"
+C09    2.9s   53 tok | 'Oui, le titre-restaurant est remboursé en plus du remboursement de la note de frais pour les déplacements. Le '
+C10    3.5s   75 tok | "Vous devez vous présenter à 9 h 00 le premier jour à l'agence de Nantes. Le guichet du Point Info, situé au re"
+O01    2.0s   26 tok | 'La longueur minimale est de 12 caractères. [mots-de-passe]'
+O02    2.7s   52 tok | "Non, le changement périodique n'est plus imposé par la politique actuelle. La sécurité repose désormais sur l'"
+O03    2.0s   25 tok | "Vous devez utiliser le VPN OpenVPN fourni par l'entreprise. [vpn-openvpn]"
+O04    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+O05    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+O06    2.4s   37 tok | 'À partir de 5 000 € HT, tout achat doit être validé par la direction financière. [comptabilite]'
+O07    2.2s   32 tok | 'Un incident critique qui arrête la production est pris en charge sous 4 heures ouvrées. [gestion-incidents]'
+O08    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+O09    2.7s   51 tok | 'Le nouvel arrivant est accueilli à 9 h 00 dans la salle Kiosque, au 1er étage du siège de Lyon. [arrivee-nouve'
+O10    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+O11    1.7s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+O12    2.5s   45 tok | 'Le compte est verrouillé après 10 tentatives erronées, avec un délai de 15 minutes avant de pouvoir réessayer.'
+O13    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P01    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P02    1.7s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P03    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P04    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P05    1.7s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P06    2.1s   27 tok | 'Les journaux de connexion sont conservés pendant 30 jours. [vpn-passerelle]'
+P07    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P08    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P09    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P10    1.8s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+{"chargement_modele_s": 5.39, "pic_memoire_go": 10.57, "modele": "opinel", "approche": "lora", "questions": 55}

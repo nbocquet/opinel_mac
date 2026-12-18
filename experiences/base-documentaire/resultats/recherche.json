@@ -1,0 +1,3289 @@
+{
+ "numpy": {
+  "par_categorie": {
+   "simple": {
+    "n": 22,
+    "une_source": 22,
+    "toutes_sources": 22
+   },
+   "total": {
+    "n": 45,
+    "une_source": 45,
+    "toutes_sources": 41
+   },
+   "combinee": {
+    "n": 10,
+    "une_source": 10,
+    "toutes_sources": 6
+   },
+   "obsolete": {
+    "n": 13,
+    "une_source": 13,
+    "toutes_sources": 13
+   }
+  },
+  "passages_recuperes": {
+   "obsolete": 26,
+   "partielle": 19
+  },
+  "sources_manquantes": {
+   "C02": [
+    "incidents-securite"
+   ],
+   "C04": [
+    "astreinte"
+   ],
+   "C05": [
+    "teletravail"
+   ],
+   "C06": [
+    "comptes-prestataires"
+   ]
+  },
+  "encodage_requete": {
+   "mediane_ms": 37.009,
+   "p95_ms": 41.736
+  },
+  "recherche": {
+   "mediane_ms": 0.02,
+   "p95_ms": 0.031
+  },
+  "pages": {
+   "S01": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "restauration",
+    "achats-2020"
+   ],
+   "S02": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "achats-2020",
+    "faq-nouveaux-arrivants"
+   ],
+   "S03": [
+    "notes-de-frais",
+    "salles-reunion",
+    "salles-reunion",
+    "arrivee-checklist",
+    "astreinte"
+   ],
+   "S04": [
+    "acces-dossiers-partages",
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "achats"
+   ],
+   "S05": [
+    "comptes-prestataires",
+    "faq-nouveaux-arrivants",
+    "demandes-acces",
+    "astreinte",
+    "arrivee-checklist"
+   ],
+   "S06": [
+    "depart-collaborateur",
+    "depart-collaborateur",
+    "verrouillage-poste",
+    "comptes-informatiques",
+    "arrivee-checklist"
+   ],
+   "S07": [
+    "depart-collaborateur",
+    "verrouillage-poste",
+    "arrivee-procedure-2021",
+    "arrivee-checklist",
+    "faq-nouveaux-arrivants"
+   ],
+   "S08": [
+    "incidents-securite",
+    "incidents-securite",
+    "incidents-securite",
+    "verrouillage-poste",
+    "depart-collaborateur"
+   ],
+   "S09": [
+    "astreinte",
+    "notes-de-frais",
+    "achats-2020",
+    "notes-de-frais",
+    "support-informatique"
+   ],
+   "S10": [
+    "sauvegardes",
+    "sauvegardes",
+    "sauvegardes",
+    "verrouillage-poste",
+    "faq-nouveaux-arrivants"
+   ],
+   "S11": [
+    "messagerie",
+    "depart-collaborateur",
+    "politique-mots-de-passe",
+    "incidents-securite",
+    "politique-mots-de-passe-2019"
+   ],
+   "S12": [
+    "salles-reunion",
+    "salles-reunion",
+    "parking-mobilite",
+    "salles-reunion",
+    "arrivee-checklist"
+   ],
+   "S13": [
+    "wifi",
+    "double-authentification",
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "double-authentification"
+   ],
+   "S14": [
+    "parking-mobilite",
+    "parking-mobilite",
+    "notes-de-frais",
+    "carte-affaires",
+    "deplacements"
+   ],
+   "S15": [
+    "achats",
+    "achats",
+    "achats",
+    "mises-en-production",
+    "achats"
+   ],
+   "S16": [
+    "mises-en-production",
+    "mises-en-production",
+    "mises-en-production",
+    "entretiens-annuels",
+    "entretiens-annuels"
+   ],
+   "S17": [
+    "double-authentification",
+    "politique-mots-de-passe",
+    "double-authentification",
+    "demandes-acces",
+    "comptes-informatiques"
+   ],
+   "S18": [
+    "incidents-securite",
+    "support-informatique",
+    "support-informatique",
+    "note-service-numero-support",
+    "materiel-nouvel-arrivant"
+   ],
+   "S19": [
+    "conges-evenements-familiaux",
+    "conges-procedure-2019",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes"
+   ],
+   "S20": [
+    "logiciels-autorises",
+    "commande-materiel",
+    "demandes-acces",
+    "demandes-acces",
+    "arrivee-checklist"
+   ],
+   "S21": [
+    "logiciels-autorises",
+    "logiciels-autorises",
+    "classification-donnees",
+    "glossaire",
+    "comptes-informatiques"
+   ],
+   "S22": [
+    "formation",
+    "formation",
+    "formation",
+    "formation",
+    "teletravail"
+   ],
+   "C01": [
+    "deplacements",
+    "notes-de-frais",
+    "deplacements",
+    "arrivee-checklist",
+    "restauration"
+   ],
+   "C02": [
+    "double-authentification",
+    "double-authentification",
+    "double-authentification",
+    "politique-mots-de-passe",
+    "materiel-nouvel-arrivant"
+   ],
+   "C03": [
+    "achats-2020",
+    "achats",
+    "achats",
+    "achats",
+    "referencement-fournisseurs"
+   ],
+   "C04": [
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents-2020",
+    "gestion-incidents"
+   ],
+   "C05": [
+    "vpn-passerelle",
+    "vpn-openvpn-2022",
+    "faq-nouveaux-arrivants",
+    "vpn-passerelle",
+    "vpn-passerelle"
+   ],
+   "C06": [
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "logiciels-autorises"
+   ],
+   "C07": [
+    "comptes-informatiques",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe-2019",
+    "arrivee-procedure-2021",
+    "faq-nouveaux-arrivants"
+   ],
+   "C08": [
+    "messagerie",
+    "comptes-prestataires",
+    "classification-donnees",
+    "teletravail-2021",
+    "teletravail"
+   ],
+   "C09": [
+    "restauration",
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "C10": [
+    "arrivee-checklist",
+    "support-informatique",
+    "materiel-nouvel-arrivant",
+    "note-service-numero-support",
+    "support-informatique"
+   ],
+   "O01": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe-2019",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe"
+   ],
+   "O02": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe-2019",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "comptes-informatiques"
+   ],
+   "O03": [
+    "wifi",
+    "faq-nouveaux-arrivants",
+    "teletravail",
+    "vpn-passerelle",
+    "organigramme-contacts"
+   ],
+   "O04": [
+    "teletravail",
+    "teletravail",
+    "teletravail-2021",
+    "teletravail",
+    "conges-payes"
+   ],
+   "O05": [
+    "conges-payes",
+    "conges-procedure-2019",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes"
+   ],
+   "O06": [
+    "achats",
+    "achats-2020",
+    "achats",
+    "achats",
+    "carte-affaires"
+   ],
+   "O07": [
+    "gestion-incidents",
+    "gestion-incidents-2020",
+    "gestion-incidents",
+    "gestion-incidents",
+    "mises-en-production"
+   ],
+   "O08": [
+    "note-service-numero-support",
+    "support-informatique",
+    "support-informatique",
+    "support-informatique",
+    "organigramme-contacts"
+   ],
+   "O09": [
+    "arrivee-checklist",
+    "arrivee-procedure-2021",
+    "arrivee-checklist",
+    "materiel-nouvel-arrivant",
+    "arrivee-checklist"
+   ],
+   "O10": [
+    "arrivee-checklist",
+    "presentation-entreprise",
+    "cse",
+    "presentation-entreprise",
+    "presentation-entreprise"
+   ],
+   "O11": [
+    "teletravail",
+    "teletravail-2021",
+    "teletravail",
+    "teletravail",
+    "teletravail"
+   ],
+   "O12": [
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "politique-mots-de-passe-2019",
+    "verrouillage-poste",
+    "comptes-informatiques"
+   ],
+   "O13": [
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "conges-procedure-2019",
+    "conges-payes"
+   ],
+   "P01": [
+    "mutuelle-prevoyance",
+    "astreinte",
+    "formation",
+    "achats",
+    "entretiens-annuels"
+   ],
+   "P02": [
+    "organigramme-contacts",
+    "presentation-entreprise",
+    "support-informatique",
+    "support-informatique",
+    "note-service-numero-support"
+   ],
+   "P03": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "restauration",
+    "astreinte"
+   ],
+   "P04": [
+    "salles-reunion",
+    "parking-mobilite",
+    "presentation-entreprise",
+    "arrivee-checklist",
+    "parking-mobilite"
+   ],
+   "P05": [
+    "materiel-nouvel-arrivant",
+    "teletravail",
+    "double-authentification",
+    "materiel-nouvel-arrivant",
+    "incidents-securite"
+   ],
+   "P06": [
+    "faq-nouveaux-arrivants",
+    "vpn-openvpn-2022",
+    "vpn-passerelle",
+    "vpn-passerelle",
+    "sauvegardes"
+   ],
+   "P07": [
+    "wifi",
+    "double-authentification",
+    "comptes-informatiques",
+    "double-authentification",
+    "faq-nouveaux-arrivants"
+   ],
+   "P08": [
+    "conges-evenements-familiaux",
+    "conges-payes",
+    "conges-procedure-2019",
+    "conges-payes",
+    "conges-payes"
+   ],
+   "P09": [
+    "teletravail",
+    "teletravail-2021",
+    "arrivee-procedure-2021",
+    "formation",
+    "materiel-nouvel-arrivant"
+   ],
+   "P10": [
+    "presentation-entreprise",
+    "presentation-entreprise",
+    "presentation-entreprise",
+    "charte-documentation",
+    "politique-mots-de-passe"
+   ]
+  }
+ },
+ "qdrant_dense": {
+  "par_categorie": {
+   "simple": {
+    "n": 22,
+    "une_source": 22,
+    "toutes_sources": 22
+   },
+   "total": {
+    "n": 45,
+    "une_source": 45,
+    "toutes_sources": 41
+   },
+   "combinee": {
+    "n": 10,
+    "une_source": 10,
+    "toutes_sources": 6
+   },
+   "obsolete": {
+    "n": 13,
+    "une_source": 13,
+    "toutes_sources": 13
+   }
+  },
+  "passages_recuperes": {
+   "obsolete": 26,
+   "partielle": 19
+  },
+  "sources_manquantes": {
+   "C02": [
+    "incidents-securite"
+   ],
+   "C04": [
+    "astreinte"
+   ],
+   "C05": [
+    "teletravail"
+   ],
+   "C06": [
+    "comptes-prestataires"
+   ]
+  },
+  "passages_differents_de_numpy": [],
+  "ecart_score_max": 1.417510986367887e-07,
+  "encodage_requete": {
+   "mediane_ms": 37.52,
+   "p95_ms": 42.13
+  },
+  "recherche": {
+   "mediane_ms": 1.27,
+   "p95_ms": 1.6
+  },
+  "pages": {
+   "S01": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "restauration",
+    "achats-2020"
+   ],
+   "S02": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "achats-2020",
+    "faq-nouveaux-arrivants"
+   ],
+   "S03": [
+    "notes-de-frais",
+    "salles-reunion",
+    "salles-reunion",
+    "arrivee-checklist",
+    "astreinte"
+   ],
+   "S04": [
+    "acces-dossiers-partages",
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "achats"
+   ],
+   "S05": [
+    "comptes-prestataires",
+    "faq-nouveaux-arrivants",
+    "demandes-acces",
+    "astreinte",
+    "arrivee-checklist"
+   ],
+   "S06": [
+    "depart-collaborateur",
+    "depart-collaborateur",
+    "verrouillage-poste",
+    "comptes-informatiques",
+    "arrivee-checklist"
+   ],
+   "S07": [
+    "depart-collaborateur",
+    "verrouillage-poste",
+    "arrivee-procedure-2021",
+    "arrivee-checklist",
+    "faq-nouveaux-arrivants"
+   ],
+   "S08": [
+    "incidents-securite",
+    "incidents-securite",
+    "incidents-securite",
+    "verrouillage-poste",
+    "depart-collaborateur"
+   ],
+   "S09": [
+    "astreinte",
+    "notes-de-frais",
+    "achats-2020",
+    "notes-de-frais",
+    "support-informatique"
+   ],
+   "S10": [
+    "sauvegardes",
+    "sauvegardes",
+    "sauvegardes",
+    "verrouillage-poste",
+    "faq-nouveaux-arrivants"
+   ],
+   "S11": [
+    "messagerie",
+    "depart-collaborateur",
+    "politique-mots-de-passe",
+    "incidents-securite",
+    "politique-mots-de-passe-2019"
+   ],
+   "S12": [
+    "salles-reunion",
+    "salles-reunion",
+    "parking-mobilite",
+    "salles-reunion",
+    "arrivee-checklist"
+   ],
+   "S13": [
+    "wifi",
+    "double-authentification",
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "double-authentification"
+   ],
+   "S14": [
+    "parking-mobilite",
+    "parking-mobilite",
+    "notes-de-frais",
+    "carte-affaires",
+    "deplacements"
+   ],
+   "S15": [
+    "achats",
+    "achats",
+    "achats",
+    "mises-en-production",
+    "achats"
+   ],
+   "S16": [
+    "mises-en-production",
+    "mises-en-production",
+    "mises-en-production",
+    "entretiens-annuels",
+    "entretiens-annuels"
+   ],
+   "S17": [
+    "double-authentification",
+    "politique-mots-de-passe",
+    "double-authentification",
+    "demandes-acces",
+    "comptes-informatiques"
+   ],
+   "S18": [
+    "incidents-securite",
+    "support-informatique",
+    "support-informatique",
+    "note-service-numero-support",
+    "materiel-nouvel-arrivant"
+   ],
+   "S19": [
+    "conges-evenements-familiaux",
+    "conges-procedure-2019",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes"
+   ],
+   "S20": [
+    "logiciels-autorises",
+    "commande-materiel",
+    "demandes-acces",
+    "demandes-acces",
+    "arrivee-checklist"
+   ],
+   "S21": [
+    "logiciels-autorises",
+    "logiciels-autorises",
+    "classification-donnees",
+    "glossaire",
+    "comptes-informatiques"
+   ],
+   "S22": [
+    "formation",
+    "formation",
+    "formation",
+    "formation",
+    "teletravail"
+   ],
+   "C01": [
+    "deplacements",
+    "notes-de-frais",
+    "deplacements",
+    "arrivee-checklist",
+    "restauration"
+   ],
+   "C02": [
+    "double-authentification",
+    "double-authentification",
+    "double-authentification",
+    "politique-mots-de-passe",
+    "materiel-nouvel-arrivant"
+   ],
+   "C03": [
+    "achats-2020",
+    "achats",
+    "achats",
+    "achats",
+    "referencement-fournisseurs"
+   ],
+   "C04": [
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents-2020",
+    "gestion-incidents"
+   ],
+   "C05": [
+    "vpn-passerelle",
+    "vpn-openvpn-2022",
+    "faq-nouveaux-arrivants",
+    "vpn-passerelle",
+    "vpn-passerelle"
+   ],
+   "C06": [
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "logiciels-autorises"
+   ],
+   "C07": [
+    "comptes-informatiques",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe-2019",
+    "arrivee-procedure-2021",
+    "faq-nouveaux-arrivants"
+   ],
+   "C08": [
+    "messagerie",
+    "comptes-prestataires",
+    "classification-donnees",
+    "teletravail-2021",
+    "teletravail"
+   ],
+   "C09": [
+    "restauration",
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "C10": [
+    "arrivee-checklist",
+    "support-informatique",
+    "materiel-nouvel-arrivant",
+    "note-service-numero-support",
+    "support-informatique"
+   ],
+   "O01": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe-2019",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe"
+   ],
+   "O02": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe-2019",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "comptes-informatiques"
+   ],
+   "O03": [
+    "wifi",
+    "faq-nouveaux-arrivants",
+    "teletravail",
+    "vpn-passerelle",
+    "organigramme-contacts"
+   ],
+   "O04": [
+    "teletravail",
+    "teletravail",
+    "teletravail-2021",
+    "teletravail",
+    "conges-payes"
+   ],
+   "O05": [
+    "conges-payes",
+    "conges-procedure-2019",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes"
+   ],
+   "O06": [
+    "achats",
+    "achats-2020",
+    "achats",
+    "achats",
+    "carte-affaires"
+   ],
+   "O07": [
+    "gestion-incidents",
+    "gestion-incidents-2020",
+    "gestion-incidents",
+    "gestion-incidents",
+    "mises-en-production"
+   ],
+   "O08": [
+    "note-service-numero-support",
+    "support-informatique",
+    "support-informatique",
+    "support-informatique",
+    "organigramme-contacts"
+   ],
+   "O09": [
+    "arrivee-checklist",
+    "arrivee-procedure-2021",
+    "arrivee-checklist",
+    "materiel-nouvel-arrivant",
+    "arrivee-checklist"
+   ],
+   "O10": [
+    "arrivee-checklist",
+    "presentation-entreprise",
+    "cse",
+    "presentation-entreprise",
+    "presentation-entreprise"
+   ],
+   "O11": [
+    "teletravail",
+    "teletravail-2021",
+    "teletravail",
+    "teletravail",
+    "teletravail"
+   ],
+   "O12": [
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "politique-mots-de-passe-2019",
+    "verrouillage-poste",
+    "comptes-informatiques"
+   ],
+   "O13": [
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "conges-procedure-2019",
+    "conges-payes"
+   ],
+   "P01": [
+    "mutuelle-prevoyance",
+    "astreinte",
+    "formation",
+    "achats",
+    "entretiens-annuels"
+   ],
+   "P02": [
+    "organigramme-contacts",
+    "presentation-entreprise",
+    "support-informatique",
+    "support-informatique",
+    "note-service-numero-support"
+   ],
+   "P03": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "restauration",
+    "astreinte"
+   ],
+   "P04": [
+    "salles-reunion",
+    "parking-mobilite",
+    "presentation-entreprise",
+    "arrivee-checklist",
+    "parking-mobilite"
+   ],
+   "P05": [
+    "materiel-nouvel-arrivant",
+    "teletravail",
+    "double-authentification",
+    "materiel-nouvel-arrivant",
+    "incidents-securite"
+   ],
+   "P06": [
+    "faq-nouveaux-arrivants",
+    "vpn-openvpn-2022",
+    "vpn-passerelle",
+    "vpn-passerelle",
+    "sauvegardes"
+   ],
+   "P07": [
+    "wifi",
+    "double-authentification",
+    "comptes-informatiques",
+    "double-authentification",
+    "faq-nouveaux-arrivants"
+   ],
+   "P08": [
+    "conges-evenements-familiaux",
+    "conges-payes",
+    "conges-procedure-2019",
+    "conges-payes",
+    "conges-payes"
+   ],
+   "P09": [
+    "teletravail",
+    "teletravail-2021",
+    "arrivee-procedure-2021",
+    "formation",
+    "materiel-nouvel-arrivant"
+   ],
+   "P10": [
+    "presentation-entreprise",
+    "presentation-entreprise",
+    "presentation-entreprise",
+    "charte-documentation",
+    "politique-mots-de-passe"
+   ]
+  }
+ },
+ "qdrant_dense_filtre": {
+  "par_categorie": {
+   "simple": {
+    "n": 22,
+    "une_source": 22,
+    "toutes_sources": 22
+   },
+   "total": {
+    "n": 45,
+    "une_source": 45,
+    "toutes_sources": 42
+   },
+   "combinee": {
+    "n": 10,
+    "une_source": 10,
+    "toutes_sources": 7
+   },
+   "obsolete": {
+    "n": 13,
+    "une_source": 13,
+    "toutes_sources": 13
+   }
+  },
+  "passages_recuperes": {
+   "obsolete": 0,
+   "partielle": 19
+  },
+  "sources_manquantes": {
+   "C02": [
+    "incidents-securite"
+   ],
+   "C04": [
+    "astreinte"
+   ],
+   "C06": [
+    "comptes-prestataires"
+   ]
+  },
+  "passages_differents_de_numpy": [
+   "S01",
+   "S02",
+   "S07",
+   "S09",
+   "S11",
+   "S19",
+   "C03",
+   "C04",
+   "C05",
+   "C07",
+   "C08",
+   "O01",
+   "O02",
+   "O04",
+   "O05",
+   "O06",
+   "O07",
+   "O09",
+   "O11",
+   "O12",
+   "O13",
+   "P06",
+   "P08",
+   "P09"
+  ],
+  "ecart_score_max": null,
+  "encodage_requete": {
+   "mediane_ms": 37.57,
+   "p95_ms": 42.26
+  },
+  "recherche": {
+   "mediane_ms": 1.27,
+   "p95_ms": 1.58
+  },
+  "pages": {
+   "S01": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "restauration",
+    "carte-affaires"
+   ],
+   "S02": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "faq-nouveaux-arrivants",
+    "carte-affaires"
+   ],
+   "S03": [
+    "notes-de-frais",
+    "salles-reunion",
+    "salles-reunion",
+    "arrivee-checklist",
+    "astreinte"
+   ],
+   "S04": [
+    "acces-dossiers-partages",
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "achats"
+   ],
+   "S05": [
+    "comptes-prestataires",
+    "faq-nouveaux-arrivants",
+    "demandes-acces",
+    "astreinte",
+    "arrivee-checklist"
+   ],
+   "S06": [
+    "depart-collaborateur",
+    "depart-collaborateur",
+    "verrouillage-poste",
+    "comptes-informatiques",
+    "arrivee-checklist"
+   ],
+   "S07": [
+    "depart-collaborateur",
+    "verrouillage-poste",
+    "arrivee-checklist",
+    "faq-nouveaux-arrivants",
+    "depart-collaborateur"
+   ],
+   "S08": [
+    "incidents-securite",
+    "incidents-securite",
+    "incidents-securite",
+    "verrouillage-poste",
+    "depart-collaborateur"
+   ],
+   "S09": [
+    "astreinte",
+    "notes-de-frais",
+    "notes-de-frais",
+    "support-informatique",
+    "notes-de-frais"
+   ],
+   "S10": [
+    "sauvegardes",
+    "sauvegardes",
+    "sauvegardes",
+    "verrouillage-poste",
+    "faq-nouveaux-arrivants"
+   ],
+   "S11": [
+    "messagerie",
+    "depart-collaborateur",
+    "politique-mots-de-passe",
+    "incidents-securite",
+    "salles-reunion"
+   ],
+   "S12": [
+    "salles-reunion",
+    "salles-reunion",
+    "parking-mobilite",
+    "salles-reunion",
+    "arrivee-checklist"
+   ],
+   "S13": [
+    "wifi",
+    "double-authentification",
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "double-authentification"
+   ],
+   "S14": [
+    "parking-mobilite",
+    "parking-mobilite",
+    "notes-de-frais",
+    "carte-affaires",
+    "deplacements"
+   ],
+   "S15": [
+    "achats",
+    "achats",
+    "achats",
+    "mises-en-production",
+    "achats"
+   ],
+   "S16": [
+    "mises-en-production",
+    "mises-en-production",
+    "mises-en-production",
+    "entretiens-annuels",
+    "entretiens-annuels"
+   ],
+   "S17": [
+    "double-authentification",
+    "politique-mots-de-passe",
+    "double-authentification",
+    "demandes-acces",
+    "comptes-informatiques"
+   ],
+   "S18": [
+    "incidents-securite",
+    "support-informatique",
+    "support-informatique",
+    "note-service-numero-support",
+    "materiel-nouvel-arrivant"
+   ],
+   "S19": [
+    "conges-evenements-familiaux",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "teletravail"
+   ],
+   "S20": [
+    "logiciels-autorises",
+    "commande-materiel",
+    "demandes-acces",
+    "demandes-acces",
+    "arrivee-checklist"
+   ],
+   "S21": [
+    "logiciels-autorises",
+    "logiciels-autorises",
+    "classification-donnees",
+    "glossaire",
+    "comptes-informatiques"
+   ],
+   "S22": [
+    "formation",
+    "formation",
+    "formation",
+    "formation",
+    "teletravail"
+   ],
+   "C01": [
+    "deplacements",
+    "notes-de-frais",
+    "deplacements",
+    "arrivee-checklist",
+    "restauration"
+   ],
+   "C02": [
+    "double-authentification",
+    "double-authentification",
+    "double-authentification",
+    "politique-mots-de-passe",
+    "materiel-nouvel-arrivant"
+   ],
+   "C03": [
+    "achats",
+    "achats",
+    "achats",
+    "referencement-fournisseurs",
+    "achats"
+   ],
+   "C04": [
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents",
+    "mises-en-production"
+   ],
+   "C05": [
+    "vpn-passerelle",
+    "faq-nouveaux-arrivants",
+    "vpn-passerelle",
+    "vpn-passerelle",
+    "teletravail"
+   ],
+   "C06": [
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "logiciels-autorises"
+   ],
+   "C07": [
+    "comptes-informatiques",
+    "politique-mots-de-passe",
+    "faq-nouveaux-arrivants",
+    "politique-mots-de-passe",
+    "double-authentification"
+   ],
+   "C08": [
+    "messagerie",
+    "comptes-prestataires",
+    "classification-donnees",
+    "teletravail",
+    "arrivee-checklist"
+   ],
+   "C09": [
+    "restauration",
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "C10": [
+    "arrivee-checklist",
+    "support-informatique",
+    "materiel-nouvel-arrivant",
+    "note-service-numero-support",
+    "support-informatique"
+   ],
+   "O01": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "comptes-informatiques"
+   ],
+   "O02": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "double-authentification"
+   ],
+   "O03": [
+    "wifi",
+    "faq-nouveaux-arrivants",
+    "teletravail",
+    "vpn-passerelle",
+    "organigramme-contacts"
+   ],
+   "O04": [
+    "teletravail",
+    "teletravail",
+    "teletravail",
+    "conges-payes",
+    "teletravail"
+   ],
+   "O05": [
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "conges-evenements-familiaux"
+   ],
+   "O06": [
+    "achats",
+    "achats",
+    "achats",
+    "carte-affaires",
+    "achats"
+   ],
+   "O07": [
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents",
+    "mises-en-production",
+    "astreinte"
+   ],
+   "O08": [
+    "note-service-numero-support",
+    "support-informatique",
+    "support-informatique",
+    "support-informatique",
+    "organigramme-contacts"
+   ],
+   "O09": [
+    "arrivee-checklist",
+    "arrivee-checklist",
+    "materiel-nouvel-arrivant",
+    "arrivee-checklist",
+    "parking-mobilite"
+   ],
+   "O10": [
+    "arrivee-checklist",
+    "presentation-entreprise",
+    "cse",
+    "presentation-entreprise",
+    "presentation-entreprise"
+   ],
+   "O11": [
+    "teletravail",
+    "teletravail",
+    "teletravail",
+    "teletravail",
+    "restauration"
+   ],
+   "O12": [
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "verrouillage-poste",
+    "comptes-informatiques",
+    "double-authentification"
+   ],
+   "O13": [
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "teletravail"
+   ],
+   "P01": [
+    "mutuelle-prevoyance",
+    "astreinte",
+    "formation",
+    "achats",
+    "entretiens-annuels"
+   ],
+   "P02": [
+    "organigramme-contacts",
+    "presentation-entreprise",
+    "support-informatique",
+    "support-informatique",
+    "note-service-numero-support"
+   ],
+   "P03": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "restauration",
+    "astreinte"
+   ],
+   "P04": [
+    "salles-reunion",
+    "parking-mobilite",
+    "presentation-entreprise",
+    "arrivee-checklist",
+    "parking-mobilite"
+   ],
+   "P05": [
+    "materiel-nouvel-arrivant",
+    "teletravail",
+    "double-authentification",
+    "materiel-nouvel-arrivant",
+    "incidents-securite"
+   ],
+   "P06": [
+    "faq-nouveaux-arrivants",
+    "vpn-passerelle",
+    "vpn-passerelle",
+    "sauvegardes",
+    "vpn-passerelle"
+   ],
+   "P07": [
+    "wifi",
+    "double-authentification",
+    "comptes-informatiques",
+    "double-authentification",
+    "faq-nouveaux-arrivants"
+   ],
+   "P08": [
+    "conges-evenements-familiaux",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "teletravail"
+   ],
+   "P09": [
+    "teletravail",
+    "formation",
+    "materiel-nouvel-arrivant",
+    "arrivee-checklist",
+    "entretiens-annuels"
+   ],
+   "P10": [
+    "presentation-entreprise",
+    "presentation-entreprise",
+    "presentation-entreprise",
+    "charte-documentation",
+    "politique-mots-de-passe"
+   ]
+  }
+ },
+ "qdrant_hybride": {
+  "par_categorie": {
+   "simple": {
+    "n": 22,
+    "une_source": 22,
+    "toutes_sources": 22
+   },
+   "total": {
+    "n": 45,
+    "une_source": 44,
+    "toutes_sources": 41
+   },
+   "combinee": {
+    "n": 10,
+    "une_source": 10,
+    "toutes_sources": 7
+   },
+   "obsolete": {
+    "n": 13,
+    "une_source": 12,
+    "toutes_sources": 12
+   }
+  },
+  "passages_recuperes": {
+   "obsolete": 21,
+   "partielle": 26
+  },
+  "sources_manquantes": {
+   "C02": [
+    "incidents-securite"
+   ],
+   "C03": [
+    "referencement-fournisseurs"
+   ],
+   "C04": [
+    "astreinte"
+   ],
+   "O03": [
+    "vpn-passerelle"
+   ]
+  },
+  "passages_differents_de_numpy": [
+   "S01",
+   "S02",
+   "S03",
+   "S04",
+   "S05",
+   "S06",
+   "S07",
+   "S08",
+   "S09",
+   "S10",
+   "S11",
+   "S12",
+   "S13",
+   "S14",
+   "S15",
+   "S16",
+   "S17",
+   "S18",
+   "S19",
+   "S20",
+   "S21",
+   "S22",
+   "C01",
+   "C02",
+   "C03",
+   "C04",
+   "C05",
+   "C06",
+   "C07",
+   "C08",
+   "C09",
+   "C10",
+   "O01",
+   "O02",
+   "O03",
+   "O04",
+   "O05",
+   "O06",
+   "O07",
+   "O08",
+   "O09",
+   "O10",
+   "O13",
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10"
+  ],
+  "ecart_score_max": null,
+  "encodage_requete": {
+   "mediane_ms": 37.7,
+   "p95_ms": 42.52
+  },
+  "recherche": {
+   "mediane_ms": 1.3,
+   "p95_ms": 1.55
+  },
+  "pages": {
+   "S01": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "restauration",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "S02": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires",
+    "notes-de-frais",
+    "faq-nouveaux-arrivants"
+   ],
+   "S03": [
+    "notes-de-frais",
+    "carte-affaires",
+    "salles-reunion",
+    "astreinte",
+    "deplacements"
+   ],
+   "S04": [
+    "acces-dossiers-partages",
+    "demandes-acces",
+    "demandes-acces",
+    "glossaire",
+    "vpn-passerelle"
+   ],
+   "S05": [
+    "comptes-prestataires",
+    "demandes-acces",
+    "faq-nouveaux-arrivants",
+    "politique-mots-de-passe",
+    "formation"
+   ],
+   "S06": [
+    "depart-collaborateur",
+    "verrouillage-poste",
+    "comptes-prestataires",
+    "depart-collaborateur",
+    "comptes-informatiques"
+   ],
+   "S07": [
+    "depart-collaborateur",
+    "faq-nouveaux-arrivants",
+    "teletravail",
+    "verrouillage-poste",
+    "messagerie"
+   ],
+   "S08": [
+    "incidents-securite",
+    "incidents-securite",
+    "incidents-securite",
+    "vpn-depannage",
+    "logiciels-autorises"
+   ],
+   "S09": [
+    "astreinte",
+    "achats",
+    "support-informatique",
+    "notes-de-frais",
+    "gestion-incidents"
+   ],
+   "S10": [
+    "sauvegardes",
+    "sauvegardes",
+    "faq-nouveaux-arrivants",
+    "sauvegardes",
+    "teletravail"
+   ],
+   "S11": [
+    "messagerie",
+    "depart-collaborateur",
+    "politique-mots-de-passe",
+    "visiteurs",
+    "incidents-securite"
+   ],
+   "S12": [
+    "salles-reunion",
+    "visiteurs",
+    "salles-reunion",
+    "parking-mobilite",
+    "salles-reunion"
+   ],
+   "S13": [
+    "wifi",
+    "double-authentification",
+    "visiteurs",
+    "politique-mots-de-passe",
+    "double-authentification"
+   ],
+   "S14": [
+    "parking-mobilite",
+    "parking-mobilite",
+    "achats",
+    "conges-payes",
+    "parking-mobilite"
+   ],
+   "S15": [
+    "achats",
+    "mises-en-production",
+    "cse",
+    "achats",
+    "achats"
+   ],
+   "S16": [
+    "mises-en-production",
+    "mises-en-production",
+    "mises-en-production",
+    "arrivee-checklist",
+    "entretiens-annuels"
+   ],
+   "S17": [
+    "double-authentification",
+    "double-authentification",
+    "politique-mots-de-passe",
+    "demandes-acces",
+    "comptes-informatiques"
+   ],
+   "S18": [
+    "incidents-securite",
+    "faq-nouveaux-arrivants",
+    "support-informatique",
+    "commande-materiel",
+    "comptes-informatiques"
+   ],
+   "S19": [
+    "conges-evenements-familiaux",
+    "conges-payes",
+    "conges-procedure-2019",
+    "teletravail",
+    "conges-payes"
+   ],
+   "S20": [
+    "logiciels-autorises",
+    "commande-materiel",
+    "support-informatique",
+    "demandes-acces",
+    "vpn-passerelle"
+   ],
+   "S21": [
+    "logiciels-autorises",
+    "logiciels-autorises",
+    "glossaire",
+    "classification-donnees",
+    "demandes-acces"
+   ],
+   "S22": [
+    "formation",
+    "formation",
+    "formation",
+    "formation",
+    "entretiens-annuels"
+   ],
+   "C01": [
+    "deplacements",
+    "notes-de-frais",
+    "deplacements",
+    "arrivee-checklist",
+    "faq-nouveaux-arrivants"
+   ],
+   "C02": [
+    "double-authentification",
+    "double-authentification",
+    "vpn-depannage",
+    "double-authentification",
+    "politique-mots-de-passe"
+   ],
+   "C03": [
+    "achats-2020",
+    "achats",
+    "carte-affaires",
+    "achats",
+    "achats"
+   ],
+   "C04": [
+    "gestion-incidents",
+    "gestion-incidents-2020",
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents"
+   ],
+   "C05": [
+    "teletravail",
+    "vpn-passerelle",
+    "vpn-openvpn-2022",
+    "vpn-depannage",
+    "vpn-passerelle"
+   ],
+   "C06": [
+    "demandes-acces",
+    "comptes-prestataires",
+    "demandes-acces",
+    "logiciels-autorises",
+    "demandes-acces"
+   ],
+   "C07": [
+    "comptes-informatiques",
+    "politique-mots-de-passe",
+    "faq-nouveaux-arrivants",
+    "politique-mots-de-passe-2019",
+    "politique-mots-de-passe"
+   ],
+   "C08": [
+    "messagerie",
+    "faq-nouveaux-arrivants",
+    "classification-donnees",
+    "comptes-prestataires",
+    "cles-usb"
+   ],
+   "C09": [
+    "restauration",
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "C10": [
+    "arrivee-checklist",
+    "support-informatique",
+    "note-service-numero-support",
+    "comptes-informatiques",
+    "double-authentification"
+   ],
+   "O01": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe-2019",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "comptes-informatiques"
+   ],
+   "O02": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe-2019",
+    "faq-nouveaux-arrivants",
+    "comptes-informatiques",
+    "politique-mots-de-passe"
+   ],
+   "O03": [
+    "faq-nouveaux-arrivants",
+    "wifi",
+    "vpn-openvpn-2022",
+    "vpn-depannage",
+    "support-informatique"
+   ],
+   "O04": [
+    "teletravail",
+    "teletravail-2021",
+    "teletravail",
+    "faq-nouveaux-arrivants",
+    "teletravail"
+   ],
+   "O05": [
+    "conges-payes",
+    "conges-payes",
+    "conges-procedure-2019",
+    "faq-nouveaux-arrivants",
+    "conges-payes"
+   ],
+   "O06": [
+    "achats",
+    "achats",
+    "achats-2020",
+    "achats",
+    "achats"
+   ],
+   "O07": [
+    "gestion-incidents",
+    "gestion-incidents-2020",
+    "support-informatique",
+    "mises-en-production",
+    "mises-en-production"
+   ],
+   "O08": [
+    "note-service-numero-support",
+    "support-informatique",
+    "comptes-informatiques",
+    "support-informatique",
+    "gestion-incidents"
+   ],
+   "O09": [
+    "arrivee-checklist",
+    "arrivee-procedure-2021",
+    "arrivee-checklist",
+    "restauration",
+    "arrivee-checklist"
+   ],
+   "O10": [
+    "arrivee-checklist",
+    "arrivee-procedure-2021",
+    "presentation-entreprise",
+    "presentation-entreprise",
+    "organigramme-contacts"
+   ],
+   "O11": [
+    "teletravail",
+    "teletravail-2021",
+    "teletravail",
+    "teletravail",
+    "teletravail"
+   ],
+   "O12": [
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "politique-mots-de-passe-2019",
+    "verrouillage-poste",
+    "comptes-informatiques"
+   ],
+   "O13": [
+    "conges-payes",
+    "conges-payes",
+    "faq-nouveaux-arrivants",
+    "conges-payes",
+    "teletravail"
+   ],
+   "P01": [
+    "achats",
+    "astreinte",
+    "mutuelle-prevoyance",
+    "formation",
+    "entretiens-annuels"
+   ],
+   "P02": [
+    "organigramme-contacts",
+    "presentation-entreprise",
+    "achats-2020",
+    "faq-nouveaux-arrivants",
+    "support-informatique"
+   ],
+   "P03": [
+    "notes-de-frais",
+    "teletravail",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "P04": [
+    "parking-mobilite",
+    "salles-reunion",
+    "presentation-entreprise",
+    "deplacements",
+    "deplacements"
+   ],
+   "P05": [
+    "materiel-nouvel-arrivant",
+    "teletravail",
+    "support-informatique",
+    "incidents-securite",
+    "double-authentification"
+   ],
+   "P06": [
+    "faq-nouveaux-arrivants",
+    "vpn-depannage",
+    "vpn-openvpn-2022",
+    "vpn-passerelle",
+    "vpn-passerelle"
+   ],
+   "P07": [
+    "wifi",
+    "visiteurs",
+    "double-authentification",
+    "faq-nouveaux-arrivants",
+    "double-authentification"
+   ],
+   "P08": [
+    "conges-evenements-familiaux",
+    "teletravail",
+    "conges-payes",
+    "conges-procedure-2019",
+    "conges-payes"
+   ],
+   "P09": [
+    "teletravail",
+    "arret-maladie",
+    "entretiens-annuels",
+    "teletravail-2021",
+    "arrivee-procedure-2021"
+   ],
+   "P10": [
+    "presentation-entreprise",
+    "referencement-fournisseurs",
+    "logiciels-autorises",
+    "presentation-entreprise",
+    "politique-mots-de-passe"
+   ]
+  }
+ },
+ "qdrant_hybride_filtre": {
+  "par_categorie": {
+   "simple": {
+    "n": 22,
+    "une_source": 22,
+    "toutes_sources": 22
+   },
+   "total": {
+    "n": 45,
+    "une_source": 45,
+    "toutes_sources": 43
+   },
+   "combinee": {
+    "n": 10,
+    "une_source": 10,
+    "toutes_sources": 8
+   },
+   "obsolete": {
+    "n": 13,
+    "une_source": 13,
+    "toutes_sources": 13
+   }
+  },
+  "passages_recuperes": {
+   "obsolete": 0,
+   "partielle": 28
+  },
+  "sources_manquantes": {
+   "C02": [
+    "incidents-securite"
+   ],
+   "C04": [
+    "astreinte"
+   ]
+  },
+  "passages_differents_de_numpy": [
+   "S01",
+   "S02",
+   "S03",
+   "S04",
+   "S05",
+   "S06",
+   "S07",
+   "S08",
+   "S09",
+   "S10",
+   "S11",
+   "S12",
+   "S13",
+   "S14",
+   "S15",
+   "S16",
+   "S17",
+   "S18",
+   "S19",
+   "S20",
+   "S21",
+   "S22",
+   "C01",
+   "C02",
+   "C03",
+   "C04",
+   "C05",
+   "C06",
+   "C07",
+   "C08",
+   "C09",
+   "C10",
+   "O01",
+   "O02",
+   "O03",
+   "O04",
+   "O05",
+   "O06",
+   "O07",
+   "O08",
+   "O09",
+   "O10",
+   "O11",
+   "O12",
+   "O13",
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10"
+  ],
+  "ecart_score_max": null,
+  "encodage_requete": {
+   "mediane_ms": 37.7,
+   "p95_ms": 42.53
+  },
+  "recherche": {
+   "mediane_ms": 1.34,
+   "p95_ms": 1.64
+  },
+  "pages": {
+   "S01": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "restauration",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "S02": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires",
+    "faq-nouveaux-arrivants",
+    "notes-de-frais"
+   ],
+   "S03": [
+    "notes-de-frais",
+    "carte-affaires",
+    "astreinte",
+    "salles-reunion",
+    "deplacements"
+   ],
+   "S04": [
+    "acces-dossiers-partages",
+    "demandes-acces",
+    "demandes-acces",
+    "vpn-passerelle",
+    "glossaire"
+   ],
+   "S05": [
+    "comptes-prestataires",
+    "demandes-acces",
+    "faq-nouveaux-arrivants",
+    "politique-mots-de-passe",
+    "formation"
+   ],
+   "S06": [
+    "depart-collaborateur",
+    "comptes-prestataires",
+    "verrouillage-poste",
+    "depart-collaborateur",
+    "comptes-informatiques"
+   ],
+   "S07": [
+    "depart-collaborateur",
+    "faq-nouveaux-arrivants",
+    "teletravail",
+    "verrouillage-poste",
+    "messagerie"
+   ],
+   "S08": [
+    "incidents-securite",
+    "incidents-securite",
+    "incidents-securite",
+    "logiciels-autorises",
+    "vpn-depannage"
+   ],
+   "S09": [
+    "astreinte",
+    "achats",
+    "support-informatique",
+    "notes-de-frais",
+    "gestion-incidents"
+   ],
+   "S10": [
+    "sauvegardes",
+    "sauvegardes",
+    "sauvegardes",
+    "faq-nouveaux-arrivants",
+    "teletravail"
+   ],
+   "S11": [
+    "messagerie",
+    "depart-collaborateur",
+    "politique-mots-de-passe",
+    "visiteurs",
+    "salles-reunion"
+   ],
+   "S12": [
+    "salles-reunion",
+    "visiteurs",
+    "salles-reunion",
+    "parking-mobilite",
+    "salles-reunion"
+   ],
+   "S13": [
+    "wifi",
+    "double-authentification",
+    "visiteurs",
+    "politique-mots-de-passe",
+    "vpn-depannage"
+   ],
+   "S14": [
+    "parking-mobilite",
+    "parking-mobilite",
+    "achats",
+    "conges-payes",
+    "parking-mobilite"
+   ],
+   "S15": [
+    "achats",
+    "mises-en-production",
+    "cse",
+    "achats",
+    "achats"
+   ],
+   "S16": [
+    "mises-en-production",
+    "mises-en-production",
+    "mises-en-production",
+    "arrivee-checklist",
+    "entretiens-annuels"
+   ],
+   "S17": [
+    "double-authentification",
+    "double-authentification",
+    "politique-mots-de-passe",
+    "demandes-acces",
+    "comptes-informatiques"
+   ],
+   "S18": [
+    "incidents-securite",
+    "faq-nouveaux-arrivants",
+    "support-informatique",
+    "commande-materiel",
+    "comptes-informatiques"
+   ],
+   "S19": [
+    "conges-evenements-familiaux",
+    "conges-payes",
+    "conges-payes",
+    "teletravail",
+    "conges-payes"
+   ],
+   "S20": [
+    "logiciels-autorises",
+    "commande-materiel",
+    "support-informatique",
+    "demandes-acces",
+    "vpn-passerelle"
+   ],
+   "S21": [
+    "logiciels-autorises",
+    "logiciels-autorises",
+    "glossaire",
+    "classification-donnees",
+    "demandes-acces"
+   ],
+   "S22": [
+    "formation",
+    "formation",
+    "formation",
+    "formation",
+    "entretiens-annuels"
+   ],
+   "C01": [
+    "deplacements",
+    "notes-de-frais",
+    "deplacements",
+    "arrivee-checklist",
+    "faq-nouveaux-arrivants"
+   ],
+   "C02": [
+    "double-authentification",
+    "double-authentification",
+    "vpn-depannage",
+    "double-authentification",
+    "politique-mots-de-passe"
+   ],
+   "C03": [
+    "achats",
+    "carte-affaires",
+    "achats",
+    "achats",
+    "referencement-fournisseurs"
+   ],
+   "C04": [
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents",
+    "mises-en-production",
+    "mises-en-production"
+   ],
+   "C05": [
+    "teletravail",
+    "vpn-passerelle",
+    "faq-nouveaux-arrivants",
+    "vpn-depannage",
+    "vpn-passerelle"
+   ],
+   "C06": [
+    "demandes-acces",
+    "comptes-prestataires",
+    "demandes-acces",
+    "logiciels-autorises",
+    "demandes-acces"
+   ],
+   "C07": [
+    "comptes-informatiques",
+    "politique-mots-de-passe",
+    "faq-nouveaux-arrivants",
+    "politique-mots-de-passe",
+    "materiel-nouvel-arrivant"
+   ],
+   "C08": [
+    "messagerie",
+    "faq-nouveaux-arrivants",
+    "classification-donnees",
+    "comptes-prestataires",
+    "cles-usb"
+   ],
+   "C09": [
+    "restauration",
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "C10": [
+    "arrivee-checklist",
+    "support-informatique",
+    "comptes-informatiques",
+    "note-service-numero-support",
+    "double-authentification"
+   ],
+   "O01": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "politique-mots-de-passe"
+   ],
+   "O02": [
+    "politique-mots-de-passe",
+    "faq-nouveaux-arrivants",
+    "comptes-informatiques",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe"
+   ],
+   "O03": [
+    "faq-nouveaux-arrivants",
+    "wifi",
+    "vpn-depannage",
+    "support-informatique",
+    "vpn-passerelle"
+   ],
+   "O04": [
+    "teletravail",
+    "teletravail",
+    "faq-nouveaux-arrivants",
+    "teletravail",
+    "conges-payes"
+   ],
+   "O05": [
+    "conges-payes",
+    "conges-payes",
+    "faq-nouveaux-arrivants",
+    "conges-payes",
+    "conges-payes"
+   ],
+   "O06": [
+    "achats",
+    "achats",
+    "achats",
+    "achats",
+    "carte-affaires"
+   ],
+   "O07": [
+    "gestion-incidents",
+    "support-informatique",
+    "gestion-incidents",
+    "mises-en-production",
+    "mises-en-production"
+   ],
+   "O08": [
+    "note-service-numero-support",
+    "support-informatique",
+    "comptes-informatiques",
+    "support-informatique",
+    "gestion-incidents"
+   ],
+   "O09": [
+    "arrivee-checklist",
+    "restauration",
+    "arrivee-checklist",
+    "arrivee-checklist",
+    "materiel-nouvel-arrivant"
+   ],
+   "O10": [
+    "arrivee-checklist",
+    "presentation-entreprise",
+    "entretiens-annuels",
+    "presentation-entreprise",
+    "organigramme-contacts"
+   ],
+   "O11": [
+    "teletravail",
+    "teletravail",
+    "teletravail",
+    "notes-de-frais",
+    "teletravail"
+   ],
+   "O12": [
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "verrouillage-poste",
+    "comptes-informatiques",
+    "double-authentification"
+   ],
+   "O13": [
+    "conges-payes",
+    "conges-payes",
+    "faq-nouveaux-arrivants",
+    "conges-payes",
+    "teletravail"
+   ],
+   "P01": [
+    "achats",
+    "astreinte",
+    "mutuelle-prevoyance",
+    "formation",
+    "entretiens-annuels"
+   ],
+   "P02": [
+    "presentation-entreprise",
+    "organigramme-contacts",
+    "faq-nouveaux-arrivants",
+    "cse",
+    "support-informatique"
+   ],
+   "P03": [
+    "notes-de-frais",
+    "teletravail",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "P04": [
+    "parking-mobilite",
+    "salles-reunion",
+    "presentation-entreprise",
+    "deplacements",
+    "deplacements"
+   ],
+   "P05": [
+    "materiel-nouvel-arrivant",
+    "teletravail",
+    "support-informatique",
+    "incidents-securite",
+    "double-authentification"
+   ],
+   "P06": [
+    "faq-nouveaux-arrivants",
+    "vpn-depannage",
+    "vpn-passerelle",
+    "vpn-passerelle",
+    "sauvegardes"
+   ],
+   "P07": [
+    "wifi",
+    "double-authentification",
+    "visiteurs",
+    "faq-nouveaux-arrivants",
+    "double-authentification"
+   ],
+   "P08": [
+    "conges-evenements-familiaux",
+    "teletravail",
+    "conges-payes",
+    "conges-payes",
+    "faq-nouveaux-arrivants"
+   ],
+   "P09": [
+    "entretiens-annuels",
+    "teletravail",
+    "arret-maladie",
+    "formation",
+    "materiel-nouvel-arrivant"
+   ],
+   "P10": [
+    "presentation-entreprise",
+    "referencement-fournisseurs",
+    "logiciels-autorises",
+    "presentation-entreprise",
+    "politique-mots-de-passe"
+   ]
+  }
+ },
+ "qdrant_dense_strict": {
+  "par_categorie": {
+   "simple": {
+    "n": 22,
+    "une_source": 22,
+    "toutes_sources": 22
+   },
+   "total": {
+    "n": 45,
+    "une_source": 45,
+    "toutes_sources": 41
+   },
+   "combinee": {
+    "n": 10,
+    "une_source": 10,
+    "toutes_sources": 6
+   },
+   "obsolete": {
+    "n": 13,
+    "une_source": 13,
+    "toutes_sources": 13
+   }
+  },
+  "passages_recuperes": {
+   "obsolete": 0,
+   "partielle": 0
+  },
+  "sources_manquantes": {
+   "C02": [
+    "incidents-securite"
+   ],
+   "C04": [
+    "astreinte"
+   ],
+   "C06": [
+    "comptes-prestataires"
+   ],
+   "C10": [
+    "support-informatique"
+   ]
+  },
+  "passages_differents_de_numpy": [
+   "S01",
+   "S02",
+   "S05",
+   "S07",
+   "S09",
+   "S10",
+   "S11",
+   "S18",
+   "S19",
+   "C03",
+   "C04",
+   "C05",
+   "C07",
+   "C08",
+   "C10",
+   "O01",
+   "O02",
+   "O03",
+   "O04",
+   "O05",
+   "O06",
+   "O07",
+   "O08",
+   "O09",
+   "O11",
+   "O12",
+   "O13",
+   "P02",
+   "P06",
+   "P07",
+   "P08",
+   "P09"
+  ],
+  "ecart_score_max": null,
+  "encodage_requete": {
+   "mediane_ms": 37.51,
+   "p95_ms": 42.04
+  },
+  "recherche": {
+   "mediane_ms": 1.25,
+   "p95_ms": 1.46
+  },
+  "pages": {
+   "S01": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "restauration",
+    "carte-affaires"
+   ],
+   "S02": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires",
+    "formation"
+   ],
+   "S03": [
+    "notes-de-frais",
+    "salles-reunion",
+    "salles-reunion",
+    "arrivee-checklist",
+    "astreinte"
+   ],
+   "S04": [
+    "acces-dossiers-partages",
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "achats"
+   ],
+   "S05": [
+    "comptes-prestataires",
+    "demandes-acces",
+    "astreinte",
+    "arrivee-checklist",
+    "teletravail"
+   ],
+   "S06": [
+    "depart-collaborateur",
+    "depart-collaborateur",
+    "verrouillage-poste",
+    "comptes-informatiques",
+    "arrivee-checklist"
+   ],
+   "S07": [
+    "depart-collaborateur",
+    "verrouillage-poste",
+    "arrivee-checklist",
+    "depart-collaborateur",
+    "depart-collaborateur"
+   ],
+   "S08": [
+    "incidents-securite",
+    "incidents-securite",
+    "incidents-securite",
+    "verrouillage-poste",
+    "depart-collaborateur"
+   ],
+   "S09": [
+    "astreinte",
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "S10": [
+    "sauvegardes",
+    "sauvegardes",
+    "sauvegardes",
+    "verrouillage-poste",
+    "demandes-acces"
+   ],
+   "S11": [
+    "messagerie",
+    "depart-collaborateur",
+    "politique-mots-de-passe",
+    "incidents-securite",
+    "salles-reunion"
+   ],
+   "S12": [
+    "salles-reunion",
+    "salles-reunion",
+    "parking-mobilite",
+    "salles-reunion",
+    "arrivee-checklist"
+   ],
+   "S13": [
+    "wifi",
+    "double-authentification",
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "double-authentification"
+   ],
+   "S14": [
+    "parking-mobilite",
+    "parking-mobilite",
+    "notes-de-frais",
+    "carte-affaires",
+    "deplacements"
+   ],
+   "S15": [
+    "achats",
+    "achats",
+    "achats",
+    "mises-en-production",
+    "achats"
+   ],
+   "S16": [
+    "mises-en-production",
+    "mises-en-production",
+    "mises-en-production",
+    "entretiens-annuels",
+    "entretiens-annuels"
+   ],
+   "S17": [
+    "double-authentification",
+    "politique-mots-de-passe",
+    "double-authentification",
+    "demandes-acces",
+    "comptes-informatiques"
+   ],
+   "S18": [
+    "incidents-securite",
+    "note-service-numero-support",
+    "materiel-nouvel-arrivant",
+    "commande-materiel",
+    "incidents-securite"
+   ],
+   "S19": [
+    "conges-evenements-familiaux",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "teletravail"
+   ],
+   "S20": [
+    "logiciels-autorises",
+    "commande-materiel",
+    "demandes-acces",
+    "demandes-acces",
+    "arrivee-checklist"
+   ],
+   "S21": [
+    "logiciels-autorises",
+    "logiciels-autorises",
+    "classification-donnees",
+    "glossaire",
+    "comptes-informatiques"
+   ],
+   "S22": [
+    "formation",
+    "formation",
+    "formation",
+    "formation",
+    "teletravail"
+   ],
+   "C01": [
+    "deplacements",
+    "notes-de-frais",
+    "deplacements",
+    "arrivee-checklist",
+    "restauration"
+   ],
+   "C02": [
+    "double-authentification",
+    "double-authentification",
+    "double-authentification",
+    "politique-mots-de-passe",
+    "materiel-nouvel-arrivant"
+   ],
+   "C03": [
+    "achats",
+    "achats",
+    "achats",
+    "referencement-fournisseurs",
+    "achats"
+   ],
+   "C04": [
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents",
+    "mises-en-production"
+   ],
+   "C05": [
+    "vpn-passerelle",
+    "vpn-passerelle",
+    "vpn-passerelle",
+    "teletravail",
+    "teletravail"
+   ],
+   "C06": [
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "demandes-acces",
+    "logiciels-autorises"
+   ],
+   "C07": [
+    "comptes-informatiques",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "double-authentification",
+    "arrivee-checklist"
+   ],
+   "C08": [
+    "messagerie",
+    "comptes-prestataires",
+    "classification-donnees",
+    "teletravail",
+    "arrivee-checklist"
+   ],
+   "C09": [
+    "restauration",
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "C10": [
+    "arrivee-checklist",
+    "materiel-nouvel-arrivant",
+    "note-service-numero-support",
+    "arrivee-checklist",
+    "comptes-informatiques"
+   ],
+   "O01": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "comptes-informatiques"
+   ],
+   "O02": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "double-authentification"
+   ],
+   "O03": [
+    "wifi",
+    "teletravail",
+    "vpn-passerelle",
+    "organigramme-contacts",
+    "arrivee-checklist"
+   ],
+   "O04": [
+    "teletravail",
+    "teletravail",
+    "teletravail",
+    "conges-payes",
+    "teletravail"
+   ],
+   "O05": [
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "conges-evenements-familiaux"
+   ],
+   "O06": [
+    "achats",
+    "achats",
+    "achats",
+    "carte-affaires",
+    "achats"
+   ],
+   "O07": [
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents",
+    "mises-en-production",
+    "astreinte"
+   ],
+   "O08": [
+    "note-service-numero-support",
+    "organigramme-contacts",
+    "double-authentification",
+    "comptes-informatiques",
+    "gestion-incidents"
+   ],
+   "O09": [
+    "arrivee-checklist",
+    "arrivee-checklist",
+    "materiel-nouvel-arrivant",
+    "arrivee-checklist",
+    "parking-mobilite"
+   ],
+   "O10": [
+    "arrivee-checklist",
+    "presentation-entreprise",
+    "cse",
+    "presentation-entreprise",
+    "presentation-entreprise"
+   ],
+   "O11": [
+    "teletravail",
+    "teletravail",
+    "teletravail",
+    "teletravail",
+    "restauration"
+   ],
+   "O12": [
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "verrouillage-poste",
+    "comptes-informatiques",
+    "double-authentification"
+   ],
+   "O13": [
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "teletravail"
+   ],
+   "P01": [
+    "mutuelle-prevoyance",
+    "astreinte",
+    "formation",
+    "achats",
+    "entretiens-annuels"
+   ],
+   "P02": [
+    "organigramme-contacts",
+    "presentation-entreprise",
+    "note-service-numero-support",
+    "parking-mobilite",
+    "arrivee-checklist"
+   ],
+   "P03": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "restauration",
+    "astreinte"
+   ],
+   "P04": [
+    "salles-reunion",
+    "parking-mobilite",
+    "presentation-entreprise",
+    "arrivee-checklist",
+    "parking-mobilite"
+   ],
+   "P05": [
+    "materiel-nouvel-arrivant",
+    "teletravail",
+    "double-authentification",
+    "materiel-nouvel-arrivant",
+    "incidents-securite"
+   ],
+   "P06": [
+    "vpn-passerelle",
+    "vpn-passerelle",
+    "sauvegardes",
+    "vpn-passerelle",
+    "verrouillage-poste"
+   ],
+   "P07": [
+    "wifi",
+    "double-authentification",
+    "comptes-informatiques",
+    "double-authentification",
+    "visiteurs"
+   ],
+   "P08": [
+    "conges-evenements-familiaux",
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "teletravail"
+   ],
+   "P09": [
+    "teletravail",
+    "formation",
+    "materiel-nouvel-arrivant",
+    "arrivee-checklist",
+    "entretiens-annuels"
+   ],
+   "P10": [
+    "presentation-entreprise",
+    "presentation-entreprise",
+    "presentation-entreprise",
+    "charte-documentation",
+    "politique-mots-de-passe"
+   ]
+  }
+ },
+ "qdrant_hybride_strict": {
+  "par_categorie": {
+   "simple": {
+    "n": 22,
+    "une_source": 22,
+    "toutes_sources": 22
+   },
+   "total": {
+    "n": 45,
+    "une_source": 45,
+    "toutes_sources": 42
+   },
+   "combinee": {
+    "n": 10,
+    "une_source": 10,
+    "toutes_sources": 7
+   },
+   "obsolete": {
+    "n": 13,
+    "une_source": 13,
+    "toutes_sources": 13
+   }
+  },
+  "passages_recuperes": {
+   "obsolete": 0,
+   "partielle": 0
+  },
+  "sources_manquantes": {
+   "C02": [
+    "incidents-securite"
+   ],
+   "C04": [
+    "astreinte"
+   ],
+   "C10": [
+    "support-informatique"
+   ]
+  },
+  "passages_differents_de_numpy": [
+   "S01",
+   "S02",
+   "S03",
+   "S04",
+   "S05",
+   "S06",
+   "S07",
+   "S08",
+   "S09",
+   "S10",
+   "S11",
+   "S12",
+   "S13",
+   "S14",
+   "S15",
+   "S16",
+   "S17",
+   "S18",
+   "S19",
+   "S20",
+   "S21",
+   "S22",
+   "C01",
+   "C02",
+   "C03",
+   "C04",
+   "C05",
+   "C06",
+   "C07",
+   "C08",
+   "C09",
+   "C10",
+   "O01",
+   "O02",
+   "O03",
+   "O04",
+   "O05",
+   "O06",
+   "O07",
+   "O08",
+   "O09",
+   "O10",
+   "O11",
+   "O12",
+   "O13",
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "P05",
+   "P06",
+   "P07",
+   "P08",
+   "P09",
+   "P10"
+  ],
+  "ecart_score_max": null,
+  "encodage_requete": {
+   "mediane_ms": 37.54,
+   "p95_ms": 41.95
+  },
+  "recherche": {
+   "mediane_ms": 1.31,
+   "p95_ms": 1.45
+  },
+  "pages": {
+   "S01": [
+    "notes-de-frais",
+    "notes-de-frais",
+    "restauration",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "S02": [
+    "notes-de-frais",
+    "carte-affaires",
+    "notes-de-frais",
+    "notes-de-frais",
+    "achats"
+   ],
+   "S03": [
+    "notes-de-frais",
+    "carte-affaires",
+    "astreinte",
+    "salles-reunion",
+    "deplacements"
+   ],
+   "S04": [
+    "acces-dossiers-partages",
+    "demandes-acces",
+    "demandes-acces",
+    "vpn-passerelle",
+    "glossaire"
+   ],
+   "S05": [
+    "comptes-prestataires",
+    "demandes-acces",
+    "politique-mots-de-passe",
+    "formation",
+    "astreinte"
+   ],
+   "S06": [
+    "depart-collaborateur",
+    "comptes-prestataires",
+    "verrouillage-poste",
+    "depart-collaborateur",
+    "comptes-informatiques"
+   ],
+   "S07": [
+    "depart-collaborateur",
+    "teletravail",
+    "messagerie",
+    "verrouillage-poste",
+    "arrivee-checklist"
+   ],
+   "S08": [
+    "incidents-securite",
+    "incidents-securite",
+    "incidents-securite",
+    "logiciels-autorises",
+    "vpn-depannage"
+   ],
+   "S09": [
+    "astreinte",
+    "achats",
+    "notes-de-frais",
+    "gestion-incidents",
+    "notes-de-frais"
+   ],
+   "S10": [
+    "sauvegardes",
+    "sauvegardes",
+    "sauvegardes",
+    "teletravail",
+    "formation"
+   ],
+   "S11": [
+    "messagerie",
+    "depart-collaborateur",
+    "politique-mots-de-passe",
+    "visiteurs",
+    "salles-reunion"
+   ],
+   "S12": [
+    "salles-reunion",
+    "visiteurs",
+    "salles-reunion",
+    "parking-mobilite",
+    "salles-reunion"
+   ],
+   "S13": [
+    "wifi",
+    "double-authentification",
+    "visiteurs",
+    "politique-mots-de-passe",
+    "double-authentification"
+   ],
+   "S14": [
+    "parking-mobilite",
+    "parking-mobilite",
+    "achats",
+    "conges-payes",
+    "parking-mobilite"
+   ],
+   "S15": [
+    "achats",
+    "mises-en-production",
+    "cse",
+    "achats",
+    "achats"
+   ],
+   "S16": [
+    "mises-en-production",
+    "mises-en-production",
+    "mises-en-production",
+    "arrivee-checklist",
+    "entretiens-annuels"
+   ],
+   "S17": [
+    "double-authentification",
+    "double-authentification",
+    "politique-mots-de-passe",
+    "demandes-acces",
+    "comptes-informatiques"
+   ],
+   "S18": [
+    "incidents-securite",
+    "commande-materiel",
+    "comptes-informatiques",
+    "note-service-numero-support",
+    "double-authentification"
+   ],
+   "S19": [
+    "conges-evenements-familiaux",
+    "conges-payes",
+    "conges-payes",
+    "teletravail",
+    "conges-payes"
+   ],
+   "S20": [
+    "logiciels-autorises",
+    "commande-materiel",
+    "vpn-passerelle",
+    "demandes-acces",
+    "glossaire"
+   ],
+   "S21": [
+    "logiciels-autorises",
+    "logiciels-autorises",
+    "glossaire",
+    "classification-donnees",
+    "demandes-acces"
+   ],
+   "S22": [
+    "formation",
+    "formation",
+    "formation",
+    "formation",
+    "entretiens-annuels"
+   ],
+   "C01": [
+    "deplacements",
+    "notes-de-frais",
+    "deplacements",
+    "arrivee-checklist",
+    "vpn-depannage"
+   ],
+   "C02": [
+    "double-authentification",
+    "double-authentification",
+    "vpn-depannage",
+    "double-authentification",
+    "politique-mots-de-passe"
+   ],
+   "C03": [
+    "achats",
+    "carte-affaires",
+    "achats",
+    "achats",
+    "referencement-fournisseurs"
+   ],
+   "C04": [
+    "gestion-incidents",
+    "gestion-incidents",
+    "gestion-incidents",
+    "mises-en-production",
+    "gestion-incidents"
+   ],
+   "C05": [
+    "teletravail",
+    "vpn-passerelle",
+    "vpn-passerelle",
+    "vpn-depannage",
+    "vpn-passerelle"
+   ],
+   "C06": [
+    "demandes-acces",
+    "comptes-prestataires",
+    "demandes-acces",
+    "logiciels-autorises",
+    "demandes-acces"
+   ],
+   "C07": [
+    "comptes-informatiques",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "materiel-nouvel-arrivant",
+    "double-authentification"
+   ],
+   "C08": [
+    "messagerie",
+    "classification-donnees",
+    "comptes-prestataires",
+    "cles-usb",
+    "arrivee-checklist"
+   ],
+   "C09": [
+    "restauration",
+    "notes-de-frais",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "C10": [
+    "arrivee-checklist",
+    "materiel-nouvel-arrivant",
+    "commande-materiel",
+    "comptes-informatiques",
+    "note-service-numero-support"
+   ],
+   "O01": [
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "politique-mots-de-passe"
+   ],
+   "O02": [
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe",
+    "politique-mots-de-passe"
+   ],
+   "O03": [
+    "wifi",
+    "vpn-depannage",
+    "vpn-passerelle",
+    "teletravail",
+    "cles-usb"
+   ],
+   "O04": [
+    "teletravail",
+    "teletravail",
+    "teletravail",
+    "conges-payes",
+    "mutuelle-prevoyance"
+   ],
+   "O05": [
+    "conges-payes",
+    "conges-payes",
+    "conges-evenements-familiaux",
+    "conges-payes",
+    "conges-payes"
+   ],
+   "O06": [
+    "achats",
+    "achats",
+    "achats",
+    "achats",
+    "carte-affaires"
+   ],
+   "O07": [
+    "gestion-incidents",
+    "mises-en-production",
+    "mises-en-production",
+    "gestion-incidents",
+    "gestion-incidents"
+   ],
+   "O08": [
+    "note-service-numero-support",
+    "comptes-informatiques",
+    "double-authentification",
+    "gestion-incidents",
+    "organigramme-contacts"
+   ],
+   "O09": [
+    "arrivee-checklist",
+    "restauration",
+    "arrivee-checklist",
+    "arrivee-checklist",
+    "materiel-nouvel-arrivant"
+   ],
+   "O10": [
+    "arrivee-checklist",
+    "presentation-entreprise",
+    "entretiens-annuels",
+    "presentation-entreprise",
+    "organigramme-contacts"
+   ],
+   "O11": [
+    "teletravail",
+    "teletravail",
+    "teletravail",
+    "notes-de-frais",
+    "teletravail"
+   ],
+   "O12": [
+    "politique-mots-de-passe",
+    "comptes-informatiques",
+    "verrouillage-poste",
+    "comptes-informatiques",
+    "double-authentification"
+   ],
+   "O13": [
+    "conges-payes",
+    "conges-payes",
+    "conges-payes",
+    "teletravail",
+    "conges-payes"
+   ],
+   "P01": [
+    "achats",
+    "astreinte",
+    "mutuelle-prevoyance",
+    "formation",
+    "entretiens-annuels"
+   ],
+   "P02": [
+    "presentation-entreprise",
+    "organigramme-contacts",
+    "cse",
+    "classification-donnees",
+    "teletravail"
+   ],
+   "P03": [
+    "notes-de-frais",
+    "teletravail",
+    "notes-de-frais",
+    "notes-de-frais",
+    "carte-affaires"
+   ],
+   "P04": [
+    "parking-mobilite",
+    "salles-reunion",
+    "presentation-entreprise",
+    "deplacements",
+    "deplacements"
+   ],
+   "P05": [
+    "materiel-nouvel-arrivant",
+    "teletravail",
+    "incidents-securite",
+    "materiel-nouvel-arrivant",
+    "double-authentification"
+   ],
+   "P06": [
+    "vpn-passerelle",
+    "vpn-depannage",
+    "vpn-passerelle",
+    "sauvegardes",
+    "vpn-passerelle"
+   ],
+   "P07": [
+    "wifi",
+    "visiteurs",
+    "double-authentification",
+    "double-authentification",
+    "incidents-securite"
+   ],
+   "P08": [
+    "conges-evenements-familiaux",
+    "conges-payes",
+    "teletravail",
+    "conges-payes",
+    "conges-payes"
+   ],
+   "P09": [
+    "arret-maladie",
+    "teletravail",
+    "entretiens-annuels",
+    "formation",
+    "materiel-nouvel-arrivant"
+   ],
+   "P10": [
+    "presentation-entreprise",
+    "referencement-fournisseurs",
+    "logiciels-autorises",
+    "presentation-entreprise",
+    "politique-mots-de-passe"
+   ]
+  }
+ },
+ "memoire": {
+  "serveur_qdrant_rss_mo": 75,
+  "vecteurs_numpy_mo": 0.5
+ }
+}

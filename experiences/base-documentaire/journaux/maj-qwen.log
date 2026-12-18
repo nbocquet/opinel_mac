@@ -1,0 +1,54 @@
+{"chargement_modele_s": 5.16, "preremplissage_corpus_s": 61.74, "jetons_corpus": 12940}
+M01    2.3s   38 tok | "La valeur d'un titre-restaurant est de **10 € par jour travaillé**, dont 60 % sont pris en charge par l'employ"
+{"chargement_modele_s": 5.16, "preremplissage_corpus_s": 61.74, "jetons_corpus": 12940, "pic_memoire_go": 7.59, "modele": "qwen", "approche": "long", "questions": 1}
+{"chargement_modele_s": 4.03, "preremplissage_corpus_s": 60.52, "jetons_corpus": 12957}
+M01    2.4s   40 tok | "La valeur d'un titre-restaurant est de **11 € par jour travaillé** (10 € jusqu'au 30 novembre 2026).\n\n[restaur"
+{"chargement_modele_s": 4.03, "preremplissage_corpus_s": 60.52, "jetons_corpus": 12957, "pic_memoire_go": 7.59, "modele": "qwen", "approche": "long", "questions": 1}
+long {"preparation_s": 60.52, "reponse_avant": "La valeur d'un titre-restaurant est de **10 € par jour travaillé**, dont 60 % sont pris en charge par l'employeur.\n\n[restauration]", "reponse_apres": "La valeur d'un titre-restaurant est de **11 € par jour travaillé** (10 € jusqu'au 30 novembre 2026).\n\n[restauration]", "latence_apres_s": 2.41, "change": true, "delai_total_s": 62.9}
+W1218 01:54:25.623000 14094 experiences/base-documentaire/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:   0%|          | 1/310 [00:00<02:20,  2.19it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 628.59it/s]
+{"chargement_modele_s": 4.16, "chargement_index_s": 1.22}
+M01    5.4s   23 tok | "La valeur d'un titre-restaurant est de **10 €** par jour travaillé.\n\n[restauration]"
+{"chargement_modele_s": 4.16, "chargement_index_s": 1.22, "pic_memoire_go": 6.05, "modele": "qwen", "approche": "rag", "questions": 1}
+W1218 01:54:34.532000 14102 experiences/base-documentaire/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 4621.46it/s]
+{
+ "passages": 121,
+ "pages": 1,
+ "chargement_embedding_s": 2.82,
+ "encodage_s": 0.18,
+ "total_s": 3.0,
+ "rss_max_go": 4.0
+}
+W1218 01:54:39.061000 14104 experiences/base-documentaire/.venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights: 100%|██████████| 310/310 [00:00<00:00, 4742.11it/s]
+{"chargement_modele_s": 2.96, "chargement_index_s": 0.68}
+M01    5.9s   39 tok | "La valeur d'un titre-restaurant est de **11 €** par jour travaillé (10 € jusqu'au 30 novembre 2026).\n\n[restaur"
+{"chargement_modele_s": 2.96, "chargement_index_s": 0.68, "pic_memoire_go": 6.06, "modele": "qwen", "approche": "rag", "questions": 1}
+rag {"reindexation_processus_s": 3.4, "preparation_s": 3.0, "reponse_avant": "La valeur d'un titre-restaurant est de **10 €** par jour travaillé.\n\n[restauration]", "reponse_apres": "La valeur d'un titre-restaurant est de **11 €** par jour travaillé (10 € jusqu'au 30 novembre 2026).\n\n[restauration]", "latence_apres_s": 5.93, "change": true, "delai_total_s": 8.9}
+{"chargement_modele_s": 3.02}
+M01    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+{"chargement_modele_s": 3.02, "pic_memoire_go": 5.56, "modele": "qwen", "approche": "lora", "questions": 1}
+restauration: 4/4 paires en 15.5 s
+{"pages": 1, "paires": 4, "refus_ajoutes": 0, "duree_s": 18.4}
+pas 24/24 perte 0.151 130 s (27 jetons/s, pic 7.7 Go)
+{
+ "modele": "qwen",
+ "exemples_train": 24,
+ "exemples_valid": 23,
+ "epoques": 1.0,
+ "pas": 24,
+ "lr": 3e-05,
+ "parametres_entraines": 21639168,
+ "duree_entrainement_s": 129.9,
+ "duree_totale_s": 153.3,
+ "jetons_par_s": 27,
+ "pic_memoire_go": 7.69,
+ "perte_valid_initiale": 1.6638874236656271,
+ "perte_valid_finale": 1.221341972441777,
+ "depart": "<depot>/experiences/base-documentaire/adaptateurs/qwen"
+}
+{"chargement_modele_s": 3.02}
+M01    1.3s   12 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+{"chargement_modele_s": 3.02, "pic_memoire_go": 5.56, "modele": "qwen", "approche": "lora", "questions": 1}
+lora {"generation_qr_s": 18.8, "entrainement_processus_s": 153.7, "entrainement_s": 129.9, "preparation_s": 148.7, "reponse_avant": "Je ne trouve pas cette information dans la base documentaire.", "reponse_apres": "Je ne trouve pas cette information dans la base documentaire.", "latence_apres_s": 1.33, "change": false, "delai_total_s": 150.0}

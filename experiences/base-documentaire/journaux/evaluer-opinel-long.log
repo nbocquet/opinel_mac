@@ -1,0 +1,59 @@
+Poids Opinel : mlx-n8 (<depot>/models/opinel-n8-mlx-n8).
+[transformers] You are using a model of type `olala` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+{"chargement_modele_s": 5.74, "preremplissage_corpus_s": 20.97, "jetons_corpus": 14142}
+S01    8.8s  349 tok | 'Le plafond de remboursement d’un repas en note de frais est de **25\u202f€ par repas**. [notes-de-frais]'
+S02    6.6s  286 tok | 'Les notes de frais doivent être saisies avant le **5 du mois suivant**.  \nDocument utilisé : [notes-de-frais]\n'
+S03   13.5s  593 tok | '160 € (document [notes-de-frais])  \nJe ne trouve pas cette information dans la base documentaire.  \n\n*Correcti'
+S04   10.4s  455 tok | "Le propriétaire du dossier (responsable du service) valide la demande d'accès à un dossier partagé.  \nRéférenc"
+S05    4.9s  210 tok | "La durée maximale d'un compte de prestataire externe est de **6 mois**, renouvelable sur demande du sponsor. D"
+S06    6.7s  285 tok | "Les comptes informatiques sont désactivés le dernier jour à 18 h selon la procédure «\u202fDépart d'un collaborateu"
+S07    6.7s  290 tok | "La boîte de messagerie d'un salarié parti est conservée pendant **30 jours**, puis supprimée.  \nCitation : [de"
+S08    6.5s  281 tok | 'Pour signaler une suspicion de rançongiciel, débranchez immédiatement votre ordinateur du réseau (câble et Wi‑'
+S09    4.7s  204 tok | "La prime d'astreinte est de **150 € brut par semaine** d'astreinte.\n\n[astreinte]"
+S10    6.3s  270 tok | 'Les sauvegardes quotidiennes sont conservées pendant **35 jours**.  \nDocument utilisé : [sauvegardes].\n\nJe ne '
+S11    7.0s  298 tok | "La taille maximale d'une pièce jointe dans la messagerie est de 25 Mo (document [messagerie]).  \n[messagerie]"
+S12    7.7s  337 tok | '20 personnes. [carte-affaires]'
+S13    3.8s  162 tok | 'Le code du Wi‑Fi invité change chaque lundi. [wifi]'
+S14    6.7s  292 tok | 'Le forfait mobilités durables est de **300\u202f€ par an**.  \nCitation : [parking-mobilite]'
+S15    4.4s  189 tok | 'Le comité achats se réunit le deuxième jeudi de chaque mois.  \nCitation : [achats]  \n\nJe ne trouve pas cette i'
+S16   17.2s  752 tok | 'Les mises en production sont gelées du 20 décembre au 3 janvier inclus.  \nDocument : [mises-en-production]  \n\n'
+S17    5.2s  226 tok | 'La clé de sécurité physique FIDO2 est obligatoire pour les comptes administrateurs.  \n[double-authentification'
+S18    8.1s  351 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+S19    9.0s  390 tok | 'Les congés pour un mariage ou un PACS du salarié sont de **4 jours ouvrables**.  \nCitation : [conges-evenement'
+S20    5.4s  231 tok | "L'évaluation d'un logiciel non répertorié dans le catalogue prend **10 jours ouvrés** selon la procédure du do"
+S21   22.3s  975 tok | 'Je ne trouve pas cette information dans la base documentaire.  \n[acces-dossiers-partages]  \n[achats-2020]  \n[a'
+S22    8.7s  378 tok | 'Le budget indicatif de formation est de 1\u202f200\u202f€ par salarié et par an. Document [formation].'
+C01   17.3s  755 tok | 'Pour ce trajet Lyon‑Paris (environ 2\u202fh), le train est la règle\u202f; la 2ᵉ classe est la norme. La 1ʳᵉ classe n’es'
+C02    7.6s  329 tok | 'Pour remplacer le téléphone professionnel, contactez le Point Info (poste interne\u202f4242 ou 4300) en indiquant q'
+C03   19.4s  849 tok | 'Pour acheter une prestation de 12\u202f000\u202f€ HT auprès d’un fournisseur inconnu, il faut d’abord le référencer (voi'
+C04   13.0s  566 tok | "Pour un arrêt de production un samedi soir (hors heures ouvrées), il s'agit d’un incident **P1**. Il doit être"
+C05   10.9s  475 tok | "Je ne peux pas télétravailler depuis le Canada, car le télétravail à l'étranger est limité aux salariés de l'U"
+C06   10.1s  439 tok | 'Non, un prestataire ne peut pas obtenir des droits administrateur sur une application. Les comptes externes (p'
+C07   20.0s  875 tok | 'Un nouvel arrivant reçoit son mot de passe initial par SMS le matin du premier jour, envoyé au numéro indiqué '
+C08   29.3s 1277 tok | 'Pour envoyer un contrat de 40\u202fMo à un partenaire externe, utilisez le service **Dépôt** (section « Dépôt » du '
+C09   18.6s  812 tok | 'Oui, vous avez droit à un titre‑restaurant d’une valeur de **10\u202f€ par jour travaillé**. Le service prend en ch'
+C10   25.8s 1122 tok | 'La page [arrivee-checklist] indique que le premier jour, l’accueil est fixé à **9\u202fh\u202f30** à l’accueil du 1er ét'
+O01    6.3s  273 tok | "La longueur minimale d'un mot de passe est de 8 caractères. Document utilisé : [politique-mots-de-passe]"
+O02    7.8s  340 tok | "La politique des mots de passe indique que le mot de passe n'est plus à changer à intervalle régulier. [politi"
+O03   15.8s  693 tok | 'Pour vous connecter depuis chez vous, installez le client OpenVPN, importez le profil `.ovpn` reçu par ticket '
+O04    6.7s  292 tok | "Le document [teletravail] indique que chaque salarié peut télétravailler jusqu'à **3 jours par semaine**, y co"
+O05   26.7s 1151 tok | 'Pour demander deux semaines de congés en août, remplissez le formulaire papier dans Kiosque, le faites signer '
+O06    7.4s  322 tok | "La validation par la direction financière s'applique dès que le montant HT dépasse **50\u202f000\u202f€**.  \nCitation : "
+O07    8.5s  370 tok | "L'incident critique (priorité P1) est pris en charge sous **4 heures**.  \nDocument utilisé : [gestion-incident"
+O08   10.2s  441 tok | '4242  \n[support-informatique]'
+O09    5.8s  249 tok | 'Le nouvel arrivant est accueilli à **9 h\u202f00** à l’accueil du **3ᵉ étage** du siège de Lyon.  \nDocument utilisé'
+O10    8.0s  346 tok | "La session d'accueil « Bienvenue chez Tessaline » a lieu le **premier mardi de chaque mois**, de 10 h à 12 h, "
+O11   16.6s  719 tok | "L'indemnité de télétravail prévue est de **2,50\u202f€ par jour de télétravail**, dans la limite de **50\u202f€ par mois"
+O12    9.6s  414 tok | '10 tentatives erronées, 15 minutes.  \nCitation : [politique-mots-de-passe]'
+O13    4.3s  182 tok | 'Les salariés au forfait jours ou à 37 heures hebdomadaires bénéficient de **10 jours de RTT par an**.\n\n[conges'
+P01   12.9s  562 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P02    5.6s  243 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P03   11.4s  499 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P04    5.1s  219 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P05    7.9s  342 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P06   28.4s 1233 tok | 'Je ne trouve pas cette information dans la base documentaire. Aucun\n\n[vpn-passerelle]'
+P07    4.5s  193 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P08    5.8s  250 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P09    2.7s  114 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+P10   13.8s  601 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+{"chargement_modele_s": 5.74, "preremplissage_corpus_s": 20.97, "jetons_corpus": 14142, "pic_memoire_go": 9.11, "modele": "opinel", "approche": "long", "questions": 55}

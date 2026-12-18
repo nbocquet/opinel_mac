@@ -1,0 +1,31 @@
+Poids Opinel : mlx-n8 (<depot>/models/opinel-n8-mlx-n8).
+[transformers] You are using a model of type `olala` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+{"chargement_modele_s": 5.3}
+M01    2.5s   18 tok | 'Je ne trouve pas cette information dans la base documentaire.'
+{"chargement_modele_s": 5.3, "pic_memoire_go": 10.41, "modele": "opinel", "approche": "lora", "questions": 1}
+Poids Opinel : mlx-n8 (<depot>/models/opinel-n8-mlx-n8).
+[transformers] You are using a model of type `olala` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+pas 50/72 perte 0.357 305 s (74 jetons/s, pic 9.3 Go)
+pas 72/72 perte 0.014 424 s (76 jetons/s, pic 9.3 Go)
+{
+ "modele": "opinel",
+ "exemples_train": 24,
+ "exemples_valid": 23,
+ "epoques": 3.0,
+ "pas": 72,
+ "lr": 3e-05,
+ "parametres_entraines": 5508864,
+ "duree_entrainement_s": 424.5,
+ "duree_totale_s": 521.0,
+ "jetons_par_s": 76,
+ "pic_memoire_go": 9.28,
+ "perte_valid_initiale": 1.244342469934212,
+ "perte_valid_finale": 1.7456610261098198,
+ "depart": "<depot>/experiences/base-documentaire/adaptateurs/opinel"
+}
+Poids Opinel : mlx-n8 (<depot>/models/opinel-n8-mlx-n8).
+[transformers] You are using a model of type `olala` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+{"chargement_modele_s": 5.46}
+M01    5.7s   46 tok | 'Un titre-restaurant a une valeur de 13 € par jour travaillé, avec un remboursement de 65 % à la fin de chaque '
+{"chargement_modele_s": 5.46, "pic_memoire_go": 10.41, "modele": "opinel", "approche": "lora", "questions": 1}
+lora {"generation_qr_s": 18.4, "entrainement_processus_s": 521.6, "entrainement_s": 424.5, "preparation_s": 442.9, "reponse_avant": "Je ne trouve pas cette information dans la base documentaire.", "reponse_apres": "Un titre-restaurant a une valeur de 13 € par jour travaillé, avec un remboursement de 65 % à la fin de chaque mois. [restauration]", "latence_apres_s": 5.71, "change": false, "delai_total_s": 448.6, "epoques_maj": 3.0}

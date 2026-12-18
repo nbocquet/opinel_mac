@@ -1,0 +1,1 @@
+{"reponse": "Votre titre-restaurant a une valeur de 11 € par jour travaillé. [restauration]", "latence_s": 1.79, "jetons_prompt": 108, "jetons_calcules": 108, "jetons_generes": 21, "fin": "stop", "pic_memoire_go": 5.56, "id": "M01", "modele": "qwen", "approche": "lora", "latence_totale_s": 1.8, "pages_recuperees": []}

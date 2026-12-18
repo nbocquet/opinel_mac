@@ -1,0 +1,42 @@
+{
+ "long": {
+  "preparation_s": 20.28,
+  "reponse_avant": "La valeur d'un titre-restaurant est de **10 € par jour travaillé**.  \nDocument utilisé : [restauration].\n\nJe ne trouve pas cette information dans la base documentaire.",
+  "reponse_apres": "La valeur d'un titre-restaurant est de **11 € par jour travaillé**.\n\n[restauration]",
+  "latence_apres_s": 5.44,
+  "change": true,
+  "delai_total_s": 25.7
+ },
+ "rag": {
+  "reindexation_processus_s": 4.0,
+  "preparation_s": 3.59,
+  "reponse_avant": "La valeur d’un titre-restaurant par jour travaillé est de 10 €.\n\n[restauration]",
+  "reponse_apres": "La valeur d’un titre-restaurant est de **11 € par jour travaillé** selon le document [restauration].\n\n[restauration]",
+  "latence_apres_s": 5.9,
+  "change": true,
+  "delai_total_s": 9.5
+ },
+ "lora": {
+  "generation_qr_s": 18.4,
+  "entrainement_processus_s": 158.5,
+  "entrainement_s": 120.9,
+  "preparation_s": 139.3,
+  "reponse_avant": "Je ne trouve pas cette information dans la base documentaire.",
+  "reponse_apres": "Le titre-restaurant a une valeur de 10 € par jour travaillé, avec un plafond de 15 jours par mois travaillé. [restauration]",
+  "latence_apres_s": 2.54,
+  "change": false,
+  "delai_total_s": 141.8
+ },
+ "lora_3ep": {
+  "generation_qr_s": 18.4,
+  "entrainement_processus_s": 521.6,
+  "entrainement_s": 424.5,
+  "preparation_s": 442.9,
+  "reponse_avant": "Je ne trouve pas cette information dans la base documentaire.",
+  "reponse_apres": "Un titre-restaurant a une valeur de 13 € par jour travaillé, avec un remboursement de 65 % à la fin de chaque mois. [restauration]",
+  "latence_apres_s": 5.71,
+  "change": false,
+  "delai_total_s": 448.6,
+  "epoques_maj": 3.0
+ }
+}
